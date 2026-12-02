@@ -165,6 +165,35 @@ build on pushes to all branches and on pull requests targeting `main`.
 the environment variables in Netlify with access for Functions, then
 redeploy.
 
+## Reuse, design, and image credits
+
+### Source code
+
+You may use and adapt my original source code to build your own catalog,
+including for commercial projects. Keep this notice and any applicable
+license notices when you redistribute the code. Third-party dependencies
+and materials remain subject to their own terms.
+
+### Spelhyllan’s visual design
+
+I designed Spelhyllan as a personal board game catalog. I reserve my rights
+in its original visual design, custom graphics, logo, and branding. If you
+publish or sell a project based on this code, give it its own name, branding,
+and visual design. Ask for my written permission before reproducing
+Spelhyllan’s distinctive look or using its name or logo.
+
+### Game images and artwork
+
+Game covers, publisher logos, promotional images, banners, and gallery
+images include material sourced from BoardGameGeek, Kickstarter, Gamefound,
+and publisher websites. Some images were generated or edited with AI,
+sometimes using existing game artwork as a reference.
+
+Third-party artwork, logos, and trademarks belong to their respective
+rights holders. The permission to reuse my source code does not cover
+those materials. If you publish your own catalog, use images you own or
+have permission to use.
+
 ## Acknowledgments
 
 The README structure is inspired by
