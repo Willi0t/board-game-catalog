@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { tagSearchText } from '../i18n/translations';
 import type { Game } from '../types/game';
-import filterGames, { type GameFilters } from '../utils/filterGames';
+import filterGames, {
+  defaultCatalogSort,
+  type GameFilters,
+} from '../utils/filterGames';
 import { matchPickerGames, type PickerCriteria } from '../utils/gamePicker';
 import resolveSelectedGame from '../utils/resolveSelectedGame';
 
@@ -24,7 +27,7 @@ export default function useCatalog(
   recommendationIds: readonly string[] | null = null,
 ) {
   const [filters, setFilters] = useState(initialFilters);
-  const [sort, setSort] = useState('default');
+  const [sort, setSort] = useState<string>(defaultCatalogSort);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const visibleGames = recommendationIds
     ? recommendationIds.flatMap((id) => {
@@ -32,7 +35,7 @@ export default function useCatalog(
         return game ? [game] : [];
       })
     : pickerCriteria
-      ? filterGames(matchPickerGames(games, pickerCriteria), { sort })
+      ? matchPickerGames(games, pickerCriteria)
       : filterGames(games, { ...filters, favorites, sort }, tagSearchText);
   const selectedGame = resolveSelectedGame(visibleGames, selectedGameId);
   const resolvedGameId = selectedGame?.id ?? null;

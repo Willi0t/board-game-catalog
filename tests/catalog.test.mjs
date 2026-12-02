@@ -382,3 +382,37 @@ test('empty Sheets interaction preserves the locally approved Terraforming Mars 
   };
   assert.deepEqual(mergeCatalog(games, emptySource), games);
 });
+
+test('BGG order ranks matches after filtering and preserves catalog order for ties and missing ratings', () => {
+  const base = { ...games[0], title: 'Match', playersMin: 2, playersMax: 4 };
+  const fixture = [
+    { ...base, id: 'missing', bggRating: null },
+    { ...base, id: 'tie-one', bggRating: 7 },
+    { ...base, id: 'other-title', title: 'Other', bggRating: 9 },
+    { ...base, id: 'tie-two', bggRating: 7 },
+    { ...base, id: 'also-missing', bggRating: undefined },
+    { ...base, id: 'best-match', bggRating: 8 },
+    { ...base, id: 'solo', playersMin: 1, playersMax: 1, bggRating: 10 },
+  ];
+  const ids = (filters) => filterGames(fixture, filters).map((game) => game.id);
+  assert.deepEqual(ids(), [
+    'solo',
+    'other-title',
+    'best-match',
+    'tie-one',
+    'tie-two',
+    'missing',
+    'also-missing',
+  ]);
+  assert.deepEqual(ids({ players: '2', query: 'match' }), [
+    'best-match',
+    'tie-one',
+    'tie-two',
+    'missing',
+    'also-missing',
+  ]);
+  assert.deepEqual(
+    ids({ sort: 'default' }),
+    fixture.map((game) => game.id),
+  );
+});

@@ -1,6 +1,7 @@
 [
   {
     "id": "burgundy",
+    "bggRating": 9.1,
     "title": "The Castles of Burgundy",
     "edition": "Special Edition",
     "category": "Strategi",
@@ -80,6 +81,7 @@
   },
   {
     "id": "terraforming",
+    "bggRating": 8.3,
     "title": "Terraforming Mars",
     "edition": "",
     "category": "Strategi",
@@ -142,6 +144,7 @@
   },
   {
     "id": "cosmic",
+    "bggRating": 7.5,
     "title": "Cosmic Encounter",
     "edition": "",
     "category": "Socialt",
@@ -205,6 +208,7 @@
   },
   {
     "id": "clank",
+    "bggRating": 8.2,
     "title": "Clank! Catacombs",
     "edition": "",
     "category": "Äventyr",
@@ -268,6 +272,7 @@
   },
   {
     "id": "wonders",
+    "bggRating": 7.7,
     "title": "7 Wonders",
     "edition": "",
     "category": "Strategi",
@@ -331,6 +336,7 @@
   },
   {
     "id": "salad",
+    "bggRating": 7.1,
     "title": "Point Salad",
     "edition": "",
     "category": "Familj",
@@ -393,6 +399,7 @@
   },
   {
     "id": "burgle",
+    "bggRating": 7.4,
     "title": "Burgle Bros.",
     "edition": "",
     "category": "Co-op",
@@ -456,6 +463,7 @@
   },
   {
     "id": "duel",
+    "bggRating": 8.1,
     "title": "7 Wonders Duel",
     "edition": "",
     "category": "Två spelare",
@@ -518,6 +526,7 @@
   },
   {
     "id": "vaalbara",
+    "bggRating": 7.1,
     "title": "Vaalbara",
     "edition": "",
     "category": "Familj",
@@ -580,6 +589,7 @@
   },
   {
     "id": "citadels",
+    "bggRating": 7.1,
     "title": "Citadels",
     "edition": "",
     "category": "Socialt",
@@ -642,6 +652,7 @@
   },
   {
     "id": "starwars",
+    "bggRating": 7.8,
     "title": "Star Wars: The Deckbuilding Game",
     "edition": "",
     "category": "Två spelare",
@@ -704,6 +715,7 @@
   },
   {
     "id": "scarface",
+    "bggRating": 7.9,
     "title": "Scarface 1920",
     "edition": "",
     "category": "Strategi",
@@ -785,6 +797,7 @@
   },
   {
     "id": "codex-naturalis",
+    "bggRating": 7.2,
     "title": "Codex Naturalis",
     "edition": "",
     "category": "Övrigt",
@@ -862,6 +875,7 @@
   },
   {
     "id": "knarr",
+    "bggRating": 7.5,
     "title": "Knarr",
     "edition": "",
     "category": "Övrigt",
@@ -929,6 +943,7 @@
   },
   {
     "id": "the-crew-mission-deep-sea",
+    "bggRating": 8,
     "title": "The Crew: Mission Deep Sea",
     "edition": "",
     "category": "Övrigt",
@@ -1006,6 +1021,7 @@
   },
   {
     "id": "spies-lies-supplies",
+    "bggRating": 7.7,
     "title": "Spies, Lies & Supplies",
     "edition": "",
     "category": "Övrigt",
@@ -1083,6 +1099,7 @@
   },
   {
     "id": "deep-regrets-deeper-regrets",
+    "bggRating": 7.4,
     "title": "Deep Regrets",
     "edition": "Kickstarter Edition",
     "category": "Övrigt",
@@ -1161,6 +1178,7 @@
   },
   {
     "id": "solar-titans",
+    "bggRating": 7.5,
     "title": "Solar Titans",
     "edition": "Definitive Edition",
     "category": "Övrigt",
@@ -1238,6 +1256,7 @@
   },
   {
     "id": "love-letter",
+    "bggRating": 7.5,
     "title": "Love Letter",
     "edition": "",
     "category": "Övrigt",
@@ -1315,6 +1334,7 @@
   },
   {
     "id": "puerto-rico",
+    "bggRating": 8.7,
     "title": "Puerto Rico 1897",
     "edition": "Special Edition",
     "category": "Övrigt",
@@ -1406,6 +1426,7 @@
   },
   {
     "id": "agricola",
+    "bggRating": 6.5,
     "title": "Agricola",
     "edition": "Special Edition",
     "category": "Övrigt",
@@ -1494,6 +1515,7 @@
   },
   {
     "id": "libertalia-winds-of-galecrest",
+    "bggRating": 7.4,
     "title": "Libertalia: Winds of Galecrest",
     "edition": "",
     "category": "Övrigt",
@@ -1571,6 +1593,7 @@
   },
   {
     "id": "final-titan",
+    "bggRating": 7.8,
     "title": "Final Titan",
     "edition": "Ultimate Edition",
     "category": "Övrigt",
@@ -1659,6 +1682,7 @@
   },
   {
     "id": "high-society",
+    "bggRating": 7.2,
     "title": "High Society",
     "edition": "",
     "category": "Övrigt",
@@ -1737,6 +1761,7 @@
   },
   {
     "id": "parlay",
+    "bggRating": 6.9,
     "title": "Parlay",
     "edition": "Kickstarter Edition",
     "category": "Övrigt",
@@ -1804,6 +1829,7 @@
   },
   {
     "id": "grimcoven",
+    "bggRating": 8.4,
     "title": "Grimcoven",
     "edition": "Special Edition",
     "category": "Övrigt",
@@ -1890,6 +1916,7 @@
   },
   {
     "id": "long-dark-sea",
+    "bggRating": 8.5,
     "title": "Long Dark Sea",
     "edition": "Limited Edition",
     "category": "Övrigt",
@@ -1974,6 +2001,7 @@
   },
   {
     "id": "excalibur",
+    "bggRating": 7.3,
     "title": "Excalibur",
     "edition": "Collector's Edition",
     "category": "Övrigt",
@@ -2048,6 +2076,7 @@
   },
   {
     "id": "lands-of-evershade",
+    "bggRating": 8.8,
     "title": "Lands of Evershade",
     "edition": "Special Edition",
     "category": "Övrigt",
@@ -2146,6 +2175,7 @@
   },
   {
     "id": "point-city",
+    "bggRating": 7.1,
     "title": "Point City",
     "edition": "",
     "category": "Övrigt",
@@ -2204,6 +2234,7 @@
   },
   {
     "id": "catan-base",
+    "bggRating": 7.1,
     "title": "Catan (base)",
     "edition": "",
     "category": "Övrigt",
@@ -2266,6 +2297,7 @@
   },
   {
     "id": "forbidden-desert",
+    "bggRating": 7.1,
     "title": "Forbidden Desert",
     "edition": "",
     "category": "Övrigt",
@@ -2343,6 +2375,7 @@
   },
   {
     "id": "ticket-to-ride",
+    "bggRating": 7.4,
     "title": "Ticket to Ride",
     "edition": "",
     "category": "Övrigt",
@@ -2430,6 +2463,7 @@
   },
   {
     "id": "fate-of-the-fellowship",
+    "bggRating": 8.3,
     "title": "Fate of the Fellowship",
     "edition": "",
     "category": "Övrigt",
@@ -2507,6 +2541,7 @@
   },
   {
     "id": "fliptoons",
+    "bggRating": 7.3,
     "title": "FlipToons",
     "edition": "",
     "category": "Övrigt",
@@ -2582,6 +2617,7 @@
   },
   {
     "id": "azul-mini",
+    "bggRating": 7.7,
     "title": "Azul Mini",
     "edition": "Mini",
     "category": "Övrigt",
@@ -2644,6 +2680,7 @@
   },
   {
     "id": "there-and-back-again",
+    "bggRating": 7.6,
     "title": "There and Back Again",
     "edition": "",
     "category": "Övrigt",
@@ -2731,6 +2768,7 @@
   },
   {
     "id": "lord-of-the-rings-trick-taking-game",
+    "bggRating": 8,
     "title": "Lord of the Rings Trick-Taking Game",
     "edition": "",
     "category": "Övrigt",
@@ -2808,6 +2846,7 @@
   },
   {
     "id": "magical-athleete",
+    "bggRating": 7.7,
     "title": "Magical Athlete",
     "edition": "",
     "category": "Övrigt",
@@ -2886,6 +2925,7 @@
   },
   {
     "id": "goats-and-goblins",
+    "bggRating": 7.2,
     "title": "Goats and Goblins",
     "edition": "Kickstarter Edition",
     "category": "Övrigt",
@@ -2963,6 +3003,7 @@
   },
   {
     "id": "inis",
+    "bggRating": 7.8,
     "title": "Inis",
     "edition": "Big Box, Kickstarter Edition",
     "category": "Övrigt",
@@ -3031,6 +3072,7 @@
   },
   {
     "id": "spirit-island",
+    "bggRating": 8.3,
     "title": "Spirit Island",
     "edition": "",
     "category": "Övrigt",
@@ -3108,6 +3150,7 @@
   },
   {
     "id": "nemesis-aftermath",
+    "bggRating": 8.2,
     "title": "Nemesis",
     "edition": "Special Edition",
     "category": "Övrigt",
@@ -3191,6 +3234,7 @@
   },
   {
     "id": "an-infamous-traffic-second-edition",
+    "bggRating": 8,
     "title": "An Infamous Traffic",
     "edition": "Second Edition",
     "category": "Övrigt",
@@ -3269,6 +3313,7 @@
   },
   {
     "id": "shug",
+    "bggRating": 8.1,
     "title": "SHUG",
     "edition": "Unnecessarily Nice Box, Kickstarter Edition",
     "category": "Övrigt",
@@ -3338,6 +3383,7 @@
   },
   {
     "id": "battlesticks",
+    "bggRating": 8.3,
     "title": "Battlesticks",
     "edition": "Kickstarter Edition",
     "category": "Övrigt",
@@ -3415,6 +3461,7 @@
   },
   {
     "id": "re-match-marble-puzzle-fighter",
+    "bggRating": 8.2,
     "title": "Re;MATCH",
     "edition": "Super Turbo Edition",
     "category": "Övrigt",
@@ -3545,6 +3592,7 @@
   },
   {
     "id": "roma-xli",
+    "bggRating": 6.6,
     "title": "Roma XLI",
     "edition": "Kickstarter Edition",
     "category": "Övrigt",
@@ -3631,6 +3679,7 @@
   },
   {
     "id": "52-duels-fight-with-playing-cards",
+    "bggRating": 7.9,
     "title": "52 Duels: Fight with Playing Cards",
     "edition": "",
     "category": "Övrigt",
@@ -3714,6 +3763,7 @@
   },
   {
     "id": "grifoni-blades-for-hire",
+    "bggRating": 7.9,
     "title": "Grifoni: Blades for Hire",
     "edition": "Mercenary Edition",
     "category": "Övrigt",
@@ -3798,6 +3848,7 @@
   },
   {
     "id": "bio-blitz",
+    "bggRating": 8.1,
     "title": "Bio Blitz",
     "edition": "",
     "category": "Övrigt",
@@ -3892,6 +3943,7 @@
   },
   {
     "id": "high-adventure-treasure-hunt",
+    "bggRating": 8,
     "title": "High Adventure: Treasure Hunt",
     "edition": "",
     "category": "Övrigt",
@@ -3970,6 +4022,7 @@
   },
   {
     "id": "rolling-seas",
+    "bggRating": 7.4,
     "title": "Rolling Seas",
     "edition": "Kickstarter Edition",
     "category": "Övrigt",
@@ -4073,6 +4126,7 @@
   },
   {
     "id": "rise-of-the-oak-dell",
+    "bggRating": 7,
     "title": "Rise of the Oak Dell",
     "edition": "",
     "category": "Övrigt",
@@ -4150,6 +4204,7 @@
   },
   {
     "id": "avalon-the-riven-veil",
+    "bggRating": 8.5,
     "title": "Avalon: The Riven Veil",
     "edition": "Deluxe Edition",
     "category": "Övrigt",
@@ -4277,6 +4332,7 @@
   },
   {
     "id": "decko-pistachio",
+    "bggRating": 7.9,
     "title": "DECKO",
     "edition": "",
     "category": "Övrigt",
@@ -4362,6 +4418,7 @@
   },
   {
     "id": "nemesis-retaliation",
+    "bggRating": 8.6,
     "title": "Nemesis: Retaliation",
     "edition": "Special Edition",
     "category": "Övrigt",
@@ -4440,6 +4497,7 @@
   },
   {
     "id": "gang-wars",
+    "bggRating": 9.7,
     "title": "Gang Wars",
     "edition": "Mobster Pledge",
     "category": "Övrigt",
@@ -4519,6 +4577,7 @@
   },
   {
     "id": "davos",
+    "bggRating": 8.7,
     "title": "DAVOS",
     "edition": "",
     "category": "Övrigt",
@@ -4719,6 +4778,7 @@
   },
   {
     "id": "brass-pittsburgh",
+    "bggRating": 7.5,
     "title": "Brass: Pittsburgh",
     "edition": "Collector's Edition",
     "category": "Övrigt",
@@ -4798,6 +4858,7 @@
   },
   {
     "id": "the-old-king-s-crown",
+    "bggRating": 8,
     "title": "The Old King's Crown",
     "edition": "",
     "category": "Övrigt",
@@ -4882,6 +4943,7 @@
   },
   {
     "id": "b-e-l-o-w-the-asylum",
+    "bggRating": 7.9,
     "title": "B.E.L.O.W.: The Asylum",
     "edition": "Standard Edition",
     "category": "Övrigt",
@@ -5021,6 +5083,7 @@
   },
   {
     "id": "detectives-vs-criminals",
+    "bggRating": 7.6,
     "title": "Detectives vs Criminals",
     "edition": "",
     "category": "Övrigt",
@@ -5222,6 +5285,7 @@
   },
   {
     "id": "andromeda-s-edge-genesis-fully-operational",
+    "bggRating": 8.2,
     "title": "Andromeda's Edge",
     "edition": "Fully Operational",
     "category": "Övrigt",
@@ -5320,6 +5384,7 @@
   },
   {
     "id": "ascension-15th-anniversary-edition",
+    "bggRating": 8.6,
     "title": "Ascension",
     "edition": "15th Anniversary Edition",
     "cover": "/images/games/ascension-15th-anniversary-edition/ascension-thumb.png",
@@ -5403,6 +5468,7 @@
   },
   {
     "id": "ascension-legends",
+    "bggRating": 8,
     "title": "Ascension Legends",
     "edition": "",
     "cover": "/images/games/ascension-legends/ascensionL-thumb.png",
@@ -5480,6 +5546,7 @@
   },
   {
     "id": "nexus-card-game",
+    "bggRating": 8.2,
     "title": "Nexus Card Game",
     "edition": "Founders Edition",
     "cover": "/images/games/nexus-card-game/nexus-thumb.png",
@@ -5580,6 +5647,7 @@
   },
   {
     "id": "tend-hive-cellar",
+    "bggRating": 7.9,
     "title": "Tend",
     "edition": "Big Box Edition",
     "category": "Övrigt",
@@ -5715,6 +5783,7 @@
   },
   {
     "id": "san-juan",
+    "bggRating": 7.2,
     "title": "San Juan",
     "edition": "2004 års utgåva",
     "category": "Övrigt",
@@ -5782,6 +5851,7 @@
   },
   {
     "id": "annulet",
+    "bggRating": 7.8,
     "title": "Annulet",
     "edition": "",
     "category": "Övrigt",
@@ -5859,6 +5929,7 @@
   },
   {
     "id": "brass-birmingham",
+    "bggRating": 8.6,
     "title": "Brass: Birmingham",
     "edition": "Collector's Edition",
     "category": "Övrigt",
@@ -5948,6 +6019,7 @@
   },
   {
     "id": "brass-lancashire",
+    "bggRating": 8.2,
     "title": "Brass: Lancashire",
     "edition": "Collector's Edition",
     "category": "Övrigt",

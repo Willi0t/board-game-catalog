@@ -124,6 +124,7 @@ export const messages = {
     'Las ilustraciones de reserva son imágenes de sustitución. Los datos de juego que faltan se dejan en blanco.',
   retailEdition: 'Edición comercial',
   collectionCaption: 'TODA LA COLECCIÓN EN UN SOLO LUGAR',
+  sortBggRating: 'Mayor puntuación en BGG',
   sortDefault: 'Orden de la colección',
   choiceSummary: 'Resumen de tus elecciones',
   catalogFeature:

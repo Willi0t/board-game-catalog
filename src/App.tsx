@@ -34,6 +34,7 @@ export default function App() {
       games.some((g) => g.id === id),
     );
     if (!valid.length) return;
+    picker.clearResults();
     setAiIds(valid);
     picker.close();
   };
@@ -161,7 +162,9 @@ export default function App() {
                 selectedGame={selectedGame}
                 favorites={favorites}
                 sort={catalog.sort}
-                onSortChange={aiIds ? undefined : catalog.setSort}
+                onSortChange={
+                  aiIds || picker.appliedCriteria ? undefined : catalog.setSort
+                }
                 onSelectGame={selectGame}
                 onOpenDetails={openDetails}
                 onReset={
