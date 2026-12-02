@@ -117,8 +117,6 @@ export const messages = {
   clearGuide: 'Rensa guidens filter',
   clearInteraction: 'Rensa interaktionsval',
   clearSearch: 'Rensa sökning',
-  placeholderNotice:
-    'Reservillustrationer är platshållare. Saknade speluppgifter fylls inte ut med exempelvärden.',
   retailEdition: 'Retail Edition',
   collectionCaption: 'SAMLINGEN, PÅ ETT STÄLLE',
   sortBggRating: 'Högsta BGG-betyg',
