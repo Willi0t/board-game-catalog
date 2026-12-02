@@ -1,5 +1,6 @@
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { Game } from '../../types/game';
+import BggRating from '../BggRating/BggRating';
 import styles from './GameFacts.module.css';
 
 function difficultyColor(weight: number) {
@@ -73,6 +74,7 @@ export default function GameFacts({ game }: { game: Game }) {
             )}
           </dd>
         </div>
+        <BggRating value={game.bggRating} />
         {game.minutes != null && (
           <div>
             <dt>{t('playTime')}</dt>
