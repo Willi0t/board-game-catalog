@@ -22,6 +22,7 @@ Find the right board game for your next game night with friends.
 - [Maintaining the catalog](#maintaining-the-catalog)
   - [Connect your own data source in a fork](#connect-your-own-data-source-in-a-fork)
 - [Development and deployment](#development-and-deployment)
+- [Reuse, design, and image credits](#reuse-design-and-image-credits)
 - [Acknowledgments](#acknowledgments)
 
 ## About the project
