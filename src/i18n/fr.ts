@@ -124,6 +124,7 @@ export const messages = {
     'Les illustrations de secours sont des images de remplacement. Les données manquantes restent vides.',
   retailEdition: 'Édition commerciale',
   collectionCaption: 'TOUTE LA COLLECTION AU MÊME ENDROIT',
+  sortBggRating: 'Meilleure note BGG',
   sortDefault: 'Ordre de la collection',
   choiceSummary: 'Résumé de vos choix',
   catalogFeature:

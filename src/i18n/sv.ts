@@ -121,6 +121,7 @@ export const messages = {
     'Reservillustrationer är platshållare. Saknade speluppgifter fylls inte ut med exempelvärden.',
   retailEdition: 'Retail Edition',
   collectionCaption: 'SAMLINGEN, PÅ ETT STÄLLE',
+  sortBggRating: 'Högsta BGG-betyg',
   sortDefault: 'Samlingens ordning',
   choiceSummary: 'Sammanfattning av dina val',
   catalogFeature: 'Se spelen som matchar direkt i katalogen.',

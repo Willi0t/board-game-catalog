@@ -120,6 +120,7 @@ export const messages = {
     'Fallback illustrations are placeholders. Missing game facts are left blank.',
   retailEdition: 'Retail Edition',
   collectionCaption: 'THE COLLECTION, IN ONE PLACE',
+  sortBggRating: 'Highest BGG rating',
   sortDefault: 'Collection order',
   choiceSummary: 'Summary of your choices',
   catalogFeature: 'See matching games directly in the catalog.',

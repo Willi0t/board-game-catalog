@@ -1,5 +1,7 @@
 import type { Game } from '../types/game';
 
+export const defaultCatalogSort = 'bggRating';
+
 export type LibraryView = 'all' | 'favorites';
 
 export type Availability = 'all' | 'owned' | 'upcoming';
@@ -24,7 +26,7 @@ export default function filterGames(
     query = '',
     players = '',
     duration = '',
-    sort = 'default',
+    sort = defaultCatalogSort,
     mechanic = '',
     gameType = '',
     availability = 'all',
@@ -56,6 +58,8 @@ export default function filterGames(
           ? game.upcoming === false
           : game.upcoming === true)),
   );
+  if (sort === 'bggRating')
+    filtered.sort((a, b) => (b.bggRating ?? 0) - (a.bggRating ?? 0));
   if (sort === 'name')
     filtered.sort((a, b) => a.title.localeCompare(b.title, 'sv'));
   if (sort === 'time')

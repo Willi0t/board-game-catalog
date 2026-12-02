@@ -40,6 +40,7 @@ export default function GameCollection({
             aria-label={t('sortGames')}
             onChange={(e) => onSortChange(e.target.value)}
           >
+            <option value="bggRating">{t('sortBggRating')}</option>
             <option value="default">{t('sortDefault')}</option>
             <option value="name">{t('sortName')}</option>
             <option value="time">{t('shortestTime')}</option>

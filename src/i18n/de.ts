@@ -127,6 +127,7 @@ export const messages = {
     'Ersatzillustrationen dienen als Platzhalter. Fehlende Spielangaben bleiben offen.',
   retailEdition: 'Handelsausgabe',
   collectionCaption: 'DIE SAMMLUNG AN EINEM ORT',
+  sortBggRating: 'Höchste BGG-Bewertung',
   sortDefault: 'Sammlungsreihenfolge',
   choiceSummary: 'Zusammenfassung deiner Auswahl',
   catalogFeature: 'Sieh passende Spiele direkt im Katalog.',
