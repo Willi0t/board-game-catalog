@@ -17,6 +17,7 @@ export interface Game {
   playersMax: number | null;
   minutes: number | null;
   weight: number | null;
+  bggRating?: number | null;
   bestWith: string | null;
   playerInteraction: InteractionScore | null;
   mechanics: string[];
