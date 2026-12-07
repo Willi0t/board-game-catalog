@@ -123,8 +123,6 @@ export const messages = {
   clearGuide: 'Filter des Assistenten zurücksetzen',
   clearInteraction: 'Interaktionsauswahl zurücksetzen',
   clearSearch: 'Suche leeren',
-  placeholderNotice:
-    'Ersatzillustrationen dienen als Platzhalter. Fehlende Spielangaben bleiben offen.',
   retailEdition: 'Handelsausgabe',
   collectionCaption: 'DIE SAMMLUNG AN EINEM ORT',
   sortBggRating: 'Höchste BGG-Bewertung',

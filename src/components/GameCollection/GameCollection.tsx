@@ -70,7 +70,6 @@ export default function GameCollection({
           </button>
         </div>
       )}
-      <p className={styles['collection-footnote']}>{t('placeholderNotice')}</p>
     </section>
   );
 }

@@ -116,8 +116,6 @@ export const messages = {
   clearGuide: 'Clear guide filters',
   clearInteraction: 'Clear interaction choices',
   clearSearch: 'Clear search',
-  placeholderNotice:
-    'Fallback illustrations are placeholders. Missing game facts are left blank.',
   retailEdition: 'Retail Edition',
   collectionCaption: 'THE COLLECTION, IN ONE PLACE',
   sortBggRating: 'Highest BGG rating',

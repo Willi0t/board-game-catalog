@@ -120,8 +120,6 @@ export const messages = {
   clearGuide: 'Quitar los filtros de la guía',
   clearInteraction: 'Quitar la selección de interacción',
   clearSearch: 'Borrar la búsqueda',
-  placeholderNotice:
-    'Las ilustraciones de reserva son imágenes de sustitución. Los datos de juego que faltan se dejan en blanco.',
   retailEdition: 'Edición comercial',
   collectionCaption: 'TODA LA COLECCIÓN EN UN SOLO LUGAR',
   sortBggRating: 'Mayor puntuación en BGG',
