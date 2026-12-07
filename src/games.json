@@ -6250,7 +6250,70 @@
       "importedAt": "2026-12-07",
       "preliminary": true,
       "editionMatch": "not-independently-verified"
-    }
+    },
+    "cover": "/images/games/kelp-shark-vs-octopus/kelp-thumb.png",
+    "coverAlt": "Omslaget till Kelp med en haj och en orange bläckfisk i tångskogen.",
+    "hero": "/images/games/kelp-shark-vs-octopus/kelp-banner.png",
+    "heroAlt": "Kelp-logotypen mellan hajen och bläckfisken.",
+    "gallery": [
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-1.png",
+        "title": "Spelet i korthet"
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-2.png",
+        "title": "Spelplanen i tångskogen"
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-3.png",
+        "title": "Hajens roll"
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-4.png",
+        "title": "Bläckfiskens roll"
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-5.png",
+        "title": "Ett urval av spelkorten"
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-1-poster.webp",
+        "videoSrc": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-1.mp4",
+        "title": "Kelp – filmklipp 1"
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-2-poster.webp",
+        "videoSrc": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-2.mp4",
+        "title": "Kelp – filmklipp 2"
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-3-poster.webp",
+        "videoSrc": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-3.mp4",
+        "title": "Kelp – filmklipp 3"
+      }
+    ],
+    "coverVariants": [
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/kelp-thumb-192.webp",
+        "width": 192
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/kelp-thumb-384.webp",
+        "width": 384
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/kelp-thumb-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/kelp-thumb-896.webp",
+        "width": 896
+      },
+      {
+        "src": "/images/games/kelp-shark-vs-octopus/kelp-thumb.png",
+        "width": 1122
+      }
+    ]
   },
   {
     "id": "unstable-unicorns-control",
