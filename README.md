@@ -118,8 +118,11 @@ colors, run `node scripts/cover-theme.mjs <game-id>`. Add `--write` to save them
 
 ### Import game data from Google Sheets
 
-1. Export the first nine columns, including `Expansions`, to
-   `catalog-data.json`. Omit the Notes column (`Notes` or `Notering`).
+1. Map Sheet values by header into the normalized `catalog-data.json` format
+   shown in `tests/fixtures/catalog-source.json`. Read `BGG-betyg` and
+   `Svårighetsgrad` as numbers, with empty or TBA values mapped to null.
+   Keep expansions on their source row and preserve English paragraph breaks.
+   Omit the Notes column (`Notes` or `Notering`).
 2. Review the source rows and titles in
    [`scripts/catalog-matches.json`](scripts/catalog-matches.json). Keep
    existing game IDs and enter the title and edition separately.

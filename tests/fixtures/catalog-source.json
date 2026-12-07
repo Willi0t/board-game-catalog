@@ -5,7 +5,13 @@
     "sheet": "Sheet1",
     "range": "A1:I75",
     "exportedAt": "2026-11-13",
-    "notesIncluded": false
+    "notesIncluded": false,
+    "additionalRanges": [
+      {
+        "range": "A76:M83",
+        "exportedAt": "2026-12-07"
+      }
+    ]
   },
   "dataQuality": {
     "status": "user-reviewed",
@@ -1162,6 +1168,176 @@
       "upcoming": true,
       "expansions": ["Stretch Goal Upgrades"],
       "minutes": 120
+    },
+    {
+      "sourceRow": 76,
+      "title": "Atlanteum",
+      "importedAt": "2026-12-07",
+      "playersMin": 1,
+      "playersMax": 4,
+      "playersSource": "1–4",
+      "bestWith": null,
+      "weight": null,
+      "playerInteraction": 3,
+      "bggRating": 7.9,
+      "mechanics": [
+        "Rondel",
+        "Worker placement",
+        "Resource management",
+        "Set collection"
+      ],
+      "gameTypes": ["Competitive"],
+      "upcoming": true,
+      "expansions": [],
+      "description": "Pilot a submarine through the ruins of a lost civilization and send divers out to recover relics. Your submarine’s position determines which actions your crew can reach, and oxygen gives you flexibility when you need to change course or make a bigger move.\n\nKeep discoveries for your own collection or donate them to the museum. Donations influence which relics are most valuable, so a find can help your expedition in more than one way."
+    },
+    {
+      "sourceRow": 77,
+      "title": "Kelp: Shark vs Octopus – Deluxe Edition",
+      "importedAt": "2026-12-07",
+      "playersMin": 2,
+      "playersMax": 2,
+      "playersSource": "2",
+      "bestWith": "2",
+      "weight": 2.48,
+      "playerInteraction": 5,
+      "bggRating": 7.5,
+      "mechanics": [
+        "Hidden movement",
+        "Bluffing",
+        "Deckbuilding",
+        "Bag building",
+        "Dice rolling"
+      ],
+      "gameTypes": ["Competitive", "Asymmetric"],
+      "upcoming": true,
+      "expansions": ["Offshore Offspring Expansion", "Stretch Goal Upgrades"],
+      "description": "One player hunts as the shark while the other slips through the kelp forest as the octopus. The shark builds a bag of dice and patrols the board, while the octopus plays cards and uses hidden blocks to conceal its position and throw the hunter off the scent.\n\nThe shark wins by catching the octopus. The octopus can win by eating all four pieces of seafood or staying out of reach until the shark is exhausted. Each side is trying to work out what the other can afford to risk."
+    },
+    {
+      "sourceRow": 78,
+      "title": "Unstable Unicorns: Control – Kickstarter Exclusive (2nd Edition)",
+      "importedAt": "2026-12-07",
+      "playersMin": 2,
+      "playersMax": 8,
+      "playersSource": "2–8",
+      "bestWith": "2–3",
+      "weight": 2.0,
+      "playerInteraction": 5,
+      "bggRating": 7.1,
+      "mechanics": ["Hand management", "Set collection", "Take that"],
+      "gameTypes": ["Competitive", "Party"],
+      "upcoming": true,
+      "expansions": [],
+      "description": "Build a stable full of unicorns before your rivals can complete theirs. Play unicorns and magic cards to develop your board, use upgrades and downgrades to change what players can do, and keep an instant card ready to cancel a move when it matters.\n\nYour stable is visible, so getting close to victory puts a target on it. The fun comes from deciding when to save an answer, when to disrupt a rival, and when to make your own move while everyone else is distracted."
+    },
+    {
+      "sourceRow": 79,
+      "title": "Here to Slay DUNGEONS: Molten | Overgrown – Deluxe Edition",
+      "importedAt": "2026-12-07",
+      "playersMin": 2,
+      "playersMax": 4,
+      "playersSource": "2–4",
+      "bestWith": null,
+      "weight": null,
+      "playerInteraction": 5,
+      "bggRating": 8.0,
+      "mechanics": [
+        "Dice rolling",
+        "Variable player powers",
+        "Character progression"
+      ],
+      "gameTypes": ["Cooperative", "Adventure", "Dungeon crawler"],
+      "upcoming": true,
+      "expansions": [],
+      "description": "Explore volcanic and overgrown dungeons as a party of customizable heroes. Roll dice to fight monsters, collect loot, and level up as you get closer to the boss. Use new abilities and equipment to build on your hero’s strengths or cover something the party is missing.\n\nThe dungeon can throw obstacles and enemies in your way before you get to the final fight. Planning together lets each player contribute something different, and a useful piece of loot can change how the group approaches the next encounter."
+    },
+    {
+      "sourceRow": 80,
+      "title": "Here to Slay DUNGEONS: Submerged | Deep Freeze – Deluxe Edition",
+      "importedAt": "2026-12-07",
+      "playersMin": 2,
+      "playersMax": 4,
+      "playersSource": "2–4",
+      "bestWith": null,
+      "weight": null,
+      "playerInteraction": 5,
+      "bggRating": 7.3,
+      "mechanics": [
+        "Dice rolling",
+        "Variable player powers",
+        "Character progression"
+      ],
+      "gameTypes": ["Cooperative", "Adventure", "Dungeon crawler"],
+      "upcoming": true,
+      "expansions": [],
+      "description": "Take a party of heroes through flooded and frozen dungeons. Defeat monsters with dice, pick up equipment, and develop your abilities while making your way toward the dungeon boss. Some familiar party leaders from the original Here to Slay return as playable heroes.\n\nThe party succeeds together, so choosing complementary abilities can be more useful than upgrading everyone in the same way. Work out how to use the gear you find and keep the group standing long enough for the final showdown."
+    },
+    {
+      "sourceRow": 81,
+      "title": "Here to Slay – Kickstarter Exclusive",
+      "importedAt": "2026-12-07",
+      "playersMin": 2,
+      "playersMax": 6,
+      "playersSource": "2–6",
+      "bestWith": "3–4",
+      "weight": 1.69,
+      "playerInteraction": 5,
+      "bggRating": 6.9,
+      "mechanics": [
+        "Hand management",
+        "Dice rolling",
+        "Set collection",
+        "Take that"
+      ],
+      "gameTypes": ["Competitive", "Party"],
+      "upcoming": true,
+      "expansions": [],
+      "description": "Recruit heroes and build a party that can take on monsters. Use your actions to play cards, try hero abilities, or attempt a monster fight. Dice decide many of those outcomes, but players can change rolls with modifiers or challenge a card before it takes effect.\n\nYou can win by slaying three monsters or assembling a party that covers all six classes. Watching which route each rival is close to completing tells you when to interfere and when to push for your own win."
+    },
+    {
+      "sourceRow": 82,
+      "title": "The Curious Little Bookshop – Deluxe Edition",
+      "importedAt": "2026-12-07",
+      "playersMin": 2,
+      "playersMax": 5,
+      "playersSource": "2–5",
+      "bestWith": null,
+      "weight": null,
+      "playerInteraction": 4,
+      "bggRating": null,
+      "mechanics": [
+        "Auction/Bidding",
+        "Drafting",
+        "Pattern building",
+        "Hidden roles"
+      ],
+      "gameTypes": ["Competitive"],
+      "upcoming": true,
+      "expansions": ["Mystery Gift Bundle", "Stretch Goal Upgrades"],
+      "description": "Everyone at the bookshop has ideas about which books deserve a spot on the staff picks shelf. Spend influence to bid for books and arrange the shelves so genres and colors form useful patterns.\n\nThe shelves are shared, so the placement that makes your display click can also reveal what you’re trying to score. Watch what other players bid on and where they put their books. You may want to keep your favorite arrangement a secret until you have the titles to make it work."
+    },
+    {
+      "sourceRow": 83,
+      "title": "Lifted Spirits – Deluxe Edition",
+      "importedAt": "2026-12-07",
+      "playersMin": 2,
+      "playersMax": 5,
+      "playersSource": "2–5",
+      "bestWith": null,
+      "weight": null,
+      "playerInteraction": 4,
+      "bggRating": null,
+      "mechanics": [
+        "Drafting",
+        "Hand management",
+        "Multi-use cards",
+        "Simultaneous action selection"
+      ],
+      "gameTypes": ["Competitive"],
+      "upcoming": true,
+      "expansions": ["Mystery Gift Bundle", "Stretch Goal Upgrades"],
+      "description": "Compete to be the most helpful bellhop at a hotel full of ghosts. Play guest cards at the same time and compare their speeds to determine where the elevator stops. Pick up guests waiting on that floor and bring them to the lobby, where their professions can earn you compliments.\n\nA guest can be worth keeping for a later elevator move even when playing them now would help you reach a busy floor. Score for the guests you served, the variety of professions you helped, and your compliments."
     }
   ]
 }

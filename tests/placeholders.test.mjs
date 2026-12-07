@@ -26,9 +26,9 @@ const {
   layoutCoverTitle,
 } = mod.exports;
 
-test('72 themes / 216 files, proportional geometry and 74 unique valid mappings', () => {
+test('72 themes / 216 files, proportional geometry and valid mappings for every game', () => {
   assert.equal(Object.keys(manifest.themes).length, 72);
-  assert.equal(Object.keys(manifest.games).length, 74);
+  assert.equal(Object.keys(manifest.games).length, games.length);
   assert(manifest.themes[manifest.defaultTheme]);
   for (const [id, key] of Object.entries(manifest.games)) {
     assert.equal(games.filter((game) => game.id === id).length, 1, id);

@@ -18,10 +18,10 @@ const { default: filterGames } = await import(
   `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
 );
 
-test('74 explicit unique matches, exact approved fields and 24 upcoming games', () => {
-  assert.equal(source.games.length, 74);
+test('82 explicit unique matches, exact approved fields and 32 upcoming games', () => {
+  assert.equal(source.games.length, 82);
   assert.equal(new Set(games.map((game) => game.id)).size, games.length);
-  assert.equal(new Set(matches.map((match) => match.id)).size, 74);
+  assert.equal(new Set(matches.map((match) => match.id)).size, 82);
   for (const row of source.games) {
     const match = matches.find(
       (match) =>
@@ -43,6 +43,10 @@ test('74 explicit unique matches, exact approved fields and 24 upcoming games', 
     ])
       assert.deepEqual(game[field], row[field], `${row.title}: ${field}`);
     assert.deepEqual(game.expansions ?? [], row.expansions);
+    if (row.bggRating !== undefined)
+      assert.equal(game.bggRating ?? null, row.bggRating);
+    if (row.description !== undefined)
+      assert.equal(game.description, row.description);
     if (row.minutes !== undefined) assert.equal(game.minutes, row.minutes);
     if (match.displayTitle) assert.equal(game.title, match.displayTitle);
     if (match.displayEdition !== undefined)
@@ -50,7 +54,7 @@ test('74 explicit unique matches, exact approved fields and 24 upcoming games', 
     assert.equal(game.catalogMetadata.sourceTitle, row.title);
     assert.equal(game.catalogMetadata.sourceRow, row.sourceRow);
   }
-  assert.equal(games.filter((game) => game.upcoming === true).length, 24);
+  assert.equal(games.filter((game) => game.upcoming === true).length, 32);
   assert.equal(
     games.find((game) => game.id === 'terraforming').upcoming,
     false,
@@ -106,6 +110,14 @@ test('Shallow Regrets stays absent after import and search; Deep Regrets is pres
       [73, 'annulet'],
       [74, 'brass-birmingham'],
       [75, 'brass-lancashire'],
+      [76, 'atlanteum'],
+      [77, 'kelp-shark-vs-octopus'],
+      [78, 'unstable-unicorns-control'],
+      [79, 'here-to-slay-dungeons-molten-overgrown'],
+      [80, 'here-to-slay-dungeons-submerged-deep-freeze'],
+      [81, 'here-to-slay'],
+      [82, 'the-curious-little-bookshop'],
+      [83, 'lifted-spirits'],
     ],
   );
 });
@@ -217,7 +229,7 @@ test('simultaneous filters, favorites, tag search and unknown availability', () 
         game.playersMax >= 2,
     ),
   );
-  assert.equal(filterGames(games, { availability: 'upcoming' }).length, 24);
+  assert.equal(filterGames(games, { availability: 'upcoming' }).length, 32);
   assert.equal(filterGames(games, { availability: 'owned' }).length, 50);
   assert.deepEqual(
     filterGames(games, {
@@ -246,8 +258,10 @@ test('Party aliases normalize without duplicates or removing existing types', ()
   const party = filterGames(games, { gameType: 'Party' });
   assert.deepEqual(party.map((game) => game.id).sort(), [
     'battlesticks',
+    'here-to-slay',
     'magical-athleete',
     'shug',
+    'unstable-unicorns-control',
   ]);
   assert.deepEqual(games.find((game) => game.id === 'love-letter').gameTypes, [
     'Competitive',

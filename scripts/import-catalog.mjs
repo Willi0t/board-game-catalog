@@ -75,6 +75,17 @@ export function mergeCatalog(existing, source) {
     game.descriptionStatus =
       original?.descriptionStatus ??
       (original?.description ? 'draft' : 'missing');
+    if (row.description !== undefined && !original?.description) {
+      game.description = row.description;
+      if (row.description) {
+        game.descriptionLanguage = 'en';
+        game.descriptionStatus = 'complete';
+      }
+    }
+    if (row.bggRating !== undefined) {
+      if (row.bggRating === null) delete game.bggRating;
+      else game.bggRating = row.bggRating;
+    }
     game.metadataStatus = 'catalog-import';
     if (row.expansions !== undefined) {
       if (row.expansions.length) game.expansions = [...new Set(row.expansions)];
@@ -83,7 +94,7 @@ export function mergeCatalog(existing, source) {
     game.catalogMetadata = {
       sourceRow: row.sourceRow,
       sourceTitle: row.title,
-      importedAt: source.source.exportedAt,
+      importedAt: row.importedAt ?? source.source.exportedAt,
       // Preserve existing edition/data caveats when availability alone changes.
       preliminary:
         original?.catalogMetadata?.preliminary ??
