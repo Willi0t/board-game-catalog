@@ -71,6 +71,23 @@ export function getGalleryImages(
   });
 }
 
+export function getDetailGalleryImages(game: Game, t?: Translate) {
+  const images = getGalleryImages(game, t);
+  const cover = getCoverImage(game, t);
+  if (!cover.src) return [cover, ...images];
+
+  const coverSources = new Set([
+    cover.src,
+    ...(game.coverVariants ?? []).map(({ src }) => src),
+  ]);
+  return [
+    cover,
+    ...images.filter(
+      (image) => image.videoSrc || !image.src || !coverSources.has(image.src),
+    ),
+  ];
+}
+
 export function getGalleryPreview(image: GalleryImage): GalleryImage {
   return image.previewSrc ? { ...image, src: image.previewSrc } : image;
 }

@@ -9,7 +9,7 @@ import type { Game, GalleryImage } from '../../types/game';
 import useModalDialog from '../../hooks/useModalDialog';
 import Icon from '../Icon/Icon';
 import GameGallery from '../GameGallery/GameGallery';
-import { getCoverImage, getGalleryImages } from '../../utils/gameImages';
+import { getDetailGalleryImages } from '../../utils/gameImages';
 import styles from './GameDetailDrawer.module.css';
 
 interface GameDetailDrawerProps {
@@ -78,7 +78,7 @@ export default function GameDetailDrawer({
           <section className={styles.gallerySection} aria-label={t('images')}>
             <h3>{t('images')}</h3>
             <GameGallery
-              images={[getCoverImage(game, t), ...getGalleryImages(game, t)]}
+              images={getDetailGalleryImages(game, t)}
               onOpenImage={onOpenImage}
               layout="thumbnails"
             />

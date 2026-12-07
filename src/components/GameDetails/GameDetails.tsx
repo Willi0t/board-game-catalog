@@ -8,7 +8,7 @@ import GameMetadata from '../GameMetadata/GameMetadata';
 import GameStatus from '../GameStatus/GameStatus';
 import Icon from '../Icon/Icon';
 import GameGallery from '../GameGallery/GameGallery';
-import { getGalleryImages, getCoverImage } from '../../utils/gameImages';
+import { getDetailGalleryImages } from '../../utils/gameImages';
 
 import type { Game, GalleryImage, DetailTab } from '../../types/game';
 import styles from './GameDetails.module.css';
@@ -38,7 +38,7 @@ export default function GameDetails({
   onShowMore,
 }: GameDetailsProps) {
   const { t } = useLanguage();
-  const galleryImages = [getCoverImage(game, t), ...getGalleryImages(game, t)];
+  const galleryImages = getDetailGalleryImages(game, t);
   const tabs: DetailTab[] = ['about', 'images'];
   return (
     <aside

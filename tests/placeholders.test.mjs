@@ -153,3 +153,40 @@ test('gallery videos retain their poster, source and position alongside images',
   assert.ok(fs.existsSync(`public${video.src}`));
   assert.equal(video.gameId, game.id);
 });
+
+test('detail gallery starts with the original cover and skips its responsive copies', () => {
+  const game = {
+    ...games[0],
+    cover: '/cover.png',
+    coverVariants: [{ src: '/small.webp', width: 192 }],
+    gallery: [
+      '/one.png',
+      '/small.webp',
+      '/cover.png',
+      { src: '/animation.gif', previewSrc: '/still.webp' },
+      { src: '/small.webp', videoSrc: '/clip.mp4' },
+    ],
+  };
+  const result = mod.exports.getDetailGalleryImages(game);
+  assert.deepEqual(
+    result.map((image) => image.src),
+    ['/cover.png', '/one.png', '/animation.gif', '/small.webp'],
+  );
+  assert.equal(result[2].previewSrc, '/still.webp');
+  assert.equal(result[3].videoSrc, '/clip.mp4');
+});
+
+test('all catalog galleries have one leading cover and preserve the remaining media order', () => {
+  for (const game of games) {
+    const [first, ...rest] = mod.exports.getDetailGalleryImages(game);
+    assert.deepEqual(first, getCoverImage(game), game.id);
+    const variants = new Set([
+      game.cover,
+      ...(game.coverVariants ?? []).map((v) => v.src),
+    ]);
+    const expected = getGalleryImages(game).filter(
+      (image) => !game.cover || image.videoSrc || !variants.has(image.src),
+    );
+    assert.deepEqual(rest, expected, game.id);
+  }
+});
