@@ -6490,7 +6490,63 @@
       "importedAt": "2026-12-07",
       "preliminary": true,
       "editionMatch": "not-independently-verified"
-    }
+    },
+    "cover": "/images/games/here-to-slay/hereToSlay-thumb.png",
+    "coverAlt": "Omslaget till Here to Slay med tre hjältar under ett monster.",
+    "hero": "/images/games/here-to-slay/hereToSlay-banner.png",
+    "heroAlt": "Here to Slay-logotypen bredvid tre hjältar med stav, yxa och sköld.",
+    "gallery": [
+      {
+        "src": "/images/games/here-to-slay/gallery/hereToSlay-1.png",
+        "title": "Gruppledare"
+      },
+      {
+        "src": "/images/games/here-to-slay/gallery/hereToSlay-2.png",
+        "title": "Hjältar"
+      },
+      {
+        "src": "/images/games/here-to-slay/gallery/hereToSlay-3.png",
+        "title": "Monster"
+      },
+      {
+        "src": "/images/games/here-to-slay/gallery/hereToSlay-4.png",
+        "title": "Föremål"
+      },
+      {
+        "src": "/images/games/here-to-slay/gallery/hereToSlay-5.png",
+        "title": "Magi"
+      },
+      {
+        "src": "/images/games/here-to-slay/gallery/hereToSlay-6.png",
+        "title": "Utmaningar"
+      },
+      {
+        "src": "/images/games/here-to-slay/gallery/hereToSlay-7.png",
+        "title": "Kort som ändrar tärningsslag"
+      }
+    ],
+    "coverVariants": [
+      {
+        "src": "/images/games/here-to-slay/hereToSlay-thumb-192.webp",
+        "width": 192
+      },
+      {
+        "src": "/images/games/here-to-slay/hereToSlay-thumb-384.webp",
+        "width": 384
+      },
+      {
+        "src": "/images/games/here-to-slay/hereToSlay-thumb-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/games/here-to-slay/hereToSlay-thumb-896.webp",
+        "width": 896
+      },
+      {
+        "src": "/images/games/here-to-slay/hereToSlay-thumb.png",
+        "width": 1122
+      }
+    ]
   },
   {
     "id": "the-curious-little-bookshop",
