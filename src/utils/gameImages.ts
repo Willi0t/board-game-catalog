@@ -65,7 +65,12 @@ export function getGalleryImages(
         source.alt,
         t,
       ),
+      previewSrc: source.previewSrc,
       videoSrc: source.videoSrc,
     };
   });
+}
+
+export function getGalleryPreview(image: GalleryImage): GalleryImage {
+  return image.previewSrc ? { ...image, src: image.previewSrc } : image;
 }

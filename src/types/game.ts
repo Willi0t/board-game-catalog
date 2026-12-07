@@ -50,6 +50,7 @@ export interface CoverVariant {
 
 export interface GameGalleryEntry {
   src: string;
+  previewSrc?: string;
   videoSrc?: string;
   title?: string;
   alt?: string;
@@ -59,6 +60,7 @@ export type GameImageKind = 'cover' | 'scene' | 'detail';
 
 export interface GalleryImage {
   src?: string;
+  previewSrc?: string;
   videoSrc?: string;
   placeholderSrc: string;
   placeholderTint?: string;

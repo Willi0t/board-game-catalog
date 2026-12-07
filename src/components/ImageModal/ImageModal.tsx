@@ -9,6 +9,7 @@ import {
 import { flushSync } from 'react-dom';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import Icon from '../Icon/Icon';
+import { getGalleryPreview } from '../../utils/gameImages';
 import GameImage from '../GameImage/GameImage';
 import VideoBadge from '../VideoBadge/VideoBadge';
 import useModalDialog from '../../hooks/useModalDialog';
@@ -214,7 +215,11 @@ export default function ImageModal({
                 }}
               >
                 <GameImage
-                  image={slides[target]}
+                  image={
+                    offset === 0
+                      ? slides[target]
+                      : getGalleryPreview(slides[target])
+                  }
                   className={styles.image}
                   placeholderLabel={t('placeholderImage')}
                   onReady={

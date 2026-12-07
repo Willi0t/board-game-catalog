@@ -1,5 +1,6 @@
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useState } from 'react';
+import { getGalleryPreview } from '../../utils/gameImages';
 import GameImage from '../GameImage/GameImage';
 import VideoBadge from '../VideoBadge/VideoBadge';
 import type { GalleryImage } from '../../types/game';
@@ -22,7 +23,7 @@ function GalleryItem({ image, onOpenImage }: GalleryItemProps) {
       onClick={(event) => onOpenImage(image, event.currentTarget)}
     >
       <GameImage
-        image={image}
+        image={getGalleryPreview(image)}
         className={styles.image}
         placeholderLabel={t('placeholderImage')}
         labelClassName={styles.placeholder}
