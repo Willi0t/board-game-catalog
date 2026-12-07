@@ -6150,7 +6150,70 @@
       "importedAt": "2026-12-07",
       "preliminary": true,
       "editionMatch": "not-independently-verified"
-    }
+    },
+    "cover": "/images/games/atlanteum/atlanteum-thumb.png",
+    "coverAlt": "Atlanteums omslag med en dykare framför en krönt staty under vattnet.",
+    "hero": "/images/games/atlanteum/atlanteum-banner.png",
+    "heroAlt": "Atlanteums logotyp och en upplyst staty i en undervattensruin.",
+    "gallery": [
+      {
+        "src": "/images/games/atlanteum/gallery/atlanteum-1.png",
+        "title": "Expeditionen till Atlantis"
+      },
+      {
+        "src": "/images/games/atlanteum/gallery/atlanteum-2.png",
+        "title": "Spelplanen med ubåtar och dykare"
+      },
+      {
+        "src": "/images/games/atlanteum/gallery/atlanteum-animation-1.webp",
+        "title": "Styr ubåten",
+        "previewSrc": "/images/games/atlanteum/gallery/atlanteum-animation-1-preview.webp"
+      },
+      {
+        "src": "/images/games/atlanteum/gallery/atlanteum-animation-2.webp",
+        "title": "Använd syret",
+        "previewSrc": "/images/games/atlanteum/gallery/atlanteum-animation-2-preview.webp"
+      },
+      {
+        "src": "/images/games/atlanteum/gallery/atlanteum-animation-3.webp",
+        "title": "Välj vad som händer med reliken",
+        "previewSrc": "/images/games/atlanteum/gallery/atlanteum-animation-3-preview.webp"
+      },
+      {
+        "src": "/images/games/atlanteum/gallery/atlanteum-animation-4.webp",
+        "title": "Behåll reliken",
+        "previewSrc": "/images/games/atlanteum/gallery/atlanteum-animation-4-preview.webp"
+      },
+      {
+        "src": "/images/games/atlanteum/gallery/atlanteum-animation-5.webp",
+        "title": "Donera till museet",
+        "previewSrc": "/images/games/atlanteum/gallery/atlanteum-animation-5-preview.webp"
+      },
+      {
+        "src": "/images/games/atlanteum/gallery/atlanteum-animation-6.gif",
+        "title": "Återställ templet",
+        "previewSrc": "/images/games/atlanteum/gallery/atlanteum-animation-6-preview.webp"
+      }
+    ],
+    "coverVariants": [
+      {
+        "src": "/images/games/atlanteum/atlanteum-thumb-192.webp",
+        "width": 192
+      },
+      {
+        "src": "/images/games/atlanteum/atlanteum-thumb-384.webp",
+        "width": 384
+      },
+      {
+        "src": "/images/games/atlanteum/atlanteum-thumb-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/games/atlanteum/atlanteum-thumb-896.webp",
+        "width": 896
+      },
+      { "src": "/images/games/atlanteum/atlanteum-thumb.png", "width": 1122 }
+    ]
   },
   {
     "id": "kelp-shark-vs-octopus",
