@@ -6343,7 +6343,51 @@
       "importedAt": "2026-12-07",
       "preliminary": true,
       "editionMatch": "not-independently-verified"
-    }
+    },
+    "cover": "/images/games/unstable-unicorns-control/unicorns-thumb.png",
+    "coverAlt": "Omslag med regnbågsfärgad Unstable Unicorns-logotyp och fem enhörningar.",
+    "hero": "/images/games/unstable-unicorns-control/unicorns-banner.png",
+    "heroAlt": "Unstable Unicorns-logotypen mellan två enhörningar, en med solglasögon och en med stoppskylt.",
+    "gallery": [
+      {
+        "src": "/images/games/unstable-unicorns-control/gallery/unicorns-1.png",
+        "title": "Askens baksida"
+      },
+      {
+        "src": "/images/games/unstable-unicorns-control/gallery/unicorns-2.png",
+        "title": "Spelask och kortlek"
+      },
+      {
+        "src": "/images/games/unstable-unicorns-control/gallery/unicorns-3.png",
+        "title": "Ett urval av korten"
+      },
+      {
+        "src": "/images/games/unstable-unicorns-control/gallery/unicorns-4.png",
+        "title": "Ett parti på spelbordet"
+      }
+    ],
+    "coverVariants": [
+      {
+        "src": "/images/games/unstable-unicorns-control/unicorns-thumb-192.webp",
+        "width": 192
+      },
+      {
+        "src": "/images/games/unstable-unicorns-control/unicorns-thumb-384.webp",
+        "width": 384
+      },
+      {
+        "src": "/images/games/unstable-unicorns-control/unicorns-thumb-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/games/unstable-unicorns-control/unicorns-thumb-896.webp",
+        "width": 896
+      },
+      {
+        "src": "/images/games/unstable-unicorns-control/unicorns-thumb.png",
+        "width": 1122
+      }
+    ]
   },
   {
     "id": "here-to-slay-dungeons-molten-overgrown",
