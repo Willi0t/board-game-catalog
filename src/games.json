@@ -6421,7 +6421,83 @@
       "importedAt": "2026-12-07",
       "preliminary": true,
       "editionMatch": "not-independently-verified"
-    }
+    },
+    "cover": "/images/games/here-to-slay-dungeons-molten-overgrown/slayDungeonsMolten-thumb.png",
+    "coverAlt": "Omslaget till Molten | Overgrown med tre hjältar framför ett lavamonster.",
+    "hero": "/images/games/here-to-slay-dungeons-molten-overgrown/slayDungeonsMolten-banner.png",
+    "heroAlt": "Molten | Overgrown-logotypen mellan en lavagrotta och en övervuxen ruin.",
+    "gallery": [
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-1.png",
+        "title": "Översikt över spelboxarna"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-2.png",
+        "title": "Labyrinter av dubbelsidiga brickor"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-3.png",
+        "title": "Hjältarna Lupe och Vale"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-4.png",
+        "title": "Skatter och utrustning"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-5.png",
+        "title": "Monster och förmågor"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-6.png",
+        "title": "Bossar och miniatyrer"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-7.png",
+        "title": "Molten | Overgrown och de fyra hjältekorten"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-8.png",
+        "title": "Klasskort, hjältepjäser och markörer"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-9.png",
+        "title": "Förmågeskolor och föremålskort"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-10.png",
+        "title": "Bosskort och bosspjäser"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-11.png",
+        "title": "Monsterkort och monstermarkörer"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/gallery/slayDungeonsMolten-12.png",
+        "title": "Labyrintbrickor och ingångar"
+      }
+    ],
+    "coverVariants": [
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/slayDungeonsMolten-thumb-192.webp",
+        "width": 192
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/slayDungeonsMolten-thumb-384.webp",
+        "width": 384
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/slayDungeonsMolten-thumb-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/slayDungeonsMolten-thumb-896.webp",
+        "width": 896
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-molten-overgrown/slayDungeonsMolten-thumb.png",
+        "width": 1122
+      }
+    ]
   },
   {
     "id": "here-to-slay-dungeons-submerged-deep-freeze",
