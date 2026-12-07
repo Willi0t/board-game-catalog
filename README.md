@@ -4,6 +4,8 @@
 
 Find the right board game for your next game night with friends.
 
+**[Visit Spelhyllan](https://boardgame-catalog.netlify.app/)**
+
 [![CI][ci-badge]][ci-url]
 [![GitHub stars][stars-badge]][stars-url]
 [![Forks][forks-badge]][forks-url]
