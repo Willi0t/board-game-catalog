@@ -6531,7 +6531,87 @@
       "importedAt": "2026-12-07",
       "preliminary": true,
       "editionMatch": "not-independently-verified"
-    }
+    },
+    "cover": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/slayDungeonsSub-thumb.png",
+    "coverAlt": "Omslaget till Submerged | Deep Freeze med tre hjältar och en drake bland isformationer.",
+    "hero": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/slayDungeonsSub-banner.png",
+    "heroAlt": "Submerged | Deep Freeze-logotypen mellan en drake och en hjälte med yxa i en isgrotta.",
+    "gallery": [
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-1.png",
+        "title": "Översikt över spelboxarna"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-2.png",
+        "title": "Labyrinter av dubbelsidiga brickor"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-3.png",
+        "title": "Hjältarna Lupe och Vale"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-4.png",
+        "title": "Skatter och utrustning"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-5.png",
+        "title": "Monster och förmågor"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-6.png",
+        "title": "Bossar och miniatyrer"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-7.png",
+        "title": "Submerged | Deep Freeze och de fyra hjältekorten"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-8.png",
+        "title": "Klasskort, hjältepjäser och markörer"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-9.png",
+        "title": "Förmågeskolor och föremålskort"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-10.png",
+        "title": "Bosskort och bosspjäser"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-11.png",
+        "title": "Monsterkort och monstermarkörer"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-12.png",
+        "title": "Labyrintbrickor och ingångar"
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/gallery/slayDungeonsSub-13.png",
+        "title": "Tärningstorn och korthållare"
+      }
+    ],
+    "coverVariants": [
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/slayDungeonsSub-thumb-192.webp",
+        "width": 192
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/slayDungeonsSub-thumb-384.webp",
+        "width": 384
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/slayDungeonsSub-thumb-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/slayDungeonsSub-thumb-896.webp",
+        "width": 896
+      },
+      {
+        "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/slayDungeonsSub-thumb.png",
+        "width": 1122
+      }
+    ]
   },
   {
     "id": "here-to-slay",
