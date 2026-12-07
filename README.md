@@ -24,7 +24,6 @@ Find the right board game for your next game night with friends.
 - [Maintaining the catalog](#maintaining-the-catalog)
   - [Connect your own data source in a fork](#connect-your-own-data-source-in-a-fork)
 - [Development and deployment](#development-and-deployment)
-- [Acknowledgments](#acknowledgments)
 
 ## About the project
 
@@ -167,10 +166,6 @@ build on pushes to all branches and on pull requests targeting `main`.
 the environment variables in Netlify with access for Functions, then
 redeploy.
 
-## Acknowledgments
-
-The README structure is inspired by
-[Best README Template](https://github.com/othneildrew/Best-README-Template).
 
 [Back to top](#spelhyllan)
 
