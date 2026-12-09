@@ -25,7 +25,7 @@
 }
 
 .modal {
-  width: min(1680px, 100%);
+  width: 100%;
   padding: 56px 20px 16px;
   position: relative;
   background: transparent;
@@ -51,9 +51,9 @@
   overflow: hidden;
   border-radius: 12px;
   --image-box-height: 100%;
-  --image-layout: grid;
-  --image-width: auto;
-  --image-height: auto;
+  --image-layout: block;
+  --image-width: 100%;
+  --image-height: 100%;
   --image-max-height: var(--slide-height);
   --image-corner-radius: 12px;
   --image-fit: contain;
@@ -80,10 +80,15 @@
 }
 
 .stage {
-  --slide-height: min(62dvh, 640px, calc(100dvh - 160px));
-  --slide-width: min(40%, calc(var(--slide-height) * var(--slide-ratio)));
+  --slide-height: min(75dvh, calc(100dvh - 168px));
+  --slide-width: min(
+    80vw,
+    100%,
+    calc(var(--slide-height) * var(--slide-ratio))
+  );
   position: relative;
   isolation: isolate;
+  touch-action: pan-y pinch-zoom;
   height: var(--slide-height);
 }
 
@@ -92,10 +97,11 @@
   top: 50%;
   left: 50%;
   width: var(--slide-width);
+  aspect-ratio: var(--slide-ratio);
   transform: translate(-50%, -50%);
   z-index: 5;
   pointer-events: none;
-  height: 100%;
+  height: auto;
   min-width: 0;
   opacity: 1;
 }
@@ -139,7 +145,8 @@
   top: 50%;
   left: 50%;
   width: var(--slide-width);
-  height: 100%;
+  aspect-ratio: var(--slide-ratio);
+  height: auto;
   min-width: 0;
   padding: 0;
   background: transparent;
@@ -156,10 +163,6 @@
   pointer-events: auto;
 }
 
-.stage[data-single='true'] {
-  --slide-width: min(100%, calc(var(--slide-height) * var(--slide-ratio)));
-}
-
 .previous {
   transform: rotate(180deg);
 }
@@ -170,11 +173,11 @@
   }
 
   .modal {
-    padding-inline: 8px;
+    padding-inline: 0;
   }
 
   .stage {
-    --slide-width: min(78%, calc(var(--slide-height) * var(--slide-ratio)));
+    --slide-width: min(100%, calc(var(--slide-height) * var(--slide-ratio)));
   }
 
   .previousButton {
