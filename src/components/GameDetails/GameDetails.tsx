@@ -3,7 +3,6 @@ import GameBanner from '../GameBanner/GameBanner';
 import GameFacts from '../GameFacts/GameFacts';
 import GameDescription from '../GameDescription/GameDescription';
 import GameExpansions from '../GameExpansions/GameExpansions';
-import GameEditionDetails from '../GameEditionDetails/GameEditionDetails';
 import GameMetadata from '../GameMetadata/GameMetadata';
 import GameStatus from '../GameStatus/GameStatus';
 import Icon from '../Icon/Icon';
@@ -91,19 +90,11 @@ export default function GameDetails({
                 presentation={onShowMore ? 'summary' : 'mobile'}
               />
               <GameMetadata game={game} showStatus={false} />
-              {onShowMore ? (
-                <GameExpansions
-                  panel
-                  expansions={game.expansions}
-                  className={styles.expansions}
-                />
-              ) : (
-                <GameEditionDetails
-                  panel
-                  game={game}
-                  expansionsClassName={styles.expansions}
-                />
-              )}
+              <GameExpansions
+                panel
+                expansions={game.expansions}
+                className={styles.expansions}
+              />
             </>
           ) : (
             <GameGallery images={galleryImages} onOpenImage={onOpenImage} />

@@ -2,7 +2,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import GameBanner from '../GameBanner/GameBanner';
 import GameFacts from '../GameFacts/GameFacts';
 import GameDescription from '../GameDescription/GameDescription';
-import GameEditionDetails from '../GameEditionDetails/GameEditionDetails';
+import GameExpansions from '../GameExpansions/GameExpansions';
 import GameMetadata from '../GameMetadata/GameMetadata';
 import { useId, type RefObject } from 'react';
 import type { Game, GalleryImage } from '../../types/game';
@@ -74,7 +74,7 @@ export default function GameDetailDrawer({
           <GameFacts game={game} />
           <GameMetadata game={game} />
           <GameDescription game={game} presentation="full" />
-          <GameEditionDetails game={game} />
+          <GameExpansions expansions={game.expansions} />
           <section className={styles.gallerySection} aria-label={t('images')}>
             <h3>{t('images')}</h3>
             <GameGallery
