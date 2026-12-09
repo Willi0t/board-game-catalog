@@ -32,12 +32,6 @@
   gap: 24px 19px;
 }
 
-.collection-footnote {
-  font-size: 9px;
-  color: #a5978e;
-  margin-top: 28px;
-}
-
 .empty {
   min-height: 300px;
   display: flex;

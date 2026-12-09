@@ -435,5 +435,59 @@
     "sourceTitle": "Brass: Lancashire: Collector's Edition",
     "displayTitle": "Brass: Lancashire",
     "displayEdition": "Collector's Edition"
+  },
+  {
+    "sourceRow": 76,
+    "sourceTitle": "Atlanteum",
+    "id": "atlanteum"
+  },
+  {
+    "sourceRow": 77,
+    "sourceTitle": "Kelp: Shark vs Octopus – Deluxe Edition",
+    "id": "kelp-shark-vs-octopus",
+    "displayTitle": "Kelp: Shark vs Octopus",
+    "displayEdition": "Deluxe Edition"
+  },
+  {
+    "sourceRow": 78,
+    "sourceTitle": "Unstable Unicorns: Control – Kickstarter Exclusive (2nd Edition)",
+    "id": "unstable-unicorns-control",
+    "displayTitle": "Unstable Unicorns: Control",
+    "displayEdition": "Kickstarter Exclusive (2nd Edition)"
+  },
+  {
+    "sourceRow": 79,
+    "sourceTitle": "Here to Slay DUNGEONS: Molten | Overgrown – Deluxe Edition",
+    "id": "here-to-slay-dungeons-molten-overgrown",
+    "displayTitle": "Here to Slay DUNGEONS: Molten | Overgrown",
+    "displayEdition": "Deluxe Edition"
+  },
+  {
+    "sourceRow": 80,
+    "sourceTitle": "Here to Slay DUNGEONS: Submerged | Deep Freeze – Deluxe Edition",
+    "id": "here-to-slay-dungeons-submerged-deep-freeze",
+    "displayTitle": "Here to Slay DUNGEONS: Submerged | Deep Freeze",
+    "displayEdition": "Deluxe Edition"
+  },
+  {
+    "sourceRow": 81,
+    "sourceTitle": "Here to Slay – Kickstarter Exclusive",
+    "id": "here-to-slay",
+    "displayTitle": "Here to Slay",
+    "displayEdition": "Kickstarter Exclusive"
+  },
+  {
+    "sourceRow": 82,
+    "sourceTitle": "The Curious Little Bookshop – Deluxe Edition",
+    "id": "the-curious-little-bookshop",
+    "displayTitle": "The Curious Little Bookshop",
+    "displayEdition": "Deluxe Edition"
+  },
+  {
+    "sourceRow": 83,
+    "sourceTitle": "Lifted Spirits – Deluxe Edition",
+    "id": "lifted-spirits",
+    "displayTitle": "Lifted Spirits",
+    "displayEdition": "Deluxe Edition"
   }
 ]

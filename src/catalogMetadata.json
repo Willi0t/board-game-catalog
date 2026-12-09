@@ -4,7 +4,13 @@
     "sheet": "Sheet1",
     "range": "A1:I75",
     "exportedAt": "2026-11-13",
-    "notesIncluded": false
+    "notesIncluded": false,
+    "additionalRanges": [
+      {
+        "range": "A76:M83",
+        "exportedAt": "2026-12-07"
+      }
+    ]
   },
   "dataQuality": {
     "status": "user-reviewed",

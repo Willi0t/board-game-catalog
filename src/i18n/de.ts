@@ -100,7 +100,6 @@ export const messages = {
   weightMedium: 'Mittel (2 ≤ Gewicht < 3)',
   interactionMedium: 'Mittel (2–3/5)',
   minutes: 'Min.',
-  myEdition: 'Meine Ausgabe',
   myLibrary: 'Meine Bibliothek',
   sortName: 'Name A–Z',
   upcomingHelp:
@@ -123,8 +122,6 @@ export const messages = {
   clearGuide: 'Filter des Assistenten zurücksetzen',
   clearInteraction: 'Interaktionsauswahl zurücksetzen',
   clearSearch: 'Suche leeren',
-  placeholderNotice:
-    'Ersatzillustrationen dienen als Platzhalter. Fehlende Spielangaben bleiben offen.',
   retailEdition: 'Handelsausgabe',
   collectionCaption: 'DIE SAMMLUNG AN EINEM ORT',
   sortBggRating: 'Höchste BGG-Bewertung',

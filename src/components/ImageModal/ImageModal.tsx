@@ -1,14 +1,9 @@
 import { useLanguage } from '../../i18n/LanguageContext';
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type RefObject,
-} from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import Icon from '../Icon/Icon';
+import { getGalleryPreview } from '../../utils/gameImages';
 import GameImage from '../GameImage/GameImage';
 import VideoBadge from '../VideoBadge/VideoBadge';
 import useModalDialog from '../../hooks/useModalDialog';
@@ -68,17 +63,29 @@ export default function ImageModal({
       .filter((neighbor) => !compact || Math.abs(neighbor.offset) === 1)
       .map((neighbor) => neighbor.offset),
   ]);
-  const position = (offset: number) => {
+  const slideIndex = (i: number) =>
+    ((i % slides.length) + slides.length) % slides.length;
+  const position = (offset: number, center: number) => {
     const depth = Math.abs(offset);
-    const x =
-      offset === 0
-        ? -50
-        : -50 +
-          Math.sign(offset) *
-            (depth === 1 ? (compact ? 40 : 50) : depth === 2 ? 92 : 125);
-    const y = depth === 1 ? (compact ? 16 : 24) : depth >= 2 ? -24 : 0;
+    const side = Math.sign(offset);
+    const overlap = compact ? 0.45 : 0.3;
+    // Start at the center image's edge, then stack each scaled neighbor behind it.
+    const width = (step: number) =>
+      `var(--motif-${slideIndex(center + side * step)}, 100%)`;
+    const distance = [`0.5 * ${width(0)}`];
+    for (let step = 1; step <= depth; step++) {
+      const neighborScale = step === 1 ? 0.84 : 0.64;
+      const fraction = (step === depth ? 0.5 : 1) - overlap;
+      distance.push(`${neighborScale * fraction} * ${width(step)}`);
+    }
+    const x = depth
+      ? `calc(-50% + ${side} * (${distance.join(' + ')}))`
+      : '-50%';
+    const y = depth === 1 ? (compact ? 8 : 4) : depth === 0 ? 0 : -4;
+    const scale = depth === 0 ? 1 : depth === 1 ? 0.84 : 0.64;
     return {
-      transform: `translate(${x}%, calc(-50% + ${y}px)) scale(${depth === 0 ? 1 : depth === 1 ? 0.84 : 0.64})`,
+      transform: `translate(${x}, ${-50 + y}%) scale(${scale})`,
+      zIndex: 4 - depth,
       opacity: !visibleOffsets.has(offset)
         ? 0
         : depth === 0
@@ -90,11 +97,8 @@ export default function ImageModal({
               : 0,
     };
   };
-  const [aspect, setAspect] = useState(1.45);
-  const aspectReady = useRef(false);
-  const stageStyle: CSSProperties & { '--slide-ratio': number } = {
-    '--slide-ratio': aspect,
-  };
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
   const navigate = (step: number) => {
     const controller = motion.current;
     if (controller.busy) {
@@ -117,16 +121,23 @@ export default function ImageModal({
           '[data-slide-offset]',
         ) ?? [],
       );
+      const current = Number(
+        layers.find((layer) => layer.dataset.slideOffset === '0')?.dataset
+          .imageIndex,
+      );
       controller.animations = layers.map((layer) => {
         const offset = Number(layer.dataset.slideOffset);
-        layer.style.zIndex = String(
-          4 - Math.min(Math.abs(offset), Math.abs(offset - direction)),
+        return layer.animate(
+          [
+            position(offset, current),
+            position(offset - direction, current + direction),
+          ],
+          {
+            duration: 280,
+            easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+            fill: 'forwards',
+          },
         );
-        return layer.animate([position(offset), position(offset - direction)], {
-          duration: 280,
-          easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
-          fill: 'forwards',
-        });
       });
       void Promise.all(
         controller.animations.map((animation) => animation.finished),
@@ -136,11 +147,6 @@ export default function ImageModal({
           flushSync(() => setCursor((current) => current + direction));
           controller.animations.forEach((animation) => animation.cancel());
           controller.animations = [];
-          layers.forEach((layer) => {
-            layer.style.zIndex = String(
-              4 - Math.abs(Number(layer.dataset.slideOffset)),
-            );
-          });
           controller.busy = false;
           const next = controller.queue.shift();
           if (next !== undefined) move(next);
@@ -175,26 +181,74 @@ export default function ImageModal({
         <div
           ref={stageRef}
           className={styles.stage}
-          style={stageStyle}
-          data-single={!canNavigate}
+          onLoadCapture={(event) => {
+            const img = event.target;
+            if (!(img instanceof HTMLImageElement) || !img.naturalHeight)
+              return;
+            const i =
+              img.closest<HTMLElement>('[data-image-index]')?.dataset
+                .imageIndex;
+            if (i !== undefined) {
+              // This is the painted width after object-fit: contain, before scale.
+              event.currentTarget.style.setProperty(
+                `--motif-${i}`,
+                `min(100%, var(--slide-height) * ${img.naturalWidth / img.naturalHeight})`,
+              );
+            }
+          }}
+          onTouchStart={(event) => {
+            swiped.current = false;
+            const touch = event.touches[0];
+            swipeStart.current =
+              canNavigate &&
+              event.touches.length === 1 &&
+              !(event.target as Element).closest('video')
+                ? { x: touch.clientX, y: touch.clientY }
+                : null;
+          }}
+          onTouchCancel={() => {
+            swipeStart.current = null;
+          }}
+          onTouchEnd={(event) => {
+            const start = swipeStart.current;
+            swipeStart.current = null;
+            if (!start) return;
+            const touch = event.changedTouches[0];
+            const dx = touch.clientX - start.x;
+            if (
+              Math.abs(dx) >= 45 &&
+              Math.abs(dx) > Math.abs(touch.clientY - start.y)
+            ) {
+              swiped.current = true;
+              navigate(dx < 0 ? 1 : -1);
+            }
+          }}
+          onClickCapture={(event) => {
+            if (swiped.current && event.detail > 0) {
+              event.stopPropagation();
+              swiped.current = false;
+            }
+          }}
+          onPointerDown={() => {
+            swiped.current = false;
+          }}
           role="group"
           aria-label={canNavigate ? t('browseImages') : t('image')}
         >
           {(canNavigate ? [-3, -2, -1, 0, 1, 2, 3] : [0]).map((offset) => {
-            const target =
-              (index + (offset % slides.length) + slides.length) %
-              slides.length;
+            const target = slideIndex(index + offset);
             return (
               <button
                 key={cursor + offset}
                 className={styles.slide}
                 data-slide-offset={offset}
+                data-image-index={target}
                 data-depth={
                   visibleOffsets.has(offset) && offset !== 0
                     ? Math.abs(offset)
                     : undefined
                 }
-                style={{ ...position(offset), zIndex: 4 - Math.abs(offset) }}
+                style={position(offset, index)}
                 tabIndex={offset !== 0 && visibleOffsets.has(offset) ? 0 : -1}
                 disabled={offset === 0 || !visibleOffsets.has(offset)}
                 aria-hidden={!visibleOffsets.has(offset)}
@@ -214,28 +268,13 @@ export default function ImageModal({
                 }}
               >
                 <GameImage
-                  image={slides[target]}
+                  image={
+                    offset === 0
+                      ? slides[target]
+                      : getGalleryPreview(slides[target])
+                  }
                   className={styles.image}
                   placeholderLabel={t('placeholderImage')}
-                  onReady={
-                    offset === 0
-                      ? () => {
-                          const img =
-                            stageRef.current?.querySelector<HTMLImageElement>(
-                              '[data-slide-offset="0"] img',
-                            );
-                          if (
-                            img?.naturalWidth &&
-                            img.naturalHeight &&
-                            !motion.current.busy &&
-                            !aspectReady.current
-                          ) {
-                            aspectReady.current = true;
-                            setAspect(img.naturalWidth / img.naturalHeight);
-                          }
-                        }
-                      : undefined
-                  }
                 />
                 {slides[target].videoSrc && <VideoBadge />}
               </button>

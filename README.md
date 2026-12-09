@@ -24,6 +24,8 @@ Find the right board game for your next game night with friends.
 - [Maintaining the catalog](#maintaining-the-catalog)
   - [Connect your own data source in a fork](#connect-your-own-data-source-in-a-fork)
 - [Development and deployment](#development-and-deployment)
+- [Reuse, design, and image credits](#reuse-design-and-image-credits)
+- [Acknowledgments](#acknowledgments)
 
 ## About the project
 
@@ -116,8 +118,11 @@ colors, run `node scripts/cover-theme.mjs <game-id>`. Add `--write` to save them
 
 ### Import game data from Google Sheets
 
-1. Export the first nine columns, including `Expansions`, to
-   `catalog-data.json`. Omit the Notes column (`Notes` or `Notering`).
+1. Map Sheet values by header into the normalized `catalog-data.json` format
+   shown in `tests/fixtures/catalog-source.json`. Read `BGG-betyg` and
+   `Svårighetsgrad` as numbers, with empty or TBA values mapped to null.
+   Keep expansions on their source row and preserve English paragraph breaks.
+   Omit the Notes column (`Notes` or `Notering`).
 2. Review the source rows and titles in
    [`scripts/catalog-matches.json`](scripts/catalog-matches.json). Keep
    existing game IDs and enter the title and edition separately.
@@ -166,6 +171,39 @@ build on pushes to all branches and on pull requests targeting `main`.
 the environment variables in Netlify with access for Functions, then
 redeploy.
 
+## Reuse, design, and image credits
+
+### Source code
+
+You may use and adapt my original source code to build your own catalog,
+including for commercial projects. Keep this notice and any applicable
+license notices when you redistribute the code. Third-party dependencies
+and materials remain subject to their own terms.
+
+### Spelhyllan’s visual design
+
+I designed Spelhyllan as a personal board game catalog. I reserve my rights
+in its original visual design, custom graphics, logo, and branding. If you
+publish or sell a project based on this code, give it its own name, branding,
+and visual design. Ask for my written permission before reproducing
+Spelhyllan’s distinctive look or using its name or logo.
+
+### Game images and artwork
+
+Game covers, publisher logos, promotional images, banners, and gallery
+images include material sourced from BoardGameGeek, Kickstarter, Gamefound,
+and publisher websites. Some images were generated or edited with AI,
+sometimes using existing game artwork as a reference.
+
+Third-party artwork, logos, and trademarks belong to their respective
+rights holders. The permission to reuse my source code does not cover
+those materials. If you publish your own catalog, use images you own or
+have permission to use.
+
+## Acknowledgments
+
+The README structure is inspired by
+[Best README Template](https://github.com/othneildrew/Best-README-Template).
 
 [Back to top](#spelhyllan)
 

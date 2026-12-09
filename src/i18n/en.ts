@@ -95,7 +95,6 @@ export const messages = {
   weightMedium: 'Medium (2 ≤ weight < 3)',
   interactionMedium: 'Medium (2–3/5)',
   minutes: 'min',
-  myEdition: 'My edition',
   myLibrary: 'My library',
   sortName: 'Name A–Z',
   upcomingHelp:
@@ -116,8 +115,6 @@ export const messages = {
   clearGuide: 'Clear guide filters',
   clearInteraction: 'Clear interaction choices',
   clearSearch: 'Clear search',
-  placeholderNotice:
-    'Fallback illustrations are placeholders. Missing game facts are left blank.',
   retailEdition: 'Retail Edition',
   collectionCaption: 'THE COLLECTION, IN ONE PLACE',
   sortBggRating: 'Highest BGG rating',

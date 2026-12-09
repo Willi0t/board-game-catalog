@@ -725,6 +725,14 @@
     "parlay": "cards-slate",
     "magical-athleete": "cards-gold",
     "fliptoons": "cards-gold",
-    "52-duels-fight-with-playing-cards": "cards-violet"
+    "52-duels-fight-with-playing-cards": "cards-violet",
+    "atlanteum": "ocean-slate",
+    "kelp-shark-vs-octopus": "ocean-teal",
+    "unstable-unicorns-control": "cards-violet",
+    "here-to-slay-dungeons-molten-overgrown": "castle-rose",
+    "here-to-slay-dungeons-submerged-deep-freeze": "castle-teal",
+    "here-to-slay": "arcane-gold",
+    "the-curious-little-bookshop": "city-gold",
+    "lifted-spirits": "city-violet"
   }
 }
