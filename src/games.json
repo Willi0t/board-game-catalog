@@ -6737,7 +6737,50 @@
       "importedAt": "2026-12-07",
       "preliminary": true,
       "editionMatch": "not-independently-verified"
-    }
+    },
+    "cover": "/images/games/the-curious-little-bookshop/bookShop-thumb.png",
+    "coverAlt": "The Curious Little Bookshop-omslag med brun ram och en räv som håller en bok.",
+    "hero": "/images/games/the-curious-little-bookshop/bookShop-banner.webp",
+    "heroAlt": "The Curious Little Bookshop-titeln till vänster och en upplyst bokhandel till höger.",
+    "gallery": [
+      {
+        "src": "/images/games/the-curious-little-bookshop/gallery/bookShop-1.png"
+      },
+      {
+        "src": "/images/games/the-curious-little-bookshop/gallery/bookShop-2.png"
+      },
+      {
+        "src": "/images/games/the-curious-little-bookshop/gallery/bookShop-3.png"
+      },
+      {
+        "src": "/images/games/the-curious-little-bookshop/gallery/bookShop-4.png"
+      },
+      {
+        "src": "/images/games/the-curious-little-bookshop/gallery/bookShop-5.png"
+      }
+    ],
+    "coverVariants": [
+      {
+        "src": "/images/games/the-curious-little-bookshop/bookShop-thumb-192.webp",
+        "width": 192
+      },
+      {
+        "src": "/images/games/the-curious-little-bookshop/bookShop-thumb-384.webp",
+        "width": 384
+      },
+      {
+        "src": "/images/games/the-curious-little-bookshop/bookShop-thumb-768.webp",
+        "width": 768
+      },
+      {
+        "src": "/images/games/the-curious-little-bookshop/bookShop-thumb-896.webp",
+        "width": 896
+      },
+      {
+        "src": "/images/games/the-curious-little-bookshop/bookShop-thumb.png",
+        "width": 1122
+      }
+    ]
   },
   {
     "id": "lifted-spirits",
