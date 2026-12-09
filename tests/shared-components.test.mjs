@@ -49,8 +49,11 @@ const component = async (filename) =>
 const GameDescription = await component(
   'src/components/GameDescription/GameDescription.tsx',
 );
-const GameEditionDetails = await component(
-  'src/components/GameEditionDetails/GameEditionDetails.tsx',
+const GameDetails = await component(
+  'src/components/GameDetails/GameDetails.tsx',
+);
+const GameDetailDrawer = await component(
+  'src/components/GameDetailDrawer/GameDetailDrawer.tsx',
 );
 const GameExpansions = await component(
   'src/components/GameExpansions/GameExpansions.tsx',
@@ -224,7 +227,7 @@ test('Grimcoven renders all five approved add-ons in order', () => {
   ];
   assert.deepEqual(game.expansions, expected);
   for (const panel of [false, true]) {
-    const html = render(GameEditionDetails, { game, panel });
+    const html = render(GameExpansions, { expansions: game.expansions, panel });
     const labels = [...html.matchAll(/<li[^>]*>([^<]+)<\/li>/g)].map(
       (match) => match[1],
     );
@@ -251,26 +254,18 @@ test('difficulty uses its numeric value along the green-to-red scale', () => {
   assert(!renderFacts(null).includes('color-mix'));
 });
 
-test('shared edition sections preserve real edition/expansion text and omit absent information', () => {
+test('desktop and mobile game details show the edition only once and retain expansions', () => {
   const game = {
     ...games[0],
-    edition: 'Min utgåva',
-    expansions: ['Expansion A', 'Expansion B'],
+    edition: 'Test Edition',
+    expansions: ['Expansion A'],
   };
-  const html = render(GameEditionDetails, { game });
-  for (const text of [
-    'Min utgåva',
-    'Expansioner',
-    'Expansion A',
-    'Expansion B',
-  ])
-    assert(html.includes(text));
-  assert.equal(
-    render(GameEditionDetails, {
-      game: { ...game, edition: '', expansions: [] },
-    }),
-    '',
-  );
+  for (const view of [GameDetails, GameDetailDrawer]) {
+    const html = render(view, { game, tab: 'about', collectionIndex: 1 });
+    assert.equal(html.split('>Test Edition<').length - 1, 1);
+    assert(!html.includes('Min utgåva'));
+    assert(html.includes('Expansion A'));
+  }
 });
 
 test('counted checkbox disables only unselected zero options and keeps selected zeros removable', () => {
