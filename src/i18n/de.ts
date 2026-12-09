@@ -100,7 +100,6 @@ export const messages = {
   weightMedium: 'Mittel (2 ≤ Gewicht < 3)',
   interactionMedium: 'Mittel (2–3/5)',
   minutes: 'Min.',
-  myEdition: 'Meine Ausgabe',
   myLibrary: 'Meine Bibliothek',
   sortName: 'Name A–Z',
   upcomingHelp:

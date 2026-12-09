@@ -98,7 +98,6 @@ export const messages = {
   weightMedium: 'Media (2 ≤ peso < 3)',
   interactionMedium: 'Media (2–3/5)',
   minutes: 'min',
-  myEdition: 'Mi edición',
   myLibrary: 'Mi biblioteca',
   sortName: 'Nombre A–Z',
   upcomingHelp:
