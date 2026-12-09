@@ -1,6 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageContext';
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -92,7 +93,17 @@ export default function ImageModal({
     };
   };
   const [aspect, setAspect] = useState(1.45);
-  const aspectReady = useRef(false);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const measureActiveImage = () => {
+    const img = stageRef.current?.querySelector<HTMLImageElement>(
+      '[data-slide-offset="0"] img',
+    );
+    if (img?.naturalWidth && img.naturalHeight)
+      setAspect(img.naturalWidth / img.naturalHeight);
+  };
+  // Neighbors can already be loaded when they become the active slide.
+  useLayoutEffect(measureActiveImage, [active, index]);
   const stageStyle: CSSProperties & { '--slide-ratio': number } = {
     '--slide-ratio': aspect,
   };
@@ -177,7 +188,42 @@ export default function ImageModal({
           ref={stageRef}
           className={styles.stage}
           style={stageStyle}
-          data-single={!canNavigate}
+          onTouchStart={(event) => {
+            swiped.current = false;
+            const touch = event.touches[0];
+            swipeStart.current =
+              canNavigate &&
+              event.touches.length === 1 &&
+              !(event.target as Element).closest('video')
+                ? { x: touch.clientX, y: touch.clientY }
+                : null;
+          }}
+          onTouchCancel={() => {
+            swipeStart.current = null;
+          }}
+          onTouchEnd={(event) => {
+            const start = swipeStart.current;
+            swipeStart.current = null;
+            if (!start) return;
+            const touch = event.changedTouches[0];
+            const dx = touch.clientX - start.x;
+            if (
+              Math.abs(dx) >= 45 &&
+              Math.abs(dx) > Math.abs(touch.clientY - start.y)
+            ) {
+              swiped.current = true;
+              navigate(dx < 0 ? 1 : -1);
+            }
+          }}
+          onClickCapture={(event) => {
+            if (swiped.current && event.detail > 0) {
+              event.stopPropagation();
+              swiped.current = false;
+            }
+          }}
+          onPointerDown={() => {
+            swiped.current = false;
+          }}
           role="group"
           aria-label={canNavigate ? t('browseImages') : t('image')}
         >
@@ -222,25 +268,7 @@ export default function ImageModal({
                   }
                   className={styles.image}
                   placeholderLabel={t('placeholderImage')}
-                  onReady={
-                    offset === 0
-                      ? () => {
-                          const img =
-                            stageRef.current?.querySelector<HTMLImageElement>(
-                              '[data-slide-offset="0"] img',
-                            );
-                          if (
-                            img?.naturalWidth &&
-                            img.naturalHeight &&
-                            !motion.current.busy &&
-                            !aspectReady.current
-                          ) {
-                            aspectReady.current = true;
-                            setAspect(img.naturalWidth / img.naturalHeight);
-                          }
-                        }
-                      : undefined
-                  }
+                  onReady={offset === 0 ? measureActiveImage : undefined}
                 />
                 {slides[target].videoSrc && <VideoBadge />}
               </button>
