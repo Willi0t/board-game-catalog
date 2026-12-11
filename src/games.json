@@ -2071,6 +2071,30 @@
         "src": "/images/games/excalibur/gallery/excalibur-4.png",
         "title": "Ask i levande ljus",
         "alt": "Excalibur-asken med svärdsmotiv, karaktärsbrickor, en krona och en bägare bland tända ljus."
+      },
+      {
+        "src": "/images/games/excalibur/gallery/excaliburVideo-1.webp",
+        "title": "Dela ut brickor",
+        "alt": "Spelarna får fyra brickor var. Resten sprids ut med framsidan nedåt på bordet.",
+        "previewSrc": "/images/games/excalibur/gallery/excaliburVideo-1-preview.webp"
+      },
+      {
+        "src": "/images/games/excalibur/gallery/excaliburVideo-2.webp",
+        "title": "Välj en bricka",
+        "alt": "Alla väljer en bricka, visar sina val och använder brickornas krafter medsols.",
+        "previewSrc": "/images/games/excalibur/gallery/excaliburVideo-2-preview.webp"
+      },
+      {
+        "src": "/images/games/excalibur/gallery/excaliburVideo-3.webp",
+        "title": "Använd brickans kraft",
+        "alt": "Använd brickans kraft för att hitta Excalibur genom att dra, stjäla, byta eller titta på brickor.",
+        "previewSrc": "/images/games/excalibur/gallery/excaliburVideo-3-preview.webp"
+      },
+      {
+        "src": "/images/games/excalibur/gallery/excaliburVideo-4.webp",
+        "title": "Håll Excalibur för att vinna",
+        "alt": "Den som har Excalibur vinner när spelet tar slut. Sista rundan börjar när en region i Avalon är tom.",
+        "previewSrc": "/images/games/excalibur/gallery/excaliburVideo-4-preview.webp"
       }
     ]
   },
