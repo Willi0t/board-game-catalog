@@ -1707,6 +1707,21 @@
         "src": "/images/games/final-titan/gallery/final-titan-5.png",
         "title": "Ödets tärning",
         "alt": "En röd hornprydd varelse omgiven av eld och blixtar bredvid en svart symboltärning."
+      },
+      {
+        "src": "/images/games/final-titan/gallery/finalTitanVideo-1.webp",
+        "title": "Välj kämpar och dra uppgraderingar",
+        "alt": "Animerad spelguide som visar uppgraderingskort och hur spelarna väljer kämpar till sitt lag."
+      },
+      {
+        "src": "/images/games/final-titan/gallery/finalTitanVideo-2.webp",
+        "title": "Gå in i arenan",
+        "alt": "Animerad spelguide som visar valet mellan att gå in i arenan och att passa, samt hur uppgraderingskort används inför striden."
+      },
+      {
+        "src": "/images/games/final-titan/gallery/finalTitanVideo-3.webp",
+        "title": "Slå tärningen i duellen",
+        "alt": "Animerad spelguide som visar hur tärningsslag avgör vilka förmågor som används och hur vinnaren möter nästa utmanare."
       }
     ]
   },
