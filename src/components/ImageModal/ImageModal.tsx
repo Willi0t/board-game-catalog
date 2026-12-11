@@ -1,5 +1,5 @@
 import { useLanguage } from '../../i18n/LanguageContext';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import Icon from '../Icon/Icon';
@@ -21,6 +21,7 @@ interface ImageModalProps {
 
 function playActiveVideo(video: HTMLVideoElement | null) {
   if (!video) return;
+  video.currentTime = 0;
   if (video.autoplay) void video.play().catch(() => {});
   return () => video.pause();
 }
@@ -36,15 +37,27 @@ export default function ImageModal({
   const dialogProps = useModalDialog({ onClose, openerRef, fallbackRef });
   const slides = images.length ? images : [modal];
   // Unbounded keys keep each image mounted as it moves between layers, including wraparound.
-  const [cursor, setCursor] = useState(() =>
-    Math.max(0, slides.indexOf(modal)),
-  );
+  const [{ cursor, activation }, setPosition] = useState(() => ({
+    cursor: Math.max(0, slides.indexOf(modal)),
+    activation: 0,
+  }));
+  const playbackId = useId();
   const index = ((cursor % slides.length) + slides.length) % slides.length;
   const active = slides[index];
   const activeStill = getCarouselStill(active);
   const [moving, setMoving] = useState(false);
   const canNavigate = slides.length > 1;
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  let centerImage = activeStill;
+  if (!moving && !reducedMotion && !active.videoSrc) {
+    centerImage = active;
+    if (active.src && active.src !== activeStill.src) {
+      // A new resource URL isolates playback from the grid and previous visits.
+      const src = new URL(active.src, window.location.href);
+      src.searchParams.set('playback', `${playbackId}-${activation}`);
+      centerImage = { ...active, src: src.href };
+    }
+  }
   const compact = useMediaQuery('(max-width: 800px)');
   const stageRef = useRef<HTMLDivElement>(null);
   const motion = useRef<{
@@ -121,7 +134,10 @@ export default function ImageModal({
         controller.queue = [];
         controller.busy = false;
         setMoving(false);
-        setCursor((current) => current + total);
+        setPosition(({ cursor, activation }) => ({
+          cursor: cursor + total,
+          activation: activation + 1,
+        }));
         return;
       }
       controller.busy = true;
@@ -157,7 +173,10 @@ export default function ImageModal({
           if (!mounted.current) return;
           const next = controller.queue.shift();
           flushSync(() => {
-            setCursor((current) => current + direction);
+            setPosition(({ cursor, activation }) => ({
+              cursor: cursor + direction,
+              activation: activation + 1,
+            }));
             if (next === undefined) setMoving(false);
           });
           controller.animations.forEach((animation) => animation.cancel());
@@ -283,11 +302,8 @@ export default function ImageModal({
               >
                 <GameImage
                   image={
-                    offset === 0 &&
-                    !moving &&
-                    !reducedMotion &&
-                    !active.videoSrc
-                      ? slides[target]
+                    offset === 0
+                      ? centerImage
                       : getCarouselStill(slides[target])
                   }
                   className={styles.image}
