@@ -203,8 +203,8 @@ uppspelningskontroller och ljudlös automatisk start när minskad rörelse inte
 byter bild eller stänger dialogen. Videon lagras lokalt tillsammans med spelets
 galleribilder.
 
-Karusellen visar stillbilder på sidorna. För animerade bildfiler återanvänder den
-en statisk `previewSrc` när den finns. Kör `node scripts/carousel-stills.mjs`
-när du lägger till eller byter en animerad bild utan förhandsbild. Skriptet
-exporterar första bildrutan och uppdaterar `src/data/carousel-stills.json`.
-Lägg den genererade stillbilden och manifestet i samma commit som galleriändringen.
+Karusellen visar stillbilder på sidorna och medan den aktiva animationen laddas.
+Kör `node scripts/carousel-stills.mjs` när du lägger till eller byter en animerad
+bild. Skriptet återanvänder en förhandsbild som matchar första bildrutan eller
+exporterar första bildrutan. Det uppdaterar också `src/data/carousel-stills.json`.
+Lägg eventuella genererade filer i samma commit som galleriändringen.

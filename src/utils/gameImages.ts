@@ -97,7 +97,10 @@ export function getGalleryPreview(image: GalleryImage): GalleryImage {
 }
 
 export function getCarouselStill(image: GalleryImage): GalleryImage {
-  const src = image.previewSrc || image.src;
-  const still = src && (stillBySource[src] ?? src);
+  const still =
+    (image.videoSrc && stillBySource[image.videoSrc]) ??
+    (image.src && stillBySource[image.src]) ??
+    image.previewSrc ??
+    image.src;
   return still === image.src ? image : { ...image, src: still };
 }
