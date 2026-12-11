@@ -157,17 +157,32 @@ test('cover titles keep all words and fit the reserved vertical area', () => {
   );
 });
 
-test('gallery videos retain their poster, source and position alongside images', () => {
-  const game = games.find((entry) => entry.id === 'brass-pittsburgh');
-  const gallery = getGalleryImages(game);
-  assert.equal(gallery.length, 4);
-  assert.ok(gallery.slice(0, 3).every((entry) => !entry.videoSrc));
-  const video = gallery.at(-1);
-  assert.equal(video.videoSrc, game.gallery.at(-1).videoSrc);
-  assert.equal(video.src, game.gallery[0].src);
-  assert.ok(fs.existsSync(`public${video.videoSrc}`));
-  assert.ok(fs.existsSync(`public${video.src}`));
-  assert.equal(video.gameId, game.id);
+test('all three Brass galleries end with the two shared looping WebPs in order', async () => {
+  const sources = [1, 2].map(
+    (number) =>
+      `/images/games/brass-pittsburgh/gallery/brassVideo-${number}.webp`,
+  );
+  for (const id of [
+    'brass-pittsburgh',
+    'brass-birmingham',
+    'brass-lancashire',
+  ]) {
+    const game = games.find((entry) => entry.id === id);
+    const gallery = getDetailGalleryImages(game);
+    assert.deepEqual(
+      gallery.slice(-2).map((image) => image.src),
+      sources,
+    );
+    for (const src of sources) {
+      assert.equal(gallery.filter((image) => image.src === src).length, 1);
+    }
+    assert.ok(gallery.slice(-2).every((image) => !image.videoSrc));
+  }
+  for (const src of sources) {
+    const { pages, loop } = await sharp(`public${src}`).metadata();
+    assert.ok(pages > 1);
+    assert.equal(loop, 0);
+  }
 });
 
 test('detail gallery starts with the original cover and skips its responsive copies', () => {

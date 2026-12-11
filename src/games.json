@@ -5063,10 +5063,14 @@
         "alt": "Tre närbilder av spelplanen med marknadsplatser, resurskuber, oljeledningar och industribrickor, med engelskspråkiga förklaringar."
       },
       {
-        "src": "/images/games/brass-pittsburgh/gallery/brassPittsburgh-1.png",
-        "videoSrc": "/images/games/brass-pittsburgh/gallery/brass-pittsburgh-prototype.webm",
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-1.webp",
         "title": "Prototyp – video",
         "alt": "Video av prototypen till Brass: Pittsburgh."
+      },
+      {
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-2.webp",
+        "title": "Så fungerar Brass",
+        "alt": "Animerad översikt med engelsk text om att bygga industrier, förbinda städer, utveckla teknik, sälja varor och samla poäng under två epoker."
       }
     ],
     "coverVariants": [
@@ -6224,10 +6228,14 @@
         "alt": "Svarta och gula resurskuber står i rader på spelplanens marknadsfält."
       },
       {
-        "src": "/images/games/brass-birmingham/gallery/brassBirmingham-1.png",
-        "videoSrc": "/images/games/brass-pittsburgh/gallery/brass-pittsburgh-prototype.webm",
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-1.webp",
         "title": "Brass: Pittsburgh – prototypvideo",
         "alt": "Prototypvideo från Brass: Pittsburgh, även tillgänglig i Birminghams galleri."
+      },
+      {
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-2.webp",
+        "title": "Så fungerar Brass",
+        "alt": "Animerad översikt med engelsk text om att bygga industrier, förbinda städer, utveckla teknik, sälja varor och samla poäng under två epoker."
       }
     ],
     "coverVariants": [
@@ -6324,10 +6332,14 @@
         "alt": "Närbild av industribrickor och numrerade fält för bland annat textilfabriker och hamnar på ett spelarbräde."
       },
       {
-        "src": "/images/games/brass-lancashire/gallery/brassLancashire-1.png",
-        "videoSrc": "/images/games/brass-pittsburgh/gallery/brass-pittsburgh-prototype.webm",
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-1.webp",
         "title": "Brass: Pittsburgh – prototypvideo",
         "alt": "Prototypvideo från Brass: Pittsburgh, även tillgänglig i Lancashires galleri."
+      },
+      {
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-2.webp",
+        "title": "Så fungerar Brass",
+        "alt": "Animerad översikt med engelsk text om att bygga industrier, förbinda städer, utveckla teknik, sälja varor och samla poäng under två epoker."
       }
     ],
     "coverVariants": [
