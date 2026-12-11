@@ -18,9 +18,11 @@ for (const src of [...sources].sort()) {
   const input = fileURLToPath(new URL(`../public${src}`, import.meta.url));
   const { pages } = await sharp(input).metadata();
   if ((pages ?? 1) < 2) continue;
-  const poster = src.replace(/\.[^.]+$/, '-poster.webp');
-  if (existsSync(new URL(`../public${poster}`, import.meta.url))) {
-    stills[src] = poster;
+  const preview = ['-poster.webp', '-preview.webp']
+    .map((suffix) => src.replace(/\.[^.]+$/, suffix))
+    .find((path) => existsSync(new URL(`../public${path}`, import.meta.url)));
+  if (preview) {
+    stills[src] = preview;
     continue;
   }
   const still = src.replace(/\.[^.]+$/, '-carousel-still.webp');

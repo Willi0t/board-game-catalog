@@ -6421,9 +6421,8 @@
         "previewSrc": "/images/games/atlanteum/gallery/atlanteum-animation-5-preview.webp"
       },
       {
-        "src": "/images/games/atlanteum/gallery/atlanteum-animation-6.gif",
-        "title": "Återställ templet",
-        "previewSrc": "/images/games/atlanteum/gallery/atlanteum-animation-6-preview.webp"
+        "src": "/images/games/atlanteum/gallery/atlanteum-animation-6.webp",
+        "title": "Återställ templet"
       }
     ],
     "coverVariants": [
