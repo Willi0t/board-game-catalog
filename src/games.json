@@ -3869,24 +3869,34 @@
     "heroAlt": "Grifoni: Blades for Hire-logotypen till vänster om en hästdragen vagn med beväpnade resenärer, tält och ett torn under blå himmel.",
     "gallery": [
       {
-        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoni-1.png",
-        "title": "Översikt av spelmaterialet",
-        "alt": "Grifoni uppdukat med ett läger i flera nivåer, spelarbräden, kort, resursmarkörer och förvaringsaskar."
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-1.webp",
+        "title": "Placera väpnare i lägret",
+        "alt": "Väpnare placeras vid handlingsplatser framför tält och en smedja."
       },
       {
-        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoni-2.png",
-        "title": "Väpnare i lägret",
-        "alt": "Blå och röda väpnarfigurer står vid handlingsplatser framför tält och en smedja på lägerbrädet."
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-2.webp",
+        "title": "Utför handlingar i lägret",
+        "alt": "Lägrets handlingar visas med resursmarkörer och ett spelarbräde."
       },
       {
-        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoni-3.png",
-        "title": "Rekrytera legosoldater",
-        "alt": "Ett illustrerat legosoldatskort med namnet Francesco framför spelplanen, med mynt och ett spelarbräde i bakgrunden."
-      },
-      {
-        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoni-4.png",
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-3.webp",
         "title": "Organisera vagnen",
-        "alt": "Närbild av ett vagnformat spelarbräde med gröna brickor, resursmarkörer och illustrationer av vapen och utrustning."
+        "alt": "Utrustning och resurser placeras i rutorna på det vagnformade spelarbrädet."
+      },
+      {
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-4.webp",
+        "title": "Utrusta legosoldaterna",
+        "alt": "Legosoldater förbereds för ett uppdrag med utrustning från vagnen."
+      },
+      {
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-5.webp",
+        "title": "Välj uppdrag",
+        "alt": "Ett uppdragskort visar val som påverkar legoknektarnas inriktning."
+      },
+      {
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-6.webp",
+        "title": "För berättelsen vidare",
+        "alt": "Animationen visar hur gruppens val kan påverka berättelsens fortsättning."
       }
     ],
     "coverVariants": [
