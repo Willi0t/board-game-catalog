@@ -199,6 +199,12 @@ En galleripost kan ha `videoSrc` med en lokal videosökväg, exempelvis
 Postens `src` är en vanlig förhandsbild som visas i galleriet och som videons
 poster. Ange även svensk `title` och `alt`. Videon öppnas med webbläsarens
 uppspelningskontroller och ljudlös automatisk start när minskad rörelse inte
-är aktiverad. Den tas bort när användaren
-byter galleripost eller stänger dialogen. Videon lagras lokalt tillsammans
-med spelets galleribilder.
+är aktiverad. Videon loopar i mitten och pausas och tas bort när användaren
+byter bild eller stänger dialogen. Videon lagras lokalt tillsammans med spelets
+galleribilder.
+
+Karusellen visar stillbilder på sidorna. För animerade bildfiler återanvänder den
+en statisk `previewSrc` när den finns. Kör `node scripts/carousel-stills.mjs`
+när du lägger till eller byter en animerad bild utan förhandsbild. Skriptet
+exporterar första bildrutan och uppdaterar `src/data/carousel-stills.json`.
+Lägg den genererade stillbilden och manifestet i samma commit som galleriändringen.

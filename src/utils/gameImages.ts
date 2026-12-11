@@ -6,6 +6,10 @@ import type {
   GameGalleryEntry,
 } from '../types/game';
 import { resolvePlaceholderTheme } from '../constants/placeholderThemes';
+import carouselStills from '../data/carousel-stills.json';
+
+const stillBySource: Readonly<Record<string, string | undefined>> =
+  carouselStills;
 
 export function getGameImage(
   game: Game,
@@ -90,4 +94,10 @@ export function getDetailGalleryImages(game: Game, t?: Translate) {
 
 export function getGalleryPreview(image: GalleryImage): GalleryImage {
   return image.previewSrc ? { ...image, src: image.previewSrc } : image;
+}
+
+export function getCarouselStill(image: GalleryImage): GalleryImage {
+  const src = image.previewSrc || image.src;
+  const still = src && (stillBySource[src] ?? src);
+  return still === image.src ? image : { ...image, src: still };
 }

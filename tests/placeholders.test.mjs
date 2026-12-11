@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildSync } from 'esbuild';
+import sharp from 'sharp';
 import games from '../src/games.json' with { type: 'json' };
 import manifest from '../src/data/placeholder-manifest.json' with { type: 'json' };
 
@@ -23,8 +24,23 @@ const {
   getCoverImage,
   getHeroImage,
   getGalleryImages,
+  getDetailGalleryImages,
+  getCarouselStill,
   layoutCoverTitle,
 } = mod.exports;
+
+test('carousel sources for all gallery images and video posters are still', async () => {
+  const sources = new Set(
+    games
+      .flatMap((game) => getDetailGalleryImages(game))
+      .map((image) => getCarouselStill(image).src)
+      .filter((src) => src && /\.(gif|webp|png)$/i.test(src)),
+  );
+  for (const src of sources) {
+    const { pages } = await sharp(`public${src}`).metadata();
+    assert.ok((pages ?? 1) === 1, `${src} must be a still image`);
+  }
+});
 
 test('72 themes / 216 files, proportional geometry and valid mappings for every game', () => {
   assert.equal(Object.keys(manifest.themes).length, 72);
