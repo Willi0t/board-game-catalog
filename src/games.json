@@ -3985,6 +3985,31 @@
         "src": "/images/games/bio-blitz/gallery/bioBlitz-8.png",
         "title": "Resurskort, tärningar och träpjäser",
         "alt": "Resurskort med blommotiv, röda handlingskort, två genomskinliga tärningar och sex djurformade träpjäser."
+      },
+      {
+        "src": "/images/games/bio-blitz/gallery/bioBlitzVideo-1.webp",
+        "title": "Forage",
+        "alt": "Samla bytesdjur, växter och vatten för kommande handlingar."
+      },
+      {
+        "src": "/images/games/bio-blitz/gallery/bioBlitzVideo-2.webp",
+        "title": "Discover",
+        "alt": "Lägg till djur eller ekosystem i ditt lag och få poäng."
+      },
+      {
+        "src": "/images/games/bio-blitz/gallery/bioBlitzVideo-3.webp",
+        "title": "Compete",
+        "alt": "Utmana en motspelares djur och slå tärning för att försöka vinna poäng."
+      },
+      {
+        "src": "/images/games/bio-blitz/gallery/bioBlitzVideo-4.webp",
+        "title": "Trade",
+        "alt": "Byt resurser med andra spelare som vill handla."
+      },
+      {
+        "src": "/images/games/bio-blitz/gallery/bioBlitzVideo-5.webp",
+        "title": "Explore",
+        "alt": "Använd två likadana resurskort för att byta ut de öppna korten vid en kortlek."
       }
     ],
     "coverVariants": [
