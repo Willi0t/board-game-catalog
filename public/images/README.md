@@ -194,11 +194,16 @@ bildsökvägar och oförändrad motivgeometri samt befintliga katalogtester.
 
 ### Video i galleriet
 
-En galleripost kan ha `videoSrc` med en lokal videosökväg, exempelvis
-`/images/games/brass-pittsburgh/gallery/brass-pittsburgh-prototype.webm`.
+En galleripost kan ha `videoSrc` med en lokal sökväg till en videofil.
 Postens `src` är en vanlig förhandsbild som visas i galleriet och som videons
 poster. Ange även svensk `title` och `alt`. Videon öppnas med webbläsarens
 uppspelningskontroller och ljudlös automatisk start när minskad rörelse inte
-är aktiverad. Den tas bort när användaren
-byter galleripost eller stänger dialogen. Videon lagras lokalt tillsammans
-med spelets galleribilder.
+är aktiverad. Videon loopar i mitten och pausas och tas bort när användaren
+byter bild eller stänger dialogen. Videon lagras lokalt tillsammans med spelets
+galleribilder.
+
+Karusellen visar stillbilder på sidorna och medan den aktiva animationen laddas.
+Kör `node scripts/carousel-stills.mjs` när du lägger till eller byter en animerad
+bild. Skriptet återanvänder en förhandsbild som matchar första bildrutan eller
+exporterar första bildrutan. Det uppdaterar också `src/data/carousel-stills.json`.
+Lägg eventuella genererade filer i samma commit som galleriändringen.

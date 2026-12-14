@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildSync } from 'esbuild';
+import sharp from 'sharp';
 import games from '../src/games.json' with { type: 'json' };
 import manifest from '../src/data/placeholder-manifest.json' with { type: 'json' };
 
@@ -23,8 +24,23 @@ const {
   getCoverImage,
   getHeroImage,
   getGalleryImages,
+  getDetailGalleryImages,
+  getCarouselStill,
   layoutCoverTitle,
 } = mod.exports;
+
+test('carousel sources for all gallery images and video posters are still', async () => {
+  const sources = new Set(
+    games
+      .flatMap((game) => getDetailGalleryImages(game))
+      .map((image) => getCarouselStill(image).src)
+      .filter((src) => src && /\.(gif|webp|png)$/i.test(src)),
+  );
+  for (const src of sources) {
+    const { pages } = await sharp(`public${src}`).metadata();
+    assert.ok((pages ?? 1) === 1, `${src} must be a still image`);
+  }
+});
 
 test('72 themes / 216 files, proportional geometry and valid mappings for every game', () => {
   assert.equal(Object.keys(manifest.themes).length, 72);
@@ -141,17 +157,32 @@ test('cover titles keep all words and fit the reserved vertical area', () => {
   );
 });
 
-test('gallery videos retain their poster, source and position alongside images', () => {
-  const game = games.find((entry) => entry.id === 'brass-pittsburgh');
-  const gallery = getGalleryImages(game);
-  assert.equal(gallery.length, 4);
-  assert.ok(gallery.slice(0, 3).every((entry) => !entry.videoSrc));
-  const video = gallery.at(-1);
-  assert.equal(video.videoSrc, game.gallery.at(-1).videoSrc);
-  assert.equal(video.src, game.gallery[0].src);
-  assert.ok(fs.existsSync(`public${video.videoSrc}`));
-  assert.ok(fs.existsSync(`public${video.src}`));
-  assert.equal(video.gameId, game.id);
+test('all three Brass galleries end with the two shared looping WebPs in order', async () => {
+  const sources = [1, 2].map(
+    (number) =>
+      `/images/games/brass-pittsburgh/gallery/brassVideo-${number}.webp`,
+  );
+  for (const id of [
+    'brass-pittsburgh',
+    'brass-birmingham',
+    'brass-lancashire',
+  ]) {
+    const game = games.find((entry) => entry.id === id);
+    const gallery = getDetailGalleryImages(game);
+    assert.deepEqual(
+      gallery.slice(-2).map((image) => image.src),
+      sources,
+    );
+    for (const src of sources) {
+      assert.equal(gallery.filter((image) => image.src === src).length, 1);
+    }
+    assert.ok(gallery.slice(-2).every((image) => !image.videoSrc));
+  }
+  for (const src of sources) {
+    const { pages, loop } = await sharp(`public${src}`).metadata();
+    assert.ok(pages > 1);
+    assert.equal(loop, 0);
+  }
 });
 
 test('detail gallery starts with the original cover and skips its responsive copies', () => {

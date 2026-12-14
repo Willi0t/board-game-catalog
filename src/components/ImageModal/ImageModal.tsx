@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import Icon from '../Icon/Icon';
-import { getGalleryPreview } from '../../utils/gameImages';
+import { getCarouselStill } from '../../utils/gameImages';
 import GameImage from '../GameImage/GameImage';
 import VideoBadge from '../VideoBadge/VideoBadge';
 import useModalDialog from '../../hooks/useModalDialog';
@@ -19,6 +19,57 @@ interface ImageModalProps {
   fallbackRef: RefObject<HTMLElement | null>;
 }
 
+function playActiveVideo(video: HTMLVideoElement | null) {
+  if (!video) return;
+  video.currentTime = 0;
+  if (video.autoplay) void video.play().catch(() => {});
+  return () => video.pause();
+}
+
+function CarouselAnimation({ src }: { src: string }) {
+  const [ready, setReady] = useState(false);
+  const [playbackSrc, setPlaybackSrc] = useState<string>();
+  useEffect(() => {
+    const request = new AbortController();
+    let url: string | undefined;
+    async function load() {
+      try {
+        const response = await fetch(src, { signal: request.signal });
+        if (!response.ok) return;
+        const file = await response.blob();
+        if (request.signal.aborted) return;
+        // A fresh object URL starts from frame one, independent of the grid.
+        url = URL.createObjectURL(file);
+        setPlaybackSrc(url);
+      } catch {
+        // The still remains visible if loading fails or playback is canceled.
+      }
+    }
+    void load();
+    return () => {
+      request.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [src]);
+  return (
+    <img
+      className={styles.animation}
+      src={playbackSrc}
+      alt=""
+      aria-hidden="true"
+      data-animation-ready={ready}
+      onLoad={async ({ currentTarget: image }) => {
+        try {
+          await image.decode();
+          if (image.isConnected) setReady(true);
+        } catch {
+          // Keep the poster visible if the animation cannot be decoded.
+        }
+      }}
+    />
+  );
+}
+
 export default function ImageModal({
   modal,
   images = [modal],
@@ -30,13 +81,23 @@ export default function ImageModal({
   const dialogProps = useModalDialog({ onClose, openerRef, fallbackRef });
   const slides = images.length ? images : [modal];
   // Unbounded keys keep each image mounted as it moves between layers, including wraparound.
-  const [cursor, setCursor] = useState(() =>
-    Math.max(0, slides.indexOf(modal)),
-  );
+  const [{ cursor, activation }, setPosition] = useState(() => ({
+    cursor: Math.max(0, slides.indexOf(modal)),
+    activation: 0,
+  }));
   const index = ((cursor % slides.length) + slides.length) % slides.length;
   const active = slides[index];
+  const activeStill = getCarouselStill(active);
+  const [moving, setMoving] = useState(false);
   const canNavigate = slides.length > 1;
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const animationSrc =
+    !moving &&
+    !reducedMotion &&
+    !active.videoSrc &&
+    active.src !== activeStill.src
+      ? active.src
+      : undefined;
   const compact = useMediaQuery('(max-width: 800px)');
   const stageRef = useRef<HTMLDivElement>(null);
   const motion = useRef<{
@@ -112,10 +173,16 @@ export default function ImageModal({
           direction + controller.queue.reduce((sum, item) => sum + item, 0);
         controller.queue = [];
         controller.busy = false;
-        setCursor((current) => current + total);
+        setMoving(false);
+        setPosition(({ cursor, activation }) => ({
+          cursor: cursor + total,
+          activation: activation + 1,
+        }));
         return;
       }
       controller.busy = true;
+      // Move stills between layers. Resume playback once the new center settles.
+      flushSync(() => setMoving(true));
       const layers = Array.from(
         stageRef.current?.querySelectorAll<HTMLElement>(
           '[data-slide-offset]',
@@ -144,11 +211,17 @@ export default function ImageModal({
       )
         .then(() => {
           if (!mounted.current) return;
-          flushSync(() => setCursor((current) => current + direction));
+          const next = controller.queue.shift();
+          flushSync(() => {
+            setPosition(({ cursor, activation }) => ({
+              cursor: cursor + direction,
+              activation: activation + 1,
+            }));
+            if (next === undefined) setMoving(false);
+          });
           controller.animations.forEach((animation) => animation.cancel());
           controller.animations = [];
           controller.busy = false;
-          const next = controller.queue.shift();
           if (next !== undefined) move(next);
         })
         .catch(() => {});
@@ -183,7 +256,11 @@ export default function ImageModal({
           className={styles.stage}
           onLoadCapture={(event) => {
             const img = event.target;
-            if (!(img instanceof HTMLImageElement) || !img.naturalHeight)
+            if (
+              !(img instanceof HTMLImageElement) ||
+              !img.naturalHeight ||
+              img.hasAttribute('data-animation-ready')
+            )
               return;
             const i =
               img.closest<HTMLElement>('[data-image-index]')?.dataset
@@ -268,27 +345,29 @@ export default function ImageModal({
                 }}
               >
                 <GameImage
-                  image={
-                    offset === 0
-                      ? slides[target]
-                      : getGalleryPreview(slides[target])
-                  }
+                  image={getCarouselStill(slides[target])}
                   className={styles.image}
                   placeholderLabel={t('placeholderImage')}
                 />
+                {offset === 0 && animationSrc && (
+                  <CarouselAnimation key={activation} src={animationSrc} />
+                )}
                 {slides[target].videoSrc && <VideoBadge />}
               </button>
             );
           })}
           <div className={styles.mainImage} aria-label={t('currentImage')}>
-            {active.videoSrc && (
+            {!moving && active.videoSrc && (
               <video
                 key={`${cursor}:${active.videoSrc}`}
                 className={styles.video}
                 src={active.videoSrc}
-                poster={active.src}
+                poster={activeStill.src}
+                style={{ width: `var(--motif-${index}, 100%)` }}
+                ref={playActiveVideo}
                 controls
                 autoPlay={!reducedMotion}
+                loop
                 muted
                 playsInline
                 preload="metadata"

@@ -792,6 +792,36 @@
         "src": "/images/games/scarface/gallery/scarface1920-4.png",
         "title": "Kampen om Chicago",
         "alt": "Bildkollage med kort, tidningskort och färgade miniatyrer på Chicagos stadskarta."
+      },
+      {
+        "src": "/images/games/scarface/gallery/scarface1920-5.webp",
+        "title": "Scarface 1920 uppdukat",
+        "alt": "Spelasken står bakom Chicagos stadskarta, med färgade miniatyrer, kort, sedlar och tunnor på bordet."
+      },
+      {
+        "src": "/images/games/scarface/gallery/scarface1920-6.webp",
+        "title": "Miniatyrer i ett kvarter",
+        "alt": "Två blågröna figurer och en bil står vid en byggnad och en tunna på spelplanen."
+      },
+      {
+        "src": "/images/games/scarface/gallery/scarface1920-7.webp",
+        "title": "Handlarkort och resurser",
+        "alt": "Illustrerade handlarkort med tunnor, pistolmarkörer och en grön miniatyr."
+      },
+      {
+        "src": "/images/games/scarface/gallery/scarface1920-8.webp",
+        "title": "Tre uppdragskort",
+        "alt": "Tre uppdragskort visar en eldstrid, en jazzorkester och en bil med tända strålkastare."
+      },
+      {
+        "src": "/images/games/scarface/gallery/scarface1920-9.webp",
+        "title": "Stadskartan och utredningsspåret",
+        "alt": "Färgade figurer, fordon och byggnader på Chicagos stadskarta, med utredningsspåret i förgrunden."
+      },
+      {
+        "src": "/images/games/scarface/gallery/scarface1920-10.webp",
+        "title": "The Chicago Outfit",
+        "alt": "Alphonse Capones spelarbräde med kuber och en bossfigur, omgivet av kort och sandfärgade miniatyrer."
       }
     ]
   },
@@ -1677,6 +1707,21 @@
         "src": "/images/games/final-titan/gallery/final-titan-5.png",
         "title": "Ödets tärning",
         "alt": "En röd hornprydd varelse omgiven av eld och blixtar bredvid en svart symboltärning."
+      },
+      {
+        "src": "/images/games/final-titan/gallery/finalTitanVideo-1.webp",
+        "title": "Välj kämpar och dra uppgraderingar",
+        "alt": "Animerad spelguide som visar uppgraderingskort och hur spelarna väljer kämpar till sitt lag."
+      },
+      {
+        "src": "/images/games/final-titan/gallery/finalTitanVideo-2.webp",
+        "title": "Gå in i arenan",
+        "alt": "Animerad spelguide som visar valet mellan att gå in i arenan och att passa, samt hur uppgraderingskort används inför striden."
+      },
+      {
+        "src": "/images/games/final-titan/gallery/finalTitanVideo-3.webp",
+        "title": "Slå tärningen i duellen",
+        "alt": "Animerad spelguide som visar hur tärningsslag avgör vilka förmågor som används och hur vinnaren möter nästa utmanare."
       }
     ]
   },
@@ -2071,6 +2116,30 @@
         "src": "/images/games/excalibur/gallery/excalibur-4.png",
         "title": "Ask i levande ljus",
         "alt": "Excalibur-asken med svärdsmotiv, karaktärsbrickor, en krona och en bägare bland tända ljus."
+      },
+      {
+        "src": "/images/games/excalibur/gallery/excaliburVideo-1.webp",
+        "title": "Dela ut brickor",
+        "alt": "Spelarna får fyra brickor var. Resten sprids ut med framsidan nedåt på bordet.",
+        "previewSrc": "/images/games/excalibur/gallery/excaliburVideo-1-preview.webp"
+      },
+      {
+        "src": "/images/games/excalibur/gallery/excaliburVideo-2.webp",
+        "title": "Välj en bricka",
+        "alt": "Alla väljer en bricka, visar sina val och använder brickornas krafter medsols.",
+        "previewSrc": "/images/games/excalibur/gallery/excaliburVideo-2-preview.webp"
+      },
+      {
+        "src": "/images/games/excalibur/gallery/excaliburVideo-3.webp",
+        "title": "Använd brickans kraft",
+        "alt": "Använd brickans kraft för att hitta Excalibur genom att dra, stjäla, byta eller titta på brickor.",
+        "previewSrc": "/images/games/excalibur/gallery/excaliburVideo-3-preview.webp"
+      },
+      {
+        "src": "/images/games/excalibur/gallery/excaliburVideo-4.webp",
+        "title": "Håll Excalibur för att vinna",
+        "alt": "Den som har Excalibur vinner när spelet tar slut. Sista rundan börjar när en region i Avalon är tom.",
+        "previewSrc": "/images/games/excalibur/gallery/excaliburVideo-4-preview.webp"
       }
     ]
   },
@@ -2998,6 +3067,48 @@
         "src": "/images/games/goats-and-goblins/gallery/goats-and-goblins-4.png",
         "title": "Mynt och kortförvaring",
         "alt": "Guldfärgade röstningsmynt, en korthög, ett skattkort och en öppen svart förvaringsask med grön insida."
+      },
+      {
+        "src": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-1.webp",
+        "title": "Bestäm grottans djup",
+        "alt": "Grottledaren säger hur djupt expeditionen ska gå.",
+        "previewSrc": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-1-preview.webp"
+      },
+      {
+        "src": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-2.webp",
+        "title": "Rösta om att följa med",
+        "alt": "Alla röstar om de vill följa med expeditionen.",
+        "previewSrc": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-2-preview.webp"
+      },
+      {
+        "src": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-3.webp",
+        "title": "Dra kort ur leken",
+        "alt": "Grottledaren drar det angivna antalet kort eller stannar vid rasvärde tre. Lyckas expeditionen delar deltagarna på skatten.",
+        "previewSrc": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-3-preview.webp"
+      },
+      {
+        "src": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-4.webp",
+        "title": "Hjälp eller hindra expeditionen",
+        "alt": "Alla spelare får spela kort för att hjälpa eller hindra expeditionen.",
+        "previewSrc": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-4-preview.webp"
+      },
+      {
+        "src": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-5.webp",
+        "title": "Dela skatten om expeditionen misslyckas",
+        "alt": "Om expeditionen misslyckas delar de som röstade för att stanna utanför på skatten.",
+        "previewSrc": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-5-preview.webp"
+      },
+      {
+        "src": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-6.webp",
+        "title": "Byt grottledare",
+        "alt": "Nästa spelare blir grottledare. Spelet fortsätter tills kortleken är tom.",
+        "previewSrc": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-6-preview.webp"
+      },
+      {
+        "src": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-7.webp",
+        "title": "Räkna guldet",
+        "alt": "Den som har mest guld när spelet tar slut vinner.",
+        "previewSrc": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-7-preview.webp"
       }
     ]
   },
@@ -3102,7 +3213,7 @@
     "cover": "/images/games/spirit-island/spiritIsland-thumb.png",
     "coverAlt": "Spirit Island-omslag med naturandar ovanför tropiska öar och segelfartyg med röda segel.",
     "hero": "/images/games/spirit-island/spiritIsland-banner.webp",
-    "heroAlt": "Spirit Island-logotypen och naturandar över ett turkost hav med klippöar och röda segelfartyg.",
+    "heroAlt": "Spirit Island-logotypen bredvid en våg formad som en vattenande. Ett skepp med röda segel kränger utanför en tropisk ö med ett jätteträd och en vulkan.",
     "gallery": [
       {
         "src": "/images/games/spirit-island/gallery/spiritIsland-1.png",
@@ -3273,14 +3384,9 @@
         "alt": "An Infamous Traffic: Second Edition med titel, en historisk sjöstridsmålning och en informationsruta."
       },
       {
-        "src": "/images/games/an-infamous-traffic-second-edition/gallery/traffic-2.png",
-        "title": "Översikt av prototypkomponenter",
-        "alt": "Spelask, färgade träpjäser, brickor, illustrerade kort, tärningar och spelplan. Bilden anger att komponenter och grafik är preliminära."
-      },
-      {
-        "src": "/images/games/an-infamous-traffic-second-edition/gallery/traffic-3.png",
-        "title": "En bricka placeras",
-        "alt": "En hand placerar en lila fartygsbricka intill gröna, rosa och gula brickor på spelplanens karta."
+        "src": "/images/games/an-infamous-traffic-second-edition/gallery/infamousTrafficVideo-1.webp",
+        "title": "Försörjningskedjor",
+        "alt": "Animation som visar hur företagsbrickor bildar en försörjningskedja på kartan. Den engelska texten förklarar hur tärningarna anger regionens efterfrågan."
       },
       {
         "src": "/images/games/an-infamous-traffic-second-edition/gallery/traffic-4.png",
@@ -3371,6 +3477,51 @@
         "src": "/images/games/shug/gallery/shug-4.png",
         "title": "Sex spelpjäser och fantasikort",
         "alt": "Sex färgade träpjäser med olika fantasigestalter ovanför en solfjäder av illustrerade kort."
+      },
+      {
+        "src": "/images/games/shug/gallery/shugVideo-1.webp",
+        "title": "Shug i skogen",
+        "alt": "Spelasken står bland animerade skogsvarelser med Shugs silhuett ovanpå."
+      },
+      {
+        "src": "/images/games/shug/gallery/shugVideo-2.webp",
+        "title": "Utmaningar i verkligheten",
+        "alt": "En spelare drar ett monsterkort. För att bli vän med monstret behöver spelaren klara en utmaning utanför spelplanen."
+      },
+      {
+        "src": "/images/games/shug/gallery/shugVideo-3.webp",
+        "title": "En ny resa varje gång",
+        "alt": "En illustrerad karta visar vägar, byggnader, berg och en slingrande flod."
+      },
+      {
+        "src": "/images/games/shug/gallery/shugVideo-4.webp",
+        "title": "Strategi och kaos",
+        "alt": "En röd korthög ligger bredvid spelplanen. Oväntade händelser kan ändra spelarnas planer."
+      },
+      {
+        "src": "/images/games/shug/gallery/shugVideo-5.webp",
+        "title": "Samla skatter",
+        "alt": "En utklädd person håller upp ett kort med gyllene motiv."
+      },
+      {
+        "src": "/images/games/shug/gallery/shugVideo-6.webp",
+        "title": "Bli vän med monster",
+        "alt": "Monsterkort visas intill kartan. Spelarna kan besegra monster eller få dem att följa med."
+      },
+      {
+        "src": "/images/games/shug/gallery/shugVideo-7.webp",
+        "title": "Upptäck legender",
+        "alt": "En runsten visas på spelplanen. Under runstenarna finns legender som kan ge spelarna krafter."
+      },
+      {
+        "src": "/images/games/shug/gallery/shugVideo-8.webp",
+        "title": "Utmana motståndarna",
+        "alt": "Två spelpjäser möts på kartan för en duell."
+      },
+      {
+        "src": "/images/games/shug/gallery/shugVideo-9.webp",
+        "title": "Ta Shug till värdshuset",
+        "alt": "Spelpjäser står på den illustrerade kartan. Den som tar Shug till värdshuset vinner."
       }
     ],
     "coverVariants": [
@@ -3522,9 +3673,29 @@
         "alt": "Sex karaktärsaskar står på rad med namnen Psychic, Chef, Trickster, DJ, Firefighter och Dancer."
       },
       {
-        "src": "/images/games/re-match-marble-puzzle-fighter/gallery/reMatch-5.png",
+        "src": "/images/games/re-match-marble-puzzle-fighter/gallery/rematchVideo-5.webp",
         "title": "Karaktärsurval",
-        "alt": "En illustrerad karaktärsmeny med Chef och Psychic på varsin sida om ett rutnät med karaktärsporträtt."
+        "alt": "En animerad presentation av karaktärsurvalet."
+      },
+      {
+        "src": "/images/games/re-match-marble-puzzle-fighter/gallery/rematchVideo-1.webp",
+        "title": "Matcha kulor för att anfalla",
+        "alt": "Kulor i samma färg tas bort från spelstället för att utlösa ett anfall."
+      },
+      {
+        "src": "/images/games/re-match-marble-puzzle-fighter/gallery/rematchVideo-2.webp",
+        "title": "Vinn publikens stöd",
+        "alt": "Publikfigurer flyttas mellan spelarna och kan ge bonusar till anfall."
+      },
+      {
+        "src": "/images/games/re-match-marble-puzzle-fighter/gallery/rematchVideo-3.webp",
+        "title": "Slå ut motståndarens knappar",
+        "alt": "Tre runda mätare visar hur mycket hälsa de blå, gula och röda knapparna har kvar."
+      },
+      {
+        "src": "/images/games/re-match-marble-puzzle-fighter/gallery/rematchVideo-4.webp",
+        "title": "Kortslut kulorna",
+        "alt": "Kulor i en trasig knapps färg kan koppla samman andra kulor och återställa knappens hälsa."
       },
       {
         "src": "/images/games/re-match-marble-puzzle-fighter/gallery/reMatch-6.png",
@@ -3668,6 +3839,36 @@
         "src": "/images/games/roma-xli/gallery/romaXLI-9.png",
         "title": "Figurer på spelplanen",
         "alt": "Färgade karaktärsfigurer på spelplanens mosaikkarta med kort och ett gyllene tempel i bakgrunden."
+      },
+      {
+        "src": "/images/games/roma-xli/gallery/romaXLIVideo-1.webp",
+        "title": "Spela ett kort",
+        "alt": "Cicero-kortet ligger framför spelplanen bredvid mynt och en korthög."
+      },
+      {
+        "src": "/images/games/roma-xli/gallery/romaXLIVideo-2.webp",
+        "title": "Slå tärningen",
+        "alt": "Tärningen kastas bredvid den mosaikillustrerade spelplanen."
+      },
+      {
+        "src": "/images/games/roma-xli/gallery/romaXLIVideo-3.webp",
+        "title": "Ta dig ur exilen",
+        "alt": "Antony-kortet visas intill tärningen och spelpjäserna på kartan."
+      },
+      {
+        "src": "/images/games/roma-xli/gallery/romaXLIVideo-4.webp",
+        "title": "Samla guld",
+        "alt": "Färgade spelpjäser står på kartan ovanför det numrerade spåret."
+      },
+      {
+        "src": "/images/games/roma-xli/gallery/romaXLIVideo-5.webp",
+        "title": "Sök hämnd",
+        "alt": "Fulvia-kortet visas bredvid en hand med nedvända kort."
+      },
+      {
+        "src": "/images/games/roma-xli/gallery/romaXLIVideo-6.webp",
+        "title": "Ta Rom",
+        "alt": "Caesarion- och Brutus-korten flankerar spelplanen med färgade pjäser."
       }
     ],
     "coverVariants": [
@@ -3800,27 +4001,37 @@
     "cover": "/images/games/grifoni-blades-for-hire/grifoni-thumb.png",
     "coverAlt": "Grifoni: Blades for Hire-logotypen ovanför en hästdragen bepansrad vagn med beväpnade resenärer vid ett tältläger.",
     "hero": "/images/games/grifoni-blades-for-hire/grifoni-banner.webp",
-    "heroAlt": "Grifoni: Blades for Hire-logotypen till vänster om en hästdragen vagn med beväpnade resenärer, tält och ett torn under blå himmel.",
+    "heroAlt": "Grifoni: Blades for Hire-logotypen bredvid två män som samtalar vid en vagn under en randig markis, med ett tältläger och en stad i bakgrunden.",
     "gallery": [
       {
-        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoni-1.png",
-        "title": "Översikt av spelmaterialet",
-        "alt": "Grifoni uppdukat med ett läger i flera nivåer, spelarbräden, kort, resursmarkörer och förvaringsaskar."
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-1.webp",
+        "title": "Placera väpnare i lägret",
+        "alt": "Väpnare placeras vid handlingsplatser framför tält och en smedja."
       },
       {
-        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoni-2.png",
-        "title": "Väpnare i lägret",
-        "alt": "Blå och röda väpnarfigurer står vid handlingsplatser framför tält och en smedja på lägerbrädet."
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-2.webp",
+        "title": "Utför handlingar i lägret",
+        "alt": "Lägrets handlingar visas med resursmarkörer och ett spelarbräde."
       },
       {
-        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoni-3.png",
-        "title": "Rekrytera legosoldater",
-        "alt": "Ett illustrerat legosoldatskort med namnet Francesco framför spelplanen, med mynt och ett spelarbräde i bakgrunden."
-      },
-      {
-        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoni-4.png",
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-3.webp",
         "title": "Organisera vagnen",
-        "alt": "Närbild av ett vagnformat spelarbräde med gröna brickor, resursmarkörer och illustrationer av vapen och utrustning."
+        "alt": "Utrustning och resurser placeras i rutorna på det vagnformade spelarbrädet."
+      },
+      {
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-4.webp",
+        "title": "Utrusta legosoldaterna",
+        "alt": "Legosoldater förbereds för ett uppdrag med utrustning från vagnen."
+      },
+      {
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-5.webp",
+        "title": "Välj uppdrag",
+        "alt": "Ett uppdragskort visar val som påverkar legoknektarnas inriktning."
+      },
+      {
+        "src": "/images/games/grifoni-blades-for-hire/gallery/grifoniVideo-6.webp",
+        "title": "För berättelsen vidare",
+        "alt": "Animationen visar hur gruppens val kan påverka berättelsens fortsättning."
       }
     ],
     "coverVariants": [
@@ -3919,6 +4130,31 @@
         "src": "/images/games/bio-blitz/gallery/bioBlitz-8.png",
         "title": "Resurskort, tärningar och träpjäser",
         "alt": "Resurskort med blommotiv, röda handlingskort, två genomskinliga tärningar och sex djurformade träpjäser."
+      },
+      {
+        "src": "/images/games/bio-blitz/gallery/bioBlitzVideo-1.webp",
+        "title": "Forage",
+        "alt": "Samla bytesdjur, växter och vatten för kommande handlingar."
+      },
+      {
+        "src": "/images/games/bio-blitz/gallery/bioBlitzVideo-2.webp",
+        "title": "Discover",
+        "alt": "Lägg till djur eller ekosystem i ditt lag och få poäng."
+      },
+      {
+        "src": "/images/games/bio-blitz/gallery/bioBlitzVideo-3.webp",
+        "title": "Compete",
+        "alt": "Utmana en motspelares djur och slå tärning för att försöka vinna poäng."
+      },
+      {
+        "src": "/images/games/bio-blitz/gallery/bioBlitzVideo-4.webp",
+        "title": "Trade",
+        "alt": "Byt resurser med andra spelare som vill handla."
+      },
+      {
+        "src": "/images/games/bio-blitz/gallery/bioBlitzVideo-5.webp",
+        "title": "Explore",
+        "alt": "Använd två likadana resurskort för att byta ut de öppna korten vid en kortlek."
       }
     ],
     "coverVariants": [
@@ -4553,6 +4789,22 @@
         "src": "/images/games/gang-wars/gallery/gangWars-4.png",
         "title": "Gang Wars och Scarface 1920",
         "alt": "Spelaskarna för Scarface 1920 och Gang Wars sida vid sida i en engelskspråkig jämförelse, med en illustrerad bil och beväpnade gangstrar nedtill."
+      },
+      {
+        "src": "/images/games/gang-wars/gallery/make-your-plan.webp",
+        "title": "Gör upp en plan"
+      },
+      {
+        "src": "/images/games/gang-wars/gallery/adapt-2.webp",
+        "title": "Anpassa dig"
+      },
+      {
+        "src": "/images/games/gang-wars/gallery/this-is-war-3.webp",
+        "title": "Det här är krig"
+      },
+      {
+        "src": "/images/games/gang-wars/gallery/profit-4.webp",
+        "title": "Gå med vinst"
       }
     ],
     "coverVariants": [
@@ -4623,6 +4875,11 @@
         "src": "/images/games/davos/gallery/davos-3.png",
         "title": "Big Tech: Gigabro",
         "alt": "Ett ljusblått Big Tech-kort med en stor kameralins, namnet Gigabro och texten We see you."
+      },
+      {
+        "src": "/images/games/davos/gallery/davos-card-loop.webp",
+        "title": "Företagskorten i rörelse",
+        "alt": "Animerad presentation av företagskort i DAVOS, där det gyllene Big Banking-kortet Blackhole visas framför andra kort."
       },
       {
         "src": "/images/games/davos/gallery/davos-4.png",
@@ -4708,14 +4965,14 @@
         "alt": "Stående agentfigurer och en liggande målfigur under rubrikerna End of Turn och Win Conditions."
       },
       {
-        "src": "/images/games/hitman-the-board-game/gallery/hitMan-5.png",
-        "title": "Förklädnader och basringar",
-        "alt": "Figurer med färgade basringar på spelplanen under rubriken Taking Disguise och engelskspråkig text om tillträde."
+        "src": "/images/games/hitman-the-board-game/gallery/disguise.webp",
+        "title": "Förklädnader",
+        "alt": "Animation som visar hur en färgad basring flyttas till agentens figur för att markera tillträde."
       },
       {
-        "src": "/images/games/hitman-the-board-game/gallery/hitMan-6.png",
-        "title": "Förklädnader på spelplanen",
-        "alt": "Närbild av stående figurer och en liggande figur på kartan, med färgade basringar och engelskspråkig förklaring av förklädnader."
+        "src": "/images/games/hitman-the-board-game/gallery/modularity.webp",
+        "title": "Modulär spelplan",
+        "alt": "Animation som visar hur olika mål och platser kan kombineras och hur målens rumsbrickor ändrar spelplanen."
       },
       {
         "src": "/images/games/hitman-the-board-game/gallery/hitMan-7.png",
@@ -4827,10 +5084,14 @@
         "alt": "Tre närbilder av spelplanen med marknadsplatser, resurskuber, oljeledningar och industribrickor, med engelskspråkiga förklaringar."
       },
       {
-        "src": "/images/games/brass-pittsburgh/gallery/brassPittsburgh-1.png",
-        "videoSrc": "/images/games/brass-pittsburgh/gallery/brass-pittsburgh-prototype.webm",
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-1.webp",
         "title": "Prototyp – video",
         "alt": "Video av prototypen till Brass: Pittsburgh."
+      },
+      {
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-2.webp",
+        "title": "Så fungerar Brass",
+        "alt": "Animerad översikt med engelsk text om att bygga industrier, förbinda städer, utveckla teknik, sälja varor och samla poäng under två epoker."
       }
     ],
     "coverVariants": [
@@ -5482,6 +5743,16 @@
         "alt": "Baksidan av spelasken med en översikt över spelplan, kort och markörer"
       },
       {
+        "src": "/images/games/ascension-legends/gallery/AscensionLegendsVideo.webp",
+        "title": "Lentikulära legendkort",
+        "alt": "Animation av en solfjäder med illustrerade legendkort vars motiv skiftar."
+      },
+      {
+        "src": "/images/games/ascension-legends/gallery/ascensionLegendsVideo-2.webp",
+        "title": "Kort och markörer på spelplanen",
+        "alt": "Närbild av spelplanen där kort hanteras intill färgade spår med svarta och vita markörer."
+      },
+      {
         "src": "/images/games/ascension-legends/gallery/ascensionL-2.png",
         "title": "Spelets innehåll",
         "alt": "Spelask, spelplan, kort och röda markörer uppställda tillsammans"
@@ -5565,24 +5836,9 @@
         "alt": "En eldmagiker och en översikt över hur två fraktioner kombineras för att besegra motståndarens Nexus"
       },
       {
-        "src": "/images/games/nexus-card-game/gallery/nexus-4.png",
-        "title": "Dra kort",
-        "alt": "En kortlek på spelplanen illustrerar turens första steg"
-      },
-      {
-        "src": "/images/games/nexus-card-game/gallery/nexus-5.png",
-        "title": "Spela kort",
-        "alt": "Kortet Hamadryad visas framför spelplanen som exempel på turens andra steg"
-      },
-      {
-        "src": "/images/games/nexus-card-game/gallery/nexus-6.png",
-        "title": "Attackera",
-        "alt": "Spelkort på varsin sida av spelplanen illustrerar turens attacksteg"
-      },
-      {
-        "src": "/images/games/nexus-card-game/gallery/nexus-7.png",
-        "title": "Avsluta turen",
-        "alt": "Spelplanen med utlagda kort vid turens slut"
+        "src": "/images/games/nexus-card-game/gallery/nexusVideo-1.webp",
+        "title": "Turens fyra steg",
+        "alt": "Animerad spelguide med engelsk text som visar hur du drar kort, spelar kort, attackerar och avslutar turen."
       },
       {
         "src": "/images/games/nexus-card-game/gallery/nexus-8.png",
@@ -5876,6 +6132,11 @@
         "alt": "Spelmatta med kort, gröna stenar och marker framför en illustration av en vit hjort"
       },
       {
+        "src": "/images/games/annulet/gallery/annueltVideo-1.webp",
+        "title": "En animerad introduktion till Annulet",
+        "alt": "Annulets logotyp och illustrerade kort under en blå stenportal, med engelsk text om spelet."
+      },
+      {
         "src": "/images/games/annulet/gallery/annulet-3.png",
         "title": "Regelboken",
         "alt": "Omslaget och ett uppslag som visar korttyper och spelområden"
@@ -5988,10 +6249,14 @@
         "alt": "Svarta och gula resurskuber står i rader på spelplanens marknadsfält."
       },
       {
-        "src": "/images/games/brass-birmingham/gallery/brassBirmingham-1.png",
-        "videoSrc": "/images/games/brass-pittsburgh/gallery/brass-pittsburgh-prototype.webm",
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-1.webp",
         "title": "Brass: Pittsburgh – prototypvideo",
         "alt": "Prototypvideo från Brass: Pittsburgh, även tillgänglig i Birminghams galleri."
+      },
+      {
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-2.webp",
+        "title": "Så fungerar Brass",
+        "alt": "Animerad översikt med engelsk text om att bygga industrier, förbinda städer, utveckla teknik, sälja varor och samla poäng under två epoker."
       }
     ],
     "coverVariants": [
@@ -6088,10 +6353,14 @@
         "alt": "Närbild av industribrickor och numrerade fält för bland annat textilfabriker och hamnar på ett spelarbräde."
       },
       {
-        "src": "/images/games/brass-lancashire/gallery/brassLancashire-1.png",
-        "videoSrc": "/images/games/brass-pittsburgh/gallery/brass-pittsburgh-prototype.webm",
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-1.webp",
         "title": "Brass: Pittsburgh – prototypvideo",
         "alt": "Prototypvideo från Brass: Pittsburgh, även tillgänglig i Lancashires galleri."
+      },
+      {
+        "src": "/images/games/brass-pittsburgh/gallery/brassVideo-2.webp",
+        "title": "Så fungerar Brass",
+        "alt": "Animerad översikt med engelsk text om att bygga industrier, förbinda städer, utveckla teknik, sälja varor och samla poäng under två epoker."
       }
     ],
     "coverVariants": [
@@ -6190,9 +6459,8 @@
         "previewSrc": "/images/games/atlanteum/gallery/atlanteum-animation-5-preview.webp"
       },
       {
-        "src": "/images/games/atlanteum/gallery/atlanteum-animation-6.gif",
-        "title": "Återställ templet",
-        "previewSrc": "/images/games/atlanteum/gallery/atlanteum-animation-6-preview.webp"
+        "src": "/images/games/atlanteum/gallery/atlanteum-animation-6.webp",
+        "title": "Återställ templet"
       }
     ],
     "coverVariants": [
@@ -6277,18 +6545,15 @@
         "title": "Ett urval av spelkorten"
       },
       {
-        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-1-poster.webp",
-        "videoSrc": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-1.mp4",
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-1.webp",
         "title": "Kelp – filmklipp 1"
       },
       {
-        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-2-poster.webp",
-        "videoSrc": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-2.mp4",
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-2.webp",
         "title": "Kelp – filmklipp 2"
       },
       {
-        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-3-poster.webp",
-        "videoSrc": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-3.mp4",
+        "src": "/images/games/kelp-shark-vs-octopus/gallery/kelp-animation-3.webp",
         "title": "Kelp – filmklipp 3"
       }
     ],
