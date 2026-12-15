@@ -75,6 +75,7 @@
     ],
     "coverVariants": [
       { "src": "/images/games/burgundy/castle-thumb-192.webp", "width": 192 },
+      { "src": "/images/games/burgundy/castle-thumb-256.webp", "width": 256 },
       { "src": "/images/games/burgundy/castle-thumb-384.webp", "width": 384 },
       { "src": "/images/games/burgundy/castle-thumb.png", "width": 768 }
     ]
@@ -2223,6 +2224,10 @@
       {
         "src": "/images/games/lands-of-evershade/evershade-thumb-192.webp",
         "width": 192
+      },
+      {
+        "src": "/images/games/lands-of-evershade/evershade-thumb-256.webp",
+        "width": 256
       },
       {
         "src": "/images/games/lands-of-evershade/evershade-thumb-384.webp",
@@ -4811,6 +4816,10 @@
       {
         "src": "/images/games/gang-wars/gangWars-thumb-192.webp",
         "width": 192
+      },
+      {
+        "src": "/images/games/gang-wars/gangWars-thumb-256.webp",
+        "width": 256
       },
       {
         "src": "/images/games/gang-wars/gangWars-thumb-384.webp",

@@ -7,6 +7,8 @@ import sharp from 'sharp';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const widths = [192, 384, 768, 896];
+const mobilePilotWidths = [192, 256, 384, 768, 896];
+const mobilePilotIds = new Set(['gang-wars', 'burgundy', 'lands-of-evershade']);
 
 async function writeAtomically(filename, content) {
   const temporary = `${filename}.${randomUUID()}.tmp`;
@@ -39,7 +41,8 @@ async function syncCover(game, publicRoot, check) {
         throw new Error('Använd en stillbild som omslag.');
 
       const stem = cover.slice(0, cover.lastIndexOf('.'));
-      for (const targetWidth of widths.filter((size) => size < width)) {
+      const targetWidths = mobilePilotIds.has(id) ? mobilePilotWidths : widths;
+      for (const targetWidth of targetWidths.filter((size) => size < width)) {
         const src = `${stem}-${targetWidth}.webp`;
         const filename = publicRoot + src;
         variants.push({ src, width: targetWidth });
