@@ -384,6 +384,14 @@ function excerpt(text: string, limit: number) {
     : text;
 }
 
+function formatMetadata(values: string[] | undefined, limit: number) {
+  return values
+    ?.map((value) => value.trim())
+    .filter(Boolean)
+    .slice(0, limit)
+    .join(', ');
+}
+
 export function PrintCard({ game, facts, bgg, importedBggId }: Entry) {
   const { tagLabel, t } = useLanguage();
   const local = useGameDescription(game, 'summary');
@@ -409,12 +417,13 @@ export function PrintCard({ game, facts, bgg, importedBggId }: Entry) {
       (!game.mechanics.length && !!bgg.mechanics?.length) ||
       (!local.text.trim() && !!bgg.description?.trim()));
   const sourceId = importedBggId ?? (supplemented ? bgg.id : undefined);
+  const gameType = game.gameTypes[0];
   const metadata = [
     ['Utgivet', facts.publishedYear],
-    ['Utgivare', facts.publishers?.slice(0, 2).join(', ')],
-    ['Designer', facts.designers?.slice(0, 2).join(', ')],
-    ['Illustratör', facts.artists?.slice(0, 2).join(', ')],
-    ['Tema', facts.themes?.slice(0, 2).join(', ')],
+    ['Utgivare', formatMetadata(facts.publishers, 1)],
+    ['Designer', formatMetadata(facts.designers, 2)],
+    ['Illustratör', formatMetadata(facts.artists, 2)],
+    ['Tema', formatMetadata(facts.themes, 1)],
     [
       'Mekanik',
       (game.mechanics.length ? game.mechanics.map(tagLabel) : bgg?.mechanics)
@@ -476,11 +485,14 @@ export function PrintCard({ game, facts, bgg, importedBggId }: Entry) {
           )}
         </div>
         <aside className={styles.scorePanel} aria-label="Typ och betyg">
-          {game.gameTypes[0] && (
+          {gameType && (
             <div>
               <span className={styles.scoreLabel}>Typ</span>
-              <div className={styles.typeBadge}>
-                {tagLabel(game.gameTypes[0])}
+              <div
+                className={styles.typeBadge}
+                style={{ backgroundColor: getTagColor(gameType) }}
+              >
+                {tagLabel(gameType)}
               </div>
             </div>
           )}
