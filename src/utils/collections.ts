@@ -1,0 +1,60 @@
+import type { Game } from '../types/game';
+
+export type Collection = { name: string; gameIds: string[] };
+export type SavedCollection = Collection & { id: string };
+export const storageKey = 'spelhyllan.collections.v1';
+const prefix = '#samling=';
+
+function valid(value: unknown): value is Collection {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    'name' in value &&
+    typeof value.name === 'string' &&
+    !!value.name.trim() &&
+    value.name.length <= 60 &&
+    'gameIds' in value &&
+    Array.isArray(value.gameIds) &&
+    value.gameIds.length > 0 &&
+    value.gameIds.every((id: unknown) => typeof id === 'string' && !!id.trim())
+  );
+}
+
+export function readSaved(): SavedCollection[] {
+  const items: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+  if (
+    !Array.isArray(items) ||
+    !items.every(
+      (item): item is SavedCollection =>
+        valid(item) && 'id' in item && typeof item.id === 'string' && !!item.id,
+    )
+  )
+    throw new Error('Invalid collections');
+  return items;
+}
+
+export function shareFragment({ name, gameIds }: Collection) {
+  return prefix + encodeURIComponent(JSON.stringify({ name, gameIds }));
+}
+
+export function parseFragment(hash: string): Collection | null {
+  if (!hash.startsWith(prefix)) return null;
+  try {
+    const value: unknown = JSON.parse(
+      decodeURIComponent(hash.slice(prefix.length)),
+    );
+    if (valid(value))
+      return { name: value.name.trim(), gameIds: [...new Set(value.gameIds)] };
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+// A future server import can supply an enriched catalog here, including
+// BGG-only games with stable IDs. Links carry references, never game data.
+export function resolveCollection(collection: Collection, catalog: Game[]) {
+  const ids = new Set(collection.gameIds);
+  const games = catalog.filter((game) => ids.has(game.id));
+  return { name: collection.name, games, missing: ids.size - games.length };
+}
