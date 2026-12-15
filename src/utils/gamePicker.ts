@@ -1,8 +1,14 @@
 import { swedish, type Translate } from '../i18n/translations';
 import type { Game } from '../types/game';
 
-export type InteractionLevel = 'low' | 'medium' | 'high';
-export type WeightLevel = 'low' | 'medium' | 'high';
+import {
+  defaultPickerCriteria,
+  type InteractionLevel,
+  type WeightLevel,
+  type PickerCriteria,
+} from './pickerCriteria';
+export { defaultPickerCriteria };
+export type { InteractionLevel, WeightLevel, PickerCriteria };
 
 export const getWeightLabels = (t: Translate): Record<WeightLevel, string> => ({
   low: t('weightLow'),
@@ -28,15 +34,6 @@ export function interactionLevel(
   return undefined;
 }
 
-export interface PickerCriteria {
-  players: number | null;
-  weightLevels: WeightLevel[];
-  includeUpcoming: boolean;
-  gameTypes: string[];
-  interactionLevels: InteractionLevel[];
-  mechanics: string[];
-}
-
 export const getInteractionLabels = (
   t: Translate,
 ): Record<InteractionLevel, string> => ({
@@ -44,17 +41,6 @@ export const getInteractionLabels = (
   medium: t('interactionMedium'),
   high: t('interactionHigh'),
 });
-
-export function defaultPickerCriteria(): PickerCriteria {
-  return {
-    players: null,
-    weightLevels: [],
-    includeUpcoming: false,
-    gameTypes: [],
-    interactionLevels: [],
-    mechanics: [],
-  };
-}
 
 export function matchPickerGames(
   games: readonly Game[],

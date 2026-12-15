@@ -30,14 +30,14 @@ test('catalog descriptions resolve to a translation or the English source', () =
     for (const game of games) {
       const { id } = game;
       if (game.catalogMetadata.sourceRow >= 76 && !(id in translations)) {
-        assert.deepEqual(description(game, language, 'full'), {
+        assert.deepEqual(description(game, language, 'full', translations), {
           text: game.description,
           language: 'en',
         });
         continue;
       }
       assert.ok(translations[id]?.trim(), `${language}: ${id}`);
-      const result = description(game, language, 'full');
+      const result = description(game, language, 'full', translations);
       assert.equal(result.text, translations[id]);
       assert.equal(result.language, language);
       assert.equal(

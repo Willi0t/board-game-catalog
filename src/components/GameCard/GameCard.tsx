@@ -4,6 +4,7 @@ import GameExpansions from '../GameExpansions/GameExpansions';
 import GameStatus from '../GameStatus/GameStatus';
 import Icon from '../Icon/Icon';
 import GameImage from '../GameImage/GameImage';
+import { coverSizes, getCoverSrcSet } from '../../utils/coverLoading';
 import { getCoverImage } from '../../utils/gameImages';
 
 import type { Game } from '../../types/game';
@@ -13,6 +14,7 @@ interface GameCardProps {
   game: Game;
   isSelected: boolean;
   isFavorite: boolean;
+  coverLoad?: 'high' | 'eager' | 'lazy' | 'deferred';
   onSelectGame: (game: Game, trigger: HTMLButtonElement) => void;
   onOpenDetails: (game: Game, trigger: HTMLButtonElement) => void;
 }
@@ -20,9 +22,11 @@ export default function GameCard({
   game,
   isSelected,
   isFavorite,
+  coverLoad = 'lazy',
   onSelectGame,
   onOpenDetails,
 }: GameCardProps) {
+  const eagerCover = coverLoad === 'high' || coverLoad === 'eager';
   const { t, tagLabel } = useLanguage();
   const coverStyle: (CSSProperties & { '--card-tint': string }) | undefined =
     game.cardTint ? { '--card-tint': game.cardTint } : undefined;
@@ -33,6 +37,7 @@ export default function GameCard({
       onClick={(event) => onSelectGame(game, event.currentTarget)}
       onDoubleClick={(event) => onOpenDetails(game, event.currentTarget)}
       aria-pressed={isSelected}
+      data-deferred-cover={coverLoad === 'deferred' ? game.id : undefined}
     >
       <div
         className={styles['cover-wrap']}
@@ -42,11 +47,17 @@ export default function GameCard({
         <GameImage
           image={getCoverImage(game, t)}
           className={styles.image}
-          loading="lazy"
-          srcSet={game.coverVariants
-            ?.map(({ src, width }) => `${src} ${width}w`)
-            .join(', ')}
-          sizes="auto, (max-width: 650px) 33vw, (max-width: 900px) 50vw, 320px"
+          deferred={coverLoad === 'deferred'}
+          loading={eagerCover ? 'eager' : 'lazy'}
+          fetchPriority={
+            coverLoad === 'high'
+              ? 'high'
+              : coverLoad === 'lazy'
+                ? 'low'
+                : undefined
+          }
+          srcSet={getCoverSrcSet(game)}
+          sizes={eagerCover ? coverSizes : `auto, ${coverSizes}`}
         />
         {game.upcoming === true && (
           <span className={styles.status}>

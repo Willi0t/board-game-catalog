@@ -16,7 +16,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .skeleton::after {
+  .skeleton[data-animated='true']::after {
     content: '';
     position: absolute;
     inset: 0;

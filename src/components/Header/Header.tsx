@@ -50,6 +50,8 @@ export default function Header({
               >
                 <img
                   src={`/images/ui/flags/${languageFlags[code]}.svg`}
+                  width={26}
+                  height={26}
                   alt=""
                 />
               </button>
