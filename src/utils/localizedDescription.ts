@@ -1,25 +1,18 @@
 import en from '../data/descriptions/en.json';
 import sv from '../data/descriptions/sv.json';
-import fr from '../data/descriptions/fr.json';
-import de from '../data/descriptions/de.json';
-import es from '../data/descriptions/es.json';
 import type { Language } from '../i18n/translations';
 import type { Game } from '../types/game';
 
-const descriptions: Partial<
-  Record<Language, Readonly<Record<string, string>>>
-> = {
-  en,
-  sv,
-  fr,
-  de,
-  es,
-};
+type DescriptionTranslations = Readonly<Record<string, string>>;
+
+const englishDescriptions: DescriptionTranslations = en;
+const swedishDescriptions: DescriptionTranslations = sv;
 
 export default function localizedDescription(
   game: Game,
   language: Language,
   presentation: 'summary' | 'mobile' | 'full',
+  translations?: DescriptionTranslations,
 ) {
   const original =
     presentation === 'summary'
@@ -27,10 +20,14 @@ export default function localizedDescription(
       : game.longDescription || game.description;
   // A long description is a separate source text and needs its own translation.
   const english =
-    original === game.description ? descriptions.en?.[game.id] : undefined;
+    original === game.description ? englishDescriptions[game.id] : undefined;
   const translation =
     original === game.description
-      ? descriptions[language]?.[game.id]
+      ? language === 'sv'
+        ? swedishDescriptions[game.id]
+        : language === 'en'
+          ? english
+          : translations?.[game.id]
       : undefined;
   return translation?.trim()
     ? { text: translation, language }

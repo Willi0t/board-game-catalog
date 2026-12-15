@@ -1,16 +1,19 @@
+import type { Game } from '../types/game';
 import { useRef, useState } from 'react';
 import {
   defaultPickerCriteria,
   type PickerCriteria,
-} from '../utils/gamePicker';
+} from '../utils/pickerCriteria';
 
 export default function useGamePicker() {
   const [criteria, setCriteria] = useState(defaultPickerCriteria);
   // Applied criteria are an explicit snapshot; editing/cancelling the draft
   // must not silently change the catalog's current results.
-  const [appliedCriteria, setAppliedCriteria] = useState<PickerCriteria | null>(
-    null,
-  );
+  const [result, setResult] = useState<{
+    criteria: PickerCriteria;
+    games: Game[];
+  } | null>(null);
+  const appliedCriteria = result?.criteria ?? null;
   const [isOpen, setIsOpen] = useState(false);
   const openerRef = useRef<HTMLElement>(null);
 
@@ -22,8 +25,8 @@ export default function useGamePicker() {
     if (appliedCriteria) setCriteria({ ...appliedCriteria, ...changes });
     setIsOpen(true);
   };
-  const apply = () => {
-    setAppliedCriteria(criteria);
+  const apply = (games: Game[]) => {
+    setResult({ criteria, games });
     setIsOpen(false);
   };
 
@@ -31,7 +34,8 @@ export default function useGamePicker() {
     criteria,
     setCriteria,
     appliedCriteria,
-    clearResults: () => setAppliedCriteria(null),
+    matchedGames: result?.games ?? null,
+    clearResults: () => setResult(null),
     isOpen,
     open,
     close: () => setIsOpen(false),

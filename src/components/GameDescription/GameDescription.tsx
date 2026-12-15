@@ -1,7 +1,14 @@
+import { useEffect, useState } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import localizedDescription from '../../utils/localizedDescription';
 import type { Game } from '../../types/game';
 import styles from './GameDescription.module.css';
+
+const translationLoaders = {
+  de: () => import('../../data/descriptions/de.json'),
+  es: () => import('../../data/descriptions/es.json'),
+  fr: () => import('../../data/descriptions/fr.json'),
+};
 
 interface GameDescriptionProps {
   game: Game;
@@ -13,7 +20,30 @@ export default function GameDescription({
   presentation = 'summary',
 }: GameDescriptionProps) {
   const { t, language } = useLanguage();
-  const description = localizedDescription(game, language, presentation);
+  const [loaded, setLoaded] = useState<{
+    language: 'de' | 'es' | 'fr';
+    descriptions: Readonly<Record<string, string>>;
+  }>();
+  useEffect(() => {
+    if (language === 'sv' || language === 'en') return;
+    let active = true;
+    void translationLoaders[language]()
+      .then(({ default: descriptions }) => {
+        if (active) setLoaded({ language, descriptions });
+      })
+      .catch(() => {
+        // Keep the source description if a translation cannot be loaded.
+      });
+    return () => {
+      active = false;
+    };
+  }, [language]);
+  const description = localizedDescription(
+    game,
+    language,
+    presentation,
+    loaded?.language === language ? loaded.descriptions : undefined,
+  );
   const { text } = description;
   if (!text?.trim()) return null;
   const paragraphs = text

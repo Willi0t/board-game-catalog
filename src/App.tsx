@@ -1,5 +1,5 @@
 import { useLanguage } from './i18n/LanguageContext';
-import { useState, useRef, type CSSProperties } from 'react';
+import { lazy, Suspense, useState, useRef, type CSSProperties } from 'react';
 import games from './data/games';
 import { resolveGameColors } from './constants/placeholderThemes';
 import type { Game } from './types/game';
@@ -19,15 +19,17 @@ import GameCollection from './components/GameCollection/GameCollection';
 import GameDetails from './components/GameDetails/GameDetails';
 import ImageModal from './components/ImageModal/ImageModal';
 import GameDetailDrawer from './components/GameDetailDrawer/GameDetailDrawer';
-import GamePicker from './components/GamePicker/GamePicker';
-import GamePickerResult from './components/GamePickerResult/GamePickerResult';
+const GamePicker = lazy(() => import('./components/GamePicker/GamePicker'));
+const GamePickerResult = lazy(
+  () => import('./components/GamePickerResult/GamePickerResult'),
+);
 
 export default function App() {
   const { t } = useLanguage();
   const { favorites, toggleFavorite } = useFavorites();
   const picker = useGamePicker();
   const [aiIds, setAiIds] = useState<string[] | null>(null);
-  const catalog = useCatalog(games, favorites, picker.appliedCriteria, aiIds);
+  const catalog = useCatalog(games, favorites, picker.matchedGames, aiIds);
   const clearAi = () => setAiIds(null);
   const recommend = (ids: string[]) => {
     const valid = [...new Set(ids)].filter((id) =>
@@ -130,13 +132,15 @@ export default function App() {
                   <button onClick={clearAi}>{t('clearAi')}</button>
                 </section>
               ) : picker.appliedCriteria ? (
-                <GamePickerResult
-                  games={games}
-                  criteria={picker.appliedCriteria}
-                  count={catalog.visibleGames.length}
-                  onEdit={picker.open}
-                  onClear={picker.clearResults}
-                />
+                <Suspense fallback={null}>
+                  <GamePickerResult
+                    games={games}
+                    criteria={picker.appliedCriteria}
+                    count={catalog.visibleGames.length}
+                    onEdit={picker.open}
+                    onClear={picker.clearResults}
+                  />
+                </Suspense>
               ) : (
                 <CatalogToolbar
                   {...catalog.filters}
@@ -201,19 +205,21 @@ export default function App() {
         </Header>
       </main>
       {picker.isOpen && (
-        <GamePicker
-          games={games}
-          onClose={picker.close}
-          criteria={picker.criteria}
-          onCriteriaChange={picker.setCriteria}
-          onApply={() => {
-            clearAi();
-            picker.apply();
-          }}
-          onRecommend={recommend}
-          openerRef={picker.openerRef}
-          fallbackRef={libraryRef}
-        />
+        <Suspense fallback={null}>
+          <GamePicker
+            games={games}
+            onClose={picker.close}
+            criteria={picker.criteria}
+            onCriteriaChange={picker.setCriteria}
+            onApply={(matches) => {
+              clearAi();
+              picker.apply(matches);
+            }}
+            onRecommend={recommend}
+            openerRef={picker.openerRef}
+            fallbackRef={libraryRef}
+          />
+        </Suspense>
       )}
       {detailDrawer.game && (
         <GameDetailDrawer

@@ -16,6 +16,7 @@ import useModalDialog from '../../hooks/useModalDialog';
 import {
   getInteractionLabels,
   countPickerOptions,
+  matchPickerGames,
   findPickerConflicts,
   weightOptions,
   interactionOptions,
@@ -36,7 +37,7 @@ interface GamePickerProps {
   onClose: () => void;
   criteria: PickerCriteria;
   onCriteriaChange: (criteria: PickerCriteria) => void;
-  onApply: () => void;
+  onApply: (games: Game[]) => void;
   onRecommend: (ids: string[]) => void;
   openerRef: RefObject<HTMLElement | null>;
   fallbackRef: RefObject<HTMLElement | null>;
@@ -91,7 +92,7 @@ export default function GamePicker({
       return;
     }
     if (step < 2) setStep((previous) => previous + 1);
-    else onApply();
+    else onApply(matchPickerGames(games, criteria));
   };
 
   return (

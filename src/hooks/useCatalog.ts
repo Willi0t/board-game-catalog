@@ -5,7 +5,6 @@ import filterGames, {
   defaultCatalogSort,
   type GameFilters,
 } from '../utils/filterGames';
-import { matchPickerGames, type PickerCriteria } from '../utils/gamePicker';
 import resolveSelectedGame from '../utils/resolveSelectedGame';
 
 type CatalogFilters = Required<Omit<GameFilters, 'favorites' | 'sort'>>;
@@ -23,7 +22,7 @@ const initialFilters: CatalogFilters = {
 export default function useCatalog(
   games: readonly Game[],
   favorites: readonly string[],
-  pickerCriteria: PickerCriteria | null,
+  pickerGames: Game[] | null,
   recommendationIds: readonly string[] | null = null,
 ) {
   const [filters, setFilters] = useState(initialFilters);
@@ -34,9 +33,8 @@ export default function useCatalog(
         const game = games.find((g) => g.id === id);
         return game ? [game] : [];
       })
-    : pickerCriteria
-      ? matchPickerGames(games, pickerCriteria)
-      : filterGames(games, { ...filters, favorites, sort }, tagSearchText);
+    : (pickerGames ??
+      filterGames(games, { ...filters, favorites, sort }, tagSearchText));
   const selectedGame = resolveSelectedGame(visibleGames, selectedGameId);
   const resolvedGameId = selectedGame?.id ?? null;
   // Persist the automatic fallback without invoking any manual-selection behavior.
