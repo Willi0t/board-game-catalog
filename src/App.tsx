@@ -120,6 +120,8 @@ function Library({
     >
       <Sidebar
         collections={collections}
+        printOpener={printOpener}
+        onOpenPrint={() => setPrintOpen(true)}
         games={library}
         favorites={favorites.filter((id) =>
           library.some((game) => game.id === id),
@@ -200,8 +202,6 @@ function Library({
                     : reset
                 }
                 isPickerResult={picker.appliedCriteria !== null}
-                printOpener={printOpener}
-                onOpenPrint={() => setPrintOpen(true)}
               />
             </div>
             <GameInfoPanel

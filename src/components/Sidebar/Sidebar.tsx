@@ -1,7 +1,7 @@
 import Collections, { CreateCollection } from '../Collections/Collections';
 import type useCollections from '../../hooks/useCollections';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import Icon, { type IconName } from '../Icon/Icon';
 import { gameTypeTags, mechanicTags } from '../../constants/catalogOptions';
 import useMediaQuery from '../../hooks/useMediaQuery';
@@ -13,6 +13,8 @@ import styles from './Sidebar.module.css';
 
 interface SidebarProps {
   collections: ReturnType<typeof useCollections>;
+  printOpener: RefObject<HTMLButtonElement | null>;
+  onOpenPrint: () => void;
   games: Game[];
   favorites: string[];
   libraryView: LibraryView | null;
@@ -25,6 +27,8 @@ interface SidebarProps {
 }
 export default function Sidebar({
   collections,
+  printOpener,
+  onOpenPrint,
   games,
   favorites,
   libraryView,
@@ -87,6 +91,16 @@ export default function Sidebar({
           </button>
         ))}
         <CreateCollection model={collections} className={styles['nav-item']} />
+        <button
+          type="button"
+          className={styles['nav-item']}
+          ref={printOpener}
+          aria-haspopup="dialog"
+          onClick={onOpenPrint}
+        >
+          <Icon name="printer" />
+          <span>{t('printCatalog')}</span>
+        </button>
       </nav>
       <details ref={exploreRef} className={styles.explore} open={!isCompact}>
         <summary>{t('explore')}</summary>

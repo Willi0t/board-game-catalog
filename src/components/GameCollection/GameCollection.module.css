@@ -92,18 +92,3 @@
 .collection-heading p {
   color: #80756e;
 }
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.actions button {
-  padding: 5px 9px;
-  border: 1px solid #d9d1ca;
-  border-radius: 6px;
-  background: #fff;
-  font-size: 11px;
-}

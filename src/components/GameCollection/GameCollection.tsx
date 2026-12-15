@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n/LanguageContext';
 import Icon from '../Icon/Icon';
@@ -18,8 +18,6 @@ interface GameCollectionProps {
   onOpenDetails: (game: Game, trigger: HTMLButtonElement) => void;
   onReset: (trigger: HTMLButtonElement) => void;
   isPickerResult?: boolean;
-  printOpener?: RefObject<HTMLButtonElement | null>;
-  onOpenPrint?: () => void;
 }
 export default function GameCollection({
   games,
@@ -31,8 +29,6 @@ export default function GameCollection({
   onOpenDetails,
   onReset,
   isPickerResult = false,
-  printOpener,
-  onOpenPrint,
 }: GameCollectionProps) {
   const { t } = useLanguage();
   const grid = useRef<HTMLDivElement>(null);
@@ -74,30 +70,18 @@ export default function GameCollection({
         <p>
           <strong>{games.length}</strong> {t('gamesToDiscover')}
         </p>
-        <div className={styles.actions}>
-          {onOpenPrint && (
-            <button
-              type="button"
-              ref={printOpener}
-              aria-haspopup="dialog"
-              onClick={onOpenPrint}
-            >
-              Skriv ut katalog
-            </button>
-          )}
-          {onSortChange && (
-            <select
-              value={sort}
-              aria-label={t('sortGames')}
-              onChange={(e) => onSortChange(e.target.value)}
-            >
-              <option value="bggRating">{t('sortBggRating')}</option>
-              <option value="default">{t('sortDefault')}</option>
-              <option value="name">{t('sortName')}</option>
-              <option value="time">{t('shortestTime')}</option>
-            </select>
-          )}
-        </div>
+        {onSortChange && (
+          <select
+            value={sort}
+            aria-label={t('sortGames')}
+            onChange={(e) => onSortChange(e.target.value)}
+          >
+            <option value="bggRating">{t('sortBggRating')}</option>
+            <option value="default">{t('sortDefault')}</option>
+            <option value="name">{t('sortName')}</option>
+            <option value="time">{t('shortestTime')}</option>
+          </select>
+        )}
       </div>
       {games.length ? (
         <div ref={grid} className={styles['game-grid']}>
