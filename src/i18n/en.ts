@@ -181,6 +181,7 @@ export const messages = {
   manualFeature: 'Choose the player count, complexity and mechanics yourself.',
   pickForMe: 'Pick for me',
   pleaseWait: 'Please wait…',
+  bggOnly: 'Use only BoardGameGeek data',
   addCollection: 'Add your own collection',
   ownerCollection: 'William’s collection',
   age: 'Age',

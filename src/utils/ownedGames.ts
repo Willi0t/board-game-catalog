@@ -1,52 +1,117 @@
 import type { Game } from '../types/game';
 import type { Collection } from './collections';
 
-// Contract for the future server route. Resolve public owned IDs first,
-// then normalize their metadata to Game, keeping unknown facts null.
-type OwnedGame = Game & { bggId: number };
+// The future server route returns only publicly owned games and their BGG facts.
+type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
+    Pick<
+      Game,
+      | 'edition'
+      | 'category'
+      | 'description'
+      | 'descriptionLanguage'
+      | 'minimumAge'
+      | 'playersMin'
+      | 'playersMax'
+      | 'minutes'
+      | 'publishedYear'
+      | 'designers'
+      | 'artists'
+      | 'publishers'
+      | 'mechanics'
+      | 'themes'
+      | 'gameTypes'
+      | 'bggRating'
+      | 'weight'
+      | 'cover'
+      | 'hero'
+      | 'bestWith'
+      | 'playerInteraction'
+      | 'expansions'
+    >
+  >;
 export type FetchOwnedGames = (
   username: string,
   signal: AbortSignal,
 ) => Promise<OwnedGame[]>;
 
+function text(local?: string, remote?: string) {
+  return local?.trim() ? local : remote?.trim() || undefined;
+}
+function list(local?: string[], remote?: string[]) {
+  return local?.some((value) => value.trim()) ? local : remote;
+}
+
+function resolveGame(remote: OwnedGame, local?: Game): Game {
+  const cover = text(local?.cover, remote.cover) || text(remote.hero);
+  const hero = text(local?.hero, remote.hero) || text(remote.cover);
+  const ownDescription = !!local?.description.trim();
+  return {
+    accent: '#725e65',
+    tint: '#eeeae6',
+    metadataStatus: 'bgg',
+    ...local,
+    id: local?.id ?? 'bgg-' + remote.bggId,
+    bggId: remote.bggId,
+    title: text(local?.title, remote.title) ?? '',
+    edition: text(local?.edition, remote.edition) ?? '',
+    category: text(local?.category, remote.category) ?? '',
+    cover,
+    hero,
+    coverVariants: local?.cover?.trim() ? local.coverVariants : undefined,
+    coverAlt: local?.cover?.trim() ? local.coverAlt : undefined,
+    heroAlt: local?.hero?.trim() ? local.heroAlt : undefined,
+    description: text(local?.description, remote.description) ?? '',
+    descriptionLanguage: ownDescription
+      ? local?.descriptionLanguage
+      : (remote.descriptionLanguage ?? 'en'),
+    descriptionStatus: ownDescription ? local?.descriptionStatus : undefined,
+    minimumAge: local?.minimumAge ?? remote.minimumAge,
+    bestWith:
+      text(local?.bestWith ?? undefined, remote.bestWith ?? undefined) ?? null,
+    playerInteraction:
+      local?.playerInteraction ?? remote.playerInteraction ?? null,
+    playersMin: local?.playersMin ?? remote.playersMin ?? null,
+    playersMax: local?.playersMax ?? remote.playersMax ?? null,
+    minutes: local?.minutes ?? remote.minutes ?? null,
+    publishedYear: local?.publishedYear ?? remote.publishedYear,
+    designers: list(local?.designers, remote.designers),
+    artists: list(local?.artists, remote.artists),
+    publishers: list(local?.publishers, remote.publishers),
+    mechanics: list(local?.mechanics, remote.mechanics) ?? [],
+    gameTypes: list(local?.gameTypes, remote.gameTypes) ?? [],
+    themes: list(local?.themes, remote.themes),
+    expansions: list(local?.expansions, remote.expansions),
+    bggRating: local?.bggRating ?? remote.bggRating ?? null,
+    weight: local?.weight ?? remote.weight ?? null,
+  };
+}
+
 export function prepareOwnedCollection(
   name: string,
   owned: OwnedGame[],
   catalog: Game[],
+  bggOnly = false,
 ): { collection: Collection; games: Game[] } {
-  const byId = new Map(
-    catalog.filter((game) => game.bggId).map((game) => [game.bggId, game]),
+  const unique = new Map<number, Game | null>();
+  if (!bggOnly)
+    for (const game of catalog) {
+      const id = game.bggId;
+      if (id) unique.set(id, unique.has(id) ? null : game);
+    }
+  const byId = new Map<number, OwnedGame>();
+  for (const game of owned)
+    if (Number.isSafeInteger(game.bggId) && game.bggId > 0)
+      byId.set(game.bggId, game);
+  const games = Array.from(byId.values(), (remote) =>
+    resolveGame(remote, unique.get(remote.bggId) ?? undefined),
   );
-  const games = Array.from(
-    new Map(owned.map((game) => [game.bggId, game])).values(),
-    (remote) => {
-      const local = byId.get(remote.bggId);
-      // The server can resolve these references again when opening a shared link.
-      if (!local) return { ...remote, id: 'bgg-' + remote.bggId };
-      return {
-        ...local,
-        cover: local.cover || remote.cover,
-        description: local.description.trim()
-          ? local.description
-          : remote.description,
-        descriptionLanguage: local.description.trim()
-          ? local.descriptionLanguage
-          : remote.descriptionLanguage,
-        playersMin: local.playersMin ?? remote.playersMin,
-        playersMax: local.playersMax ?? remote.playersMax,
-        minutes: local.minutes ?? remote.minutes,
-        publishedYear: local.publishedYear ?? remote.publishedYear,
-        designers: local.designers?.length ? local.designers : remote.designers,
-        artists: local.artists?.length ? local.artists : remote.artists,
-        publishers: local.publishers?.length
-          ? local.publishers
-          : remote.publishers,
-        mechanics: local.mechanics.length ? local.mechanics : remote.mechanics,
-        themes: local.themes?.length ? local.themes : remote.themes,
-        bggRating: local.bggRating ?? remote.bggRating,
-        weight: local.weight ?? remote.weight,
-      };
+  return {
+    collection: {
+      name,
+      gameIds: games.map((game) => game.id),
+      bggOnly,
+      importedGames: games,
     },
-  );
-  return { collection: { name, gameIds: games.map((game) => game.id) }, games };
+    games,
+  };
 }

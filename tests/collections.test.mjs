@@ -64,3 +64,75 @@ test('owned game adapter matches confirmed IDs, preserves artwork and supports e
   assert.equal(result.games[1].hero, 'external');
   assert.equal(resolveCollection(result.collection, result.games).missing, 0);
 });
+
+for (const bggOnly of [false, true]) {
+  test('owned data preference survives storage, BGG-only = ' + bggOnly, () => {
+    const local = {
+      ...games[0],
+      playerInteraction: 0,
+      minimumAge: 0,
+      minutes: null,
+      designers: [],
+      publishers: ['Local'],
+    };
+    const before = structuredClone(local);
+    const remote = {
+      bggId: local.bggId,
+      title: 'Remote',
+      description: 'BGG description',
+      cover: 'image',
+      minutes: 100,
+      playerInteraction: 4,
+      minimumAge: 8,
+      designers: ['Designer'],
+      publishers: ['Remote'],
+    };
+    const external = { ...remote, bggId: 999998, title: local.title };
+    const incomplete = { bggId: games[1].bggId, title: 'Missing' };
+    const { collection } = prepareOwnedCollection(
+      'Test',
+      [remote, external, incomplete],
+      [local, games[1]],
+      bggOnly,
+    );
+    const saved = JSON.parse(JSON.stringify(collection));
+    const view = resolveCollection(saved, games);
+    assert.equal(view.bggOnly, bggOnly);
+    assert.equal(parseFragment(shareFragment(saved)).bggOnly, bggOnly);
+    const [matched, other, missing] = view.games;
+    assert.equal(matched.title, bggOnly ? 'Remote' : local.title);
+    assert.equal(
+      matched.description,
+      bggOnly ? remote.description : local.description,
+    );
+    assert.equal(matched.cover, bggOnly ? 'image' : local.cover);
+    assert.equal(matched.hero, bggOnly ? 'image' : local.hero);
+    assert.equal(matched.playerInteraction, bggOnly ? 4 : 0);
+    assert.equal(matched.minimumAge, bggOnly ? 8 : 0);
+    assert.equal(matched.minutes, 100);
+    assert.deepEqual(matched.designers, ['Designer']);
+    assert.deepEqual(
+      matched.publishers,
+      bggOnly ? remote.publishers : local.publishers,
+    );
+    assert.equal(other.id, 'bgg-999998');
+    assert.equal(other.hero, 'image');
+    assert.equal(missing.description, bggOnly ? '' : games[1].description);
+    assert.equal(missing.cover, bggOnly ? undefined : games[1].cover);
+    assert.equal(missing.weight, bggOnly ? null : games[1].weight);
+    assert.deepEqual(local, before);
+  });
+}
+test('conflicting edition IDs never pick a local match', () => {
+  const first = games[0];
+  const {
+    games: [game],
+  } = prepareOwnedCollection(
+    'Test',
+    [{ bggId: first.bggId, title: first.title }],
+    [first, { ...first, id: 'second' }],
+  );
+  assert.equal(game.id, 'bgg-' + first.bggId);
+  assert.equal(game.cover, undefined);
+  assert.equal(game.description, '');
+});

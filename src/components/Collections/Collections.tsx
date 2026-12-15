@@ -8,6 +8,7 @@ import Icon from '../Icon/Icon';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { tagSearchText } from '../../i18n/translations';
 
+import { prepareOwnedCollection } from '../../utils/ownedGames';
 import { shareFragment } from '../../utils/collections';
 import styles from './Collections.module.css';
 
@@ -136,6 +137,41 @@ function Editor({
   onClose: () => void;
 }) {
   const dialog = useModalDialog(options);
+  const { t } = useLanguage();
+  const [bggOnly, setBggOnly] = useState(false);
+  const [username, setUsername] = useState('');
+  const [busy, setBusy] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  async function importOwned() {
+    if (!model.fetchOwned || busy) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    setMessage('');
+    try {
+      const owned = await model.fetchOwned(username.trim(), controller.signal);
+      if (controller.signal.aborted) return;
+      const result = prepareOwnedCollection(
+        username.trim(),
+        owned,
+        games,
+        bggOnly,
+      );
+      if (!result.games.length) {
+        setMessage('Inga ägda spel hittades.');
+        return;
+      }
+      model.save(result.collection);
+      options.onClose();
+    } catch {
+      if (!controller.signal.aborted)
+        setMessage('Samlingen kunde inte importeras eller sparas.');
+    } finally {
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
+
   const source = mode === 'new' ? null : model.collection;
   const [name, setName] = useState(source?.name ?? '');
   const [gameIds, setIds] = useState(
@@ -145,7 +181,9 @@ function Editor({
   const [importing, setImporting] = useState(false);
   const [message, setMessage] = useState('');
   const url =
-    location.origin + location.pathname + shareFragment({ name, gameIds });
+    location.origin +
+    location.pathname +
+    shareFragment({ name, gameIds, bggOnly: source?.bggOnly });
   const titles = {
     new: 'Skapa samling',
     edit: 'Redigera samling',
@@ -190,6 +228,7 @@ function Editor({
             {mode === 'new' && (
               <div className={styles.actions}>
                 <button
+                  disabled={busy}
                   aria-pressed={!importing}
                   onClick={() => setImporting(false)}
                 >
@@ -207,12 +246,38 @@ function Editor({
               <>
                 <label>
                   BGG-användarnamn
-                  <input placeholder="acheaphigh" autoComplete="off" />
+                  <input
+                    placeholder="acheaphigh"
+                    autoComplete="off"
+                    maxLength={60}
+                    disabled={busy}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                  />
                 </label>
-                <p role="status">
-                  Importen väntar på godkänd API-åtkomst från BoardGameGeek. Du
-                  kan välja spel manuellt redan nu.
-                </p>
+                <label className={styles.sourceChoice}>
+                  <input
+                    type="checkbox"
+                    checked={bggOnly}
+                    disabled={busy}
+                    onChange={(e) => setBggOnly(e.target.checked)}
+                  />
+                  {t('bggOnly')}
+                </label>
+                {model.fetchOwned ? (
+                  <button
+                    className={styles.primary}
+                    disabled={busy || !username.trim()}
+                    onClick={() => void importOwned()}
+                  >
+                    {busy ? 'Importerar…' : 'Importera samling'}
+                  </button>
+                ) : (
+                  <p role="status">
+                    Importen väntar på godkänd API-åtkomst från BoardGameGeek.
+                    Du kan välja spel manuellt redan nu.
+                  </p>
+                )}
               </>
             ) : (
               <form
@@ -220,7 +285,16 @@ function Editor({
                   e.preventDefault();
                   try {
                     model.save(
-                      { name: name.trim(), gameIds },
+                      {
+                        name: name.trim(),
+                        gameIds,
+                        ...(source?.bggOnly === undefined
+                          ? {}
+                          : {
+                              bggOnly: source.bggOnly,
+                              importedGames: source.games,
+                            }),
+                      },
                       mode === 'edit' ? model.active : undefined,
                     );
                     options.onClose();
@@ -251,7 +325,7 @@ function Editor({
                 </label>
                 <div className={styles.list}>
                   {filterGames(
-                    games,
+                    source?.bggOnly !== undefined ? source.games : games,
                     { query: query.trim(), sort: 'name' },
                     tagSearchText,
                   ).map((game) => (

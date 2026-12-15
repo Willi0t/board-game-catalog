@@ -186,3 +186,14 @@
     padding: 6px 0;
   }
 }
+.content > .sourceChoice {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+}
+.sourceChoice input {
+  width: 17px;
+  height: 17px;
+  accent-color: #735366;
+}

@@ -187,6 +187,7 @@ export const messages = {
     'Choisissez vous-même le nombre de joueurs, la complexité et les mécaniques.',
   pickForMe: 'Choisir pour moi',
   pleaseWait: 'Patientez…',
+  bggOnly: 'Utiliser uniquement les données de BoardGameGeek',
   addCollection: 'Ajouter votre propre collection',
   ownerCollection: 'La collection de William',
   age: 'Âge',

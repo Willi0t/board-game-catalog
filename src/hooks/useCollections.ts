@@ -7,6 +7,7 @@ import {
   type Collection,
   type SavedCollection,
 } from '../utils/collections';
+import type { FetchOwnedGames } from '../utils/ownedGames';
 import type { Game } from '../types/game';
 
 function initial() {
@@ -26,7 +27,10 @@ function initial() {
   }
   return { saved, active, shared, warning };
 }
-export default function useCollections(games: Game[]) {
+export default function useCollections(
+  games: Game[],
+  fetchOwned?: FetchOwnedGames,
+) {
   const [state, setState] = useState(initial);
   const [revision, refresh] = useState(0);
   useEffect(() => {
@@ -64,6 +68,7 @@ export default function useCollections(games: Game[]) {
   }
   return {
     saved,
+    fetchOwned,
     revision,
     active: shared ? 'shared' : current ? active : '',
     shared: !!shared,

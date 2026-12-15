@@ -219,7 +219,7 @@ function Library({
                   onTabChange={setTab}
                   onOpenImage={imageModal.open}
                   onShowMore={isMobile ? undefined : openDetails}
-                  collectionIndex={games.indexOf(selectedGame) + 1}
+                  collectionIndex={library.indexOf(selectedGame) + 1}
                 />
               )}
             </GameInfoPanel>

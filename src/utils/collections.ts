@@ -1,6 +1,11 @@
 import type { Game } from '../types/game';
 
-export type Collection = { name: string; gameIds: string[] };
+export type Collection = {
+  name: string;
+  gameIds: string[];
+  bggOnly?: boolean;
+  importedGames?: Game[];
+};
 export type SavedCollection = Collection & { id: string };
 export const storageKey = 'spelhyllan.collections.v1';
 const prefix = '#samling=';
@@ -13,6 +18,7 @@ function valid(value: unknown): value is Collection {
     typeof value.name === 'string' &&
     !!value.name.trim() &&
     value.name.length <= 60 &&
+    (!('bggOnly' in value) || typeof value.bggOnly === 'boolean') &&
     'gameIds' in value &&
     Array.isArray(value.gameIds) &&
     value.gameIds.length > 0 &&
@@ -26,15 +32,22 @@ export function readSaved(): SavedCollection[] {
     !Array.isArray(items) ||
     !items.every(
       (item): item is SavedCollection =>
-        valid(item) && 'id' in item && typeof item.id === 'string' && !!item.id,
+        valid(item) &&
+        (item.importedGames === undefined ||
+          Array.isArray(item.importedGames)) &&
+        'id' in item &&
+        typeof item.id === 'string' &&
+        !!item.id,
     )
   )
     throw new Error('Invalid collections');
   return items;
 }
 
-export function shareFragment({ name, gameIds }: Collection) {
-  return prefix + encodeURIComponent(JSON.stringify({ name, gameIds }));
+export function shareFragment({ name, gameIds, bggOnly }: Collection) {
+  return (
+    prefix + encodeURIComponent(JSON.stringify({ name, gameIds, bggOnly }))
+  );
 }
 
 export function parseFragment(hash: string): Collection | null {
@@ -44,7 +57,11 @@ export function parseFragment(hash: string): Collection | null {
       decodeURIComponent(hash.slice(prefix.length)),
     );
     if (valid(value))
-      return { name: value.name.trim(), gameIds: [...new Set(value.gameIds)] };
+      return {
+        ...(value.bggOnly === undefined ? {} : { bggOnly: value.bggOnly }),
+        name: value.name.trim(),
+        gameIds: [...new Set(value.gameIds)],
+      };
   } catch {
     return null;
   }
@@ -55,6 +72,15 @@ export function parseFragment(hash: string): Collection | null {
 // BGG-only games with stable IDs. Links carry references, never game data.
 export function resolveCollection(collection: Collection, catalog: Game[]) {
   const ids = new Set(collection.gameIds);
-  const games = catalog.filter((game) => ids.has(game.id));
-  return { name: collection.name, games, missing: ids.size - games.length };
+  const source =
+    collection.importedGames ?? (collection.bggOnly ? [] : catalog);
+  const games = source.filter((game) => ids.has(game.id));
+  return {
+    ...(collection.bggOnly === undefined
+      ? {}
+      : { bggOnly: collection.bggOnly }),
+    name: collection.name,
+    games,
+    missing: ids.size - games.length,
+  };
 }

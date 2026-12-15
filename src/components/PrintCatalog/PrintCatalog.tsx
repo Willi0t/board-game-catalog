@@ -36,7 +36,7 @@ async function lookupGame(id: string, signal: AbortSignal) {
 }
 
 interface PrintCatalogProps {
-  collection: { name: string; games: Game[] } | null;
+  collection: { name: string; games: Game[]; bggOnly?: boolean } | null;
   games: Game[];
   visibleGames: Game[];
   openerRef: RefObject<HTMLElement | null>;
@@ -75,17 +75,20 @@ export default function PrintCatalog({
           )
             .slice()
             .sort((a, b) => (b.bggRating ?? 0) - (a.bggRating ?? 0));
+  const imported =
+    collection?.bggOnly !== undefined &&
+    (scope === 'collection' || scope === 'visible');
   const entries = selected.map((game) => ({
     game,
-    facts: getPrintFacts(game, bgg.get(game.id)),
-    bgg: bgg.get(game.id),
+    facts: getPrintFacts(game, imported ? undefined : bgg.get(game.id)),
+    bgg: imported ? undefined : bgg.get(game.id),
   }));
   const detailPages = Array.from(
     { length: Math.ceil(entries.length / 2) },
     (_, index) => entries.slice(index * 2, index * 2 + 2),
   );
   const pending = selected.filter(
-    (game) => needsBgg(game) && !bgg.has(game.id),
+    (game) => !imported && needsBgg(game) && !bgg.has(game.id),
   );
 
   useEffect(() => () => lookup.current?.abort(), []);
