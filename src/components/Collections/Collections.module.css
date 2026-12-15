@@ -197,3 +197,9 @@
   height: 17px;
   accent-color: #735366;
 }
+.credit img {
+  display: block;
+  max-width: 100%;
+  max-height: 46px;
+  margin: 10px auto;
+}

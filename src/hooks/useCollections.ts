@@ -7,7 +7,11 @@ import {
   type Collection,
   type SavedCollection,
 } from '../utils/collections';
-import type { FetchOwnedGames } from '../utils/ownedGames';
+import { fetchDetails, ImportError } from '../utils/fetchOwned';
+import {
+  prepareOwnedCollection,
+  type FetchOwnedGames,
+} from '../utils/ownedGames';
 import type { Game } from '../types/game';
 
 function initial() {
@@ -29,7 +33,7 @@ function initial() {
 }
 export default function useCollections(
   games: Game[],
-  fetchOwned?: FetchOwnedGames,
+  fetchOwned: FetchOwnedGames,
 ) {
   const [state, setState] = useState(initial);
   const [revision, refresh] = useState(0);
@@ -42,8 +46,56 @@ export default function useCollections(
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
   const { saved, active, shared, warning } = state;
+  useEffect(() => {
+    if (!shared || shared.bggOnly === undefined || shared.importedGames) return;
+    const ids = shared.gameIds
+      .filter((id) => /^bgg-[1-9]\d{0,9}$/.test(id))
+      .map((id) => Number(id.slice(4)));
+    if (!ids.length) return;
+    const controller = new AbortController();
+    const status = (warning: string) => {
+      if (!controller.signal.aborted)
+        setState((prev) =>
+          prev.shared === shared ? { ...prev, warning } : prev,
+        );
+    };
+    fetchDetails(ids, controller.signal, status)
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        const { collection } = prepareOwnedCollection(
+          shared.name,
+          result.games,
+          games,
+          shared.bggOnly,
+        );
+        const missing = shared.gameIds.length - collection.gameIds.length;
+        setState((prev) =>
+          prev.shared === shared
+            ? {
+                ...prev,
+                shared: { ...collection, badge: result.badge },
+                warning: missing
+                  ? `${missing} spel kunde inte hämtas från BGG.`
+                  : '',
+              }
+            : prev,
+        );
+      })
+      .catch((error) =>
+        status(
+          error instanceof ImportError
+            ? error.message
+            : 'Kunde inte öppna den delade samlingen.',
+        ),
+      );
+    return () => controller.abort();
+  }, [shared, games]);
   const current = shared ?? saved.find((item) => item.id === active);
   const collection = current ? resolveCollection(current, games) : null;
+  const loadingShared =
+    shared?.bggOnly !== undefined &&
+    !shared.importedGames &&
+    shared.gameIds.some((id) => /^bgg-[1-9]\d{0,9}$/.test(id));
   function open(id: string, items = saved) {
     if (location.hash.startsWith('#samling'))
       history.replaceState(null, '', location.pathname + location.search);
@@ -73,6 +125,7 @@ export default function useCollections(
     active: shared ? 'shared' : current ? active : '',
     shared: !!shared,
     collection,
+    loadingShared,
     warning,
     open,
     save,

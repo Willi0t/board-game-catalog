@@ -241,3 +241,16 @@ Token används på servern. Vid lokal utveckling kan samma variabler anges i
 BGG hämtas när du väljer **Fyll i från BGG** och dess uppgifter visas där
 motsvarande katalogfält saknas. Ett bekräftat `bggId` kan anges i `src/games.json`
 för spel där en exakt titelsökning inte räcker för en entydig matchning.
+
+### Importera en publik BGG-samling
+
+Välj **Lägg till egen samling**, **Importera från BoardGameGeek** och ange
+användarnamnet. Servern använder samma inställningar som utskriftskatalogen.
+Den hämtar ägda spel och slår upp metadata i grupper om högst 20 BGG-ID:n.
+Appen försöker igen om BGG förbereder samlingen.
+
+Spelhyllans uppgifter prioriteras vid en entydig ID-matchning. Välj
+**Använd bara BGG-data** för att använda BGG även för dessa spel.
+Samlingen sparas lokalt med användarnamnet som namn och kan döpas om.
+Delningslänken innehåller samlingsnamn, källval och spelens ID:n.
+Mottagaren hämtar aktuella speluppgifter för samma urval från BGG.

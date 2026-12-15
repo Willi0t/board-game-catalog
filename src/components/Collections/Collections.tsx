@@ -1,3 +1,4 @@
+import { ImportError } from '../../utils/fetchOwned';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type useCollections from '../../hooks/useCollections';
@@ -89,8 +90,13 @@ export default function Collections({ model }: { model: Model }) {
           </select>
         </div>
       </div>
-      {collection && (
+      {collection && !model.loadingShared && (
         <>
+          {collection.badge && (
+            <a href="https://boardgamegeek.com/" className={styles.credit}>
+              <img src={collection.badge} alt="Powered by BoardGameGeek" />
+            </a>
+          )}
           {shared && <strong>Delad samling</strong>}
           <div className={styles.actions}>
             <button
@@ -112,7 +118,9 @@ export default function Collections({ model }: { model: Model }) {
           )}
         </>
       )}
-      {warning && <p role="alert">{warning}</p>}
+      {warning && (
+        <p role={model.loadingShared ? 'status' : 'alert'}>{warning}</p>
+      )}
       {mode &&
         createPortal(
           <Editor
@@ -144,13 +152,17 @@ function Editor({
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
   async function importOwned() {
-    if (!model.fetchOwned || busy) return;
+    if (busy) return;
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
     setMessage('');
     try {
-      const owned = await model.fetchOwned(username.trim(), controller.signal);
+      const { games: owned, badge } = await model.fetchOwned(
+        username.trim(),
+        controller.signal,
+        setMessage,
+      );
       if (controller.signal.aborted) return;
       const result = prepareOwnedCollection(
         username.trim(),
@@ -159,14 +171,20 @@ function Editor({
         bggOnly,
       );
       if (!result.games.length) {
-        setMessage('Inga ägda spel hittades.');
+        setMessage(
+          'Inga publika ägda spel hittades. Kontrollera BGG-användarnamnet.',
+        );
         return;
       }
-      model.save(result.collection);
+      model.save({ ...result.collection, badge });
       options.onClose();
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted)
-        setMessage('Samlingen kunde inte importeras eller sparas.');
+        setMessage(
+          error instanceof ImportError
+            ? error.message
+            : 'Samlingen kunde inte importeras eller sparas.',
+        );
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
@@ -183,7 +201,14 @@ function Editor({
   const url =
     location.origin +
     location.pathname +
-    shareFragment({ name, gameIds, bggOnly: source?.bggOnly });
+    shareFragment({
+      name,
+      gameIds:
+        source?.bggOnly === undefined
+          ? gameIds
+          : source.games.map((game) => 'bgg-' + game.bggId),
+      bggOnly: source?.bggOnly,
+    });
   const titles = {
     new: 'Skapa samling',
     edit: 'Redigera samling',
@@ -264,20 +289,13 @@ function Editor({
                   />
                   {t('bggOnly')}
                 </label>
-                {model.fetchOwned ? (
-                  <button
-                    className={styles.primary}
-                    disabled={busy || !username.trim()}
-                    onClick={() => void importOwned()}
-                  >
-                    {busy ? 'Importerar…' : 'Importera samling'}
-                  </button>
-                ) : (
-                  <p role="status">
-                    Importen väntar på godkänd API-åtkomst från BoardGameGeek.
-                    Du kan välja spel manuellt redan nu.
-                  </p>
-                )}
+                <button
+                  className={styles.primary}
+                  disabled={busy || !username.trim()}
+                  onClick={() => void importOwned()}
+                >
+                  {busy ? 'Importerar…' : 'Importera samling'}
+                </button>
               </>
             ) : (
               <form
@@ -292,6 +310,7 @@ function Editor({
                           ? {}
                           : {
                               bggOnly: source.bggOnly,
+                              badge: source.badge,
                               importedGames: source.games,
                             }),
                       },

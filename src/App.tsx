@@ -1,3 +1,5 @@
+import type { PrintProgress } from './components/PrintCatalog/PrintCatalog';
+import { fetchOwned } from './utils/fetchOwned';
 import useCollections from './hooks/useCollections';
 import { useLanguage } from './i18n/LanguageContext';
 import { lazy, Suspense, useState, useRef, type CSSProperties } from 'react';
@@ -29,7 +31,7 @@ const GamePickerResult = lazy(
 );
 
 export default function App() {
-  const collections = useCollections(games);
+  const collections = useCollections(games, fetchOwned);
   return <Library key={collections.revision} collections={collections} />;
 }
 
@@ -60,6 +62,7 @@ function Library({
     useGamePanels(catalog.selectedGame?.id ?? null, isMobile);
   const libraryRef = useRef<HTMLElement>(null);
   const printOpener = useRef<HTMLButtonElement>(null);
+  const [printProgress, setPrintProgress] = useState<PrintProgress>();
   const [printOpen, setPrintOpen] = useState(false);
   const selectedGame = catalog.selectedGame;
   const view = aiIds
@@ -234,7 +237,11 @@ function Library({
             visibleGames={catalog.visibleGames}
             openerRef={printOpener}
             fallbackRef={libraryRef}
-            onClose={() => setPrintOpen(false)}
+            progress={printProgress}
+            onClose={(progress) => {
+              setPrintProgress(progress);
+              setPrintOpen(false);
+            }}
           />
         </Suspense>
       )}

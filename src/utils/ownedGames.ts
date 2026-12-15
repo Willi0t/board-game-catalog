@@ -1,8 +1,7 @@
 import type { Game } from '../types/game';
 import type { Collection } from './collections';
 
-// The future server route returns only publicly owned games and their BGG facts.
-type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
+export type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
     Pick<
       Game,
       | 'edition'
@@ -32,7 +31,8 @@ type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
 export type FetchOwnedGames = (
   username: string,
   signal: AbortSignal,
-) => Promise<OwnedGame[]>;
+  status: (message: string) => void,
+) => Promise<{ games: OwnedGame[]; badge: string }>;
 
 function text(local?: string, remote?: string) {
   return local?.trim() ? local : remote?.trim() || undefined;

@@ -96,3 +96,113 @@ test('confirmed IDs bypass title search and missing BGG fields stay absent', asy
     assert.deepEqual(calls.shift(), ['/xmlapi2/thing', String(id)]);
   }
 });
+
+test('owned collection route filters private details, unowned games and duplicates', async (t) => {
+  const { handleCatalogBgg } =
+    await import('../netlify/functions/catalog-bgg.mjs');
+  const env = {
+    BGG_API_TOKEN: 'fixture-token',
+    BGG_BADGE_URL: 'https://example.test/badge',
+  };
+  const request = (query) =>
+    handleCatalogBgg(
+      new Request('https://example.test/api/catalog-bgg?' + query),
+      env,
+    );
+  const calls = [];
+  const mock = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push([
+      url.pathname,
+      url.searchParams.get('own'),
+      url.searchParams.get('username'),
+      options.headers.Authorization === 'Bearer fixture-token',
+    ]);
+    return new Response(
+      '<items><item objectid="10"><name sortindex="1">Owned</name><status own="1"/><comment>Private</comment></item><item objectid="10"><name>Owned</name><status own="1"/></item><item objectid="20"><status own="0"/></item></items>',
+    );
+  });
+  assert.equal((await request('username=')).status, 400);
+  assert.equal((await request('ids=1,2,x')).status, 400);
+  const result = await request('username=some%20user');
+  assert.deepEqual(await result.json(), {
+    badge: env.BGG_BADGE_URL,
+    games: [{ bggId: 10, title: 'Owned' }],
+  });
+  assert.deepEqual(calls, [['/xmlapi2/collection', '1', 'some user', true]]);
+  mock.mock.mockImplementation(async (url) => {
+    assert.equal(url.searchParams.get('id'), '10,11');
+    return new Response(
+      '<items><item id="10"><name type="primary" value="Owned"/><description>Text</description><image>https://example.test/cover</image><minplayers value="2"/></item></items>',
+    );
+  });
+  assert.deepEqual(await (await request('ids=10,11')).json(), {
+    badge: env.BGG_BADGE_URL,
+    games: [
+      {
+        bggId: 10,
+        title: 'Owned',
+        description: 'Text',
+        cover: 'https://example.test/cover',
+        playersMin: 2,
+      },
+    ],
+  });
+  mock.mock.mockImplementation(async () => new Response(null, { status: 202 }));
+  assert.equal((await request('username=queued')).status, 429);
+  mock.mock.mockImplementation(
+    async () =>
+      new Response(
+        '<errors><error><message>Unknown user</message></error></errors>',
+      ),
+  );
+  assert.equal((await request('username=missing')).status, 404);
+});
+
+test('print diagnostics preserve upstream status and Retry-After without credentials', async (t) => {
+  const { handleCatalogBgg } =
+    await import('../netlify/functions/catalog-bgg.mjs');
+  const env = {
+    BGG_API_TOKEN: 'test-only-secret',
+    BGG_BADGE_URL: 'https://example.test/mark',
+  };
+  const request = new Request(
+    'https://example.test/api/catalog-bgg?game=burgundy',
+  );
+  const logs = [];
+  t.mock.method(console, 'info', (line) => logs.push(JSON.parse(line)));
+  const mock = t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response(null, { status: 429, headers: { 'Retry-After': '12' } }),
+  );
+  const response = await handleCatalogBgg(request, env);
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get('Retry-After'), '12');
+  assert.deepEqual(logs[0], {
+    gameId: 'burgundy',
+    endpoint: 'thing',
+    status: 429,
+    ms: logs[0].ms,
+    retryAfter: '12',
+    failure: 'http',
+  });
+  assert.ok(logs[0].ms >= 0);
+  mock.mock.mockImplementation(async () => new Response('<items>'));
+  assert.equal(
+    (await (await handleCatalogBgg(request, env)).json()).error,
+    'invalid-xml',
+  );
+  assert.equal(logs[1].status, 200);
+  assert.equal(logs[1].failure, 'invalid-xml');
+  mock.mock.mockImplementation(async () => {
+    throw new DOMException('timeout', 'TimeoutError');
+  });
+  assert.equal(
+    (await (await handleCatalogBgg(request, env)).json()).error,
+    'timeout',
+  );
+  assert.equal(logs[2].status, null);
+  assert.equal(logs[2].failure, 'timeout');
+  assert.ok(!JSON.stringify(logs).includes(env.BGG_API_TOKEN));
+});

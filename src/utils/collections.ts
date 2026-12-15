@@ -5,6 +5,7 @@ export type Collection = {
   gameIds: string[];
   bggOnly?: boolean;
   importedGames?: Game[];
+  badge?: string;
 };
 export type SavedCollection = Collection & { id: string };
 export const storageKey = 'spelhyllan.collections.v1';
@@ -33,6 +34,9 @@ export function readSaved(): SavedCollection[] {
     !items.every(
       (item): item is SavedCollection =>
         valid(item) &&
+        (item.badge === undefined ||
+          (typeof item.badge === 'string' &&
+            item.badge.startsWith('https://'))) &&
         (item.importedGames === undefined ||
           Array.isArray(item.importedGames)) &&
         'id' in item &&
@@ -68,8 +72,7 @@ export function parseFragment(hash: string): Collection | null {
   return null;
 }
 
-// A future server import can supply an enriched catalog here, including
-// BGG-only games with stable IDs. Links carry references, never game data.
+// Saved imports have their own snapshot. Shared links carry only references.
 export function resolveCollection(collection: Collection, catalog: Game[]) {
   const ids = new Set(collection.gameIds);
   const source =
@@ -79,6 +82,7 @@ export function resolveCollection(collection: Collection, catalog: Game[]) {
     ...(collection.bggOnly === undefined
       ? {}
       : { bggOnly: collection.bggOnly }),
+    ...(collection.badge ? { badge: collection.badge } : {}),
     name: collection.name,
     games,
     missing: ids.size - games.length,

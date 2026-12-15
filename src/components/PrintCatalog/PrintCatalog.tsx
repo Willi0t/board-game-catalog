@@ -1,3 +1,4 @@
+import { lookupGame } from './lookupGame';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -21,27 +22,25 @@ type BggResponse = {
   error?: string;
 };
 
-const wait = (milliseconds: number) =>
-  new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
-
-async function lookupGame(id: string, signal: AbortSignal) {
-  const url = `/api/catalog-bgg?game=${encodeURIComponent(id)}`;
-  const options = { signal, headers: { Accept: 'application/json' } };
-  let response = await fetch(url, options);
-  if (response.status === 429 || response.status === 502) {
-    await wait(1400);
-    if (!signal.aborted) response = await fetch(url, options);
-  }
-  return response;
+export interface PrintProgress {
+  bgg: ReadonlyMap<string, BggGame>;
+  unmatched: ReadonlyMap<string, string>;
+  badge?: string;
 }
 
 interface PrintCatalogProps {
-  collection: { name: string; games: Game[]; bggOnly?: boolean } | null;
+  progress?: PrintProgress;
+  collection: {
+    name: string;
+    games: Game[];
+    bggOnly?: boolean;
+    badge?: string;
+  } | null;
   games: Game[];
   visibleGames: Game[];
   openerRef: RefObject<HTMLElement | null>;
   fallbackRef: RefObject<HTMLElement | null>;
-  onClose: () => void;
+  onClose: (progress: PrintProgress) => void;
 }
 
 export default function PrintCatalog({
@@ -50,15 +49,22 @@ export default function PrintCatalog({
   visibleGames,
   openerRef,
   fallbackRef,
+  progress,
   onClose,
 }: PrintCatalogProps) {
-  const dialog = useModalDialog({ onClose, openerRef, fallbackRef });
   const { language } = useLanguage();
   const [scope, setScope] = useState<
     'owned' | 'visible' | 'all' | 'collection'
   >(collection ? 'collection' : 'owned');
-  const [bgg, setBgg] = useState<ReadonlyMap<string, BggGame>>(() => new Map());
-  const [badge, setBadge] = useState<string>();
+  const [bgg, setBgg] = useState<ReadonlyMap<string, BggGame>>(
+    () => progress?.bgg ?? new Map(),
+  );
+  const [unmatched, setUnmatched] = useState<ReadonlyMap<string, string>>(
+    () => progress?.unmatched ?? new Map(),
+  );
+  const [badge, setBadge] = useState(progress?.badge);
+  const close = () => onClose({ bgg, unmatched, badge });
+  const dialog = useModalDialog({ onClose: close, openerRef, fallbackRef });
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
   const [printing, setPrinting] = useState(false);
@@ -88,7 +94,11 @@ export default function PrintCatalog({
     (_, index) => entries.slice(index * 2, index * 2 + 2),
   );
   const pending = selected.filter(
-    (game) => !imported && needsBgg(game) && !bgg.has(game.id),
+    (game) =>
+      !imported &&
+      needsBgg(game) &&
+      !bgg.has(game.id) &&
+      !unmatched.has(game.id),
   );
 
   useEffect(() => () => lookup.current?.abort(), []);
@@ -97,71 +107,81 @@ export default function PrintCatalog({
     const controller = new AbortController();
     lookup.current = controller;
     setLoading(true);
-    let matched = 0;
-    let missing = 0;
-    const ambiguous: string[] = [];
-    let failed = 0;
-    let consecutiveFailures = 0;
+    let matched = selected.filter((game) => bgg.has(game.id)).length;
+    const unresolved = new Map(unmatched);
+    const failed: string[] = [];
     try {
       for (const [index, game] of pending.entries()) {
         if (controller.signal.aborted) return;
+        const progress = `${game.title} (${index + 1} av ${pending.length})`;
+        const lastFailure = failed.at(-1);
         setStatus(
-          `Söker på BoardGameGeek (${index + 1} av ${pending.length})…`,
+          `Söker på BoardGameGeek – ${progress}. ${matched} träffar.${lastFailure ? ' Kunde inte hämta ' + lastFailure + '.' : ''}`,
         );
-        const response = await lookupGame(game.id, controller.signal);
+        const response = await lookupGame(
+          game.id,
+          controller.signal,
+          (reason) => setStatus(`${progress}. ${reason} ${matched} träffar.`),
+        );
         if (controller.signal.aborted) return;
-        const isJson = response.headers
-          .get('content-type')
-          ?.includes('application/json');
-        if (response.status === 404 || (response.ok && !isJson)) {
+        const result: BggResponse | undefined = await response
+          ?.json()
+          .catch(() => undefined);
+        if (controller.signal.aborted) return;
+        if (response?.status === 404 || (response?.ok && !result)) {
           setStatus(
-            'BGG-routen saknas. Kör npm run dev lokalt eller öppna appen på Netlify.',
+            'BGG-rutten saknas. Kör npm run dev lokalt eller öppna appen på Netlify.',
           );
           return;
         }
-        if (response.status === 503 && isJson) {
-          const result: BggResponse = await response.json();
-          if (result.error === 'bgg-authorization') {
-            setStatus(
-              'BoardGameGeek avvisade API-token. Kontrollera att token är godkänd och uppdaterad.',
-            );
-            return;
-          }
-          if (result.error === 'not-configured') {
-            setStatus(
-              'BGG saknar inställningar. Ange BGG_API_TOKEN och BGG_BADGE_URL i .env.local eller Netlify.',
-            );
-            return;
-          }
+        if (
+          result?.error === 'bgg-authorization' ||
+          result?.error === 'not-configured'
+        ) {
+          setStatus(
+            result.error === 'bgg-authorization'
+              ? 'BoardGameGeek avvisade API-token. Kontrollera att token är godkänd och uppdaterad.'
+              : 'BGG saknar inställningar. Ange BGG_API_TOKEN och BGG_BADGE_URL i .env.local eller Netlify.',
+          );
+          return;
         }
-        if (response.ok) {
-          const result: BggResponse = await response.json();
-          if (controller.signal.aborted) return;
-          consecutiveFailures = 0;
-          if (result.game && result.badge) {
-            const data = result.game;
-            setBgg((previous) => new Map(previous).set(game.id, data));
-            setBadge(result.badge);
-            matched++;
-          } else if (result.reason === 'ambiguous') {
-            ambiguous.push(game.title);
-          } else {
-            missing++;
-          }
+        if (response?.status === 429) {
+          setStatus(
+            `BGG begränsar fortfarande trafiken för ${game.title}. ${matched} träffar finns kvar. Försök igen senare för att fortsätta.`,
+          );
+          return;
+        }
+        if (!response?.ok || !result) {
+          const reason =
+            result?.error === 'timeout'
+              ? 'tidsgränsen överskreds'
+              : result?.error === 'invalid-xml'
+                ? 'ogiltigt XML-svar'
+                : response
+                  ? 'HTTP ' + response.status
+                  : 'nätverksfel';
+          failed.push(`${game.title} (${reason})`);
+
+          continue;
+        }
+        if (result.game && result.badge) {
+          const data = result.game;
+          setBgg((previous) => new Map(previous).set(game.id, data));
+          setBadge(result.badge);
+          matched++;
         } else {
-          failed++;
-          consecutiveFailures++;
-          if (consecutiveFailures === 3) {
-            setStatus(
-              `BGG svarade inte efter flera försök. ${matched} träffar. Försök igen senare.`,
-            );
-            return;
-          }
+          unresolved.set(game.id, result.reason ?? 'missing');
+          setUnmatched(new Map(unresolved));
         }
-        if (index < pending.length - 1) await wait(750);
       }
+      const ambiguous = selected
+        .filter((g) => unresolved.get(g.id) === 'ambiguous')
+        .map((g) => g.title);
+      const missing = selected.filter(
+        (g) => unresolved.get(g.id) === 'missing',
+      ).length;
       setStatus(
-        `BGG klart. ${matched} träffar, ${missing} utan träff och ${failed} hämtningsfel. Tomma fält saknades i svaret.${ambiguous.length ? ` Flera träffar för ${ambiguous.join(', ')}.` : ''}`,
+        `BGG klart. ${matched} träffar, ${missing} utan träff och ${failed.length} hämtningsfel.${failed.length ? ' Kunde inte hämta ' + failed.join(', ') + '. Försök igen för att hämta dessa spel.' : ''}${ambiguous.length ? ' Flera träffar för ' + ambiguous.join(', ') + '.' : ''}`,
       );
     } catch {
       if (!controller.signal.aborted)
@@ -199,7 +219,7 @@ export default function PrintCatalog({
     >
       <div className={styles.toolbar}>
         <div className={styles.controls}>
-          <button type="button" onClick={onClose}>
+          <button type="button" onClick={close}>
             Stäng
           </button>
           <label>
@@ -208,6 +228,7 @@ export default function PrintCatalog({
               value={scope}
               disabled={loading}
               onChange={(event) => {
+                setStatus('');
                 const value = event.target.value;
                 setScope(
                   value === 'collection' ||
@@ -295,7 +316,13 @@ export default function PrintCatalog({
         <CatalogIndex entries={entries} />
         <CatalogStats
           entries={entries}
-          badge={entries.some((entry) => entry.bgg) ? badge : undefined}
+          badge={
+            imported
+              ? collection?.badge
+              : entries.some((entry) => entry.bgg)
+                ? badge
+                : undefined
+          }
         />
         {detailPages.map((page) => (
           <section
