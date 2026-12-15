@@ -51,7 +51,7 @@ och kör `npm run covers:generate -- <spel-id>`. Utan spel-id behandlas hela
 katalogen. Kommitta originalet, de genererade WebP-filerna och uppdaterade
 `coverVariants` i `src/games.json`.
 
-Skriptet skapar WebP i bredderna 192, 384, 768 och 896 px när originalet är
+Skriptet skapar WebP i bredderna 192, 256, 384, 768 och 896 px när originalet är
 bredare än respektive målbredd. Det behåller bildproportionerna och använder
 Lanczos3, lätt skärpning (sigma 0,6) och WebP-kvalitet 95 med anpassad
 färgsampling. Originalet ingår som största kandidat. SVG-omslag och
@@ -61,6 +61,7 @@ Spelkortet använder källornas pixelbredder i `srcset` och sin visade bredd via
 `sizes="auto, …"` för bilder som laddas när de närmar sig vyn. Om
 en variant inte kan laddas försöker `GameImage` med originalet.
 `npm run covers:check` verifierar källor och pixelmått och körs även vid bygget.
+Befintliga omslag med äldre variantlistor kan uppdateras per spel när omslaget byts.
 
 ### Videobanner och logga
 

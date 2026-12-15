@@ -6,16 +6,7 @@ import { format, resolveConfig } from 'prettier';
 import sharp from 'sharp';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const widths = [192, 384, 768, 896];
-const mobilePilotWidths = [192, 256, 384, 768, 896];
-const mobilePilotIds = new Set([
-  'gang-wars',
-  'burgundy',
-  'lands-of-evershade',
-  'puerto-rico',
-  'davos',
-  'nemesis-retaliation',
-]);
+const widths = [192, 256, 384, 768, 896];
 
 async function writeAtomically(filename, content) {
   const temporary = `${filename}.${randomUUID()}.tmp`;
@@ -48,7 +39,15 @@ async function syncCover(game, publicRoot, check) {
         throw new Error('Använd en stillbild som omslag.');
 
       const stem = cover.slice(0, cover.lastIndexOf('.'));
-      const targetWidths = mobilePilotIds.has(id) ? mobilePilotWidths : widths;
+      // Existing manifests from before the 256 px variant stay valid until regenerated.
+      const current = game.coverVariants;
+      const isLegacy =
+        check &&
+        current?.length > 0 &&
+        !current.some(({ width }) => width === 256);
+      const targetWidths = isLegacy
+        ? widths.filter((size) => size !== 256)
+        : widths;
       for (const targetWidth of targetWidths.filter((size) => size < width)) {
         const src = `${stem}-${targetWidth}.webp`;
         const filename = publicRoot + src;
