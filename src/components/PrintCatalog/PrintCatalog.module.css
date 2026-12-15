@@ -83,8 +83,9 @@
 
 .cover {
   aspect-ratio: 174 / 265;
-  --band-height: 25.287cqw;
-  --mosaic-gap: 0.92cqw;
+  --row-height: 25.862cqw;
+  --mosaic-gap: 1.437cqw;
+  background: white;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
@@ -105,9 +106,13 @@
 }
 
 .mosaic {
-  --tile-band-height: var(--band-height);
-  /* Round the remaining height down to whole bands, including their gaps. */
-  --row-step: calc(var(--tile-band-height) + var(--mosaic-gap));
+  /* The final visible row has no gap after it. */
+  --row-step: calc(var(--row-height) + var(--mosaic-gap));
+  --visible-rows: round(
+    down,
+    (100cqh + var(--mosaic-gap)) / var(--row-step),
+    1
+  );
   max-block-size: max(
     0px,
     calc(
@@ -118,74 +123,59 @@
   overflow: clip;
   display: grid;
   align-content: start;
-  grid-auto-rows: var(--tile-band-height);
+  grid-auto-rows: var(--row-height);
   gap: var(--mosaic-gap);
 }
 
-.mosaic[data-small='true'] {
-  --tile-band-height: calc(1.95 * var(--band-height));
+.mosaicRow {
+  display: flex;
+  min-inline-size: 0;
 }
 
-.mosaicBand {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: var(--mosaic-gap);
-  grid-template-areas:
-    'a a b c d'
-    'e e b c d';
-}
-
-.mosaicBand[data-tiles='4'] {
-  grid-template-areas:
-    'b c a a a'
-    'b c d d d';
-}
-
-.mosaicBand[data-tiles='3'] {
-  grid-template-areas:
-    'a a a b b'
-    'c c c b b';
-}
-
-.mosaicBand[data-tiles='2'] {
-  grid-template-areas:
-    'a a a b b'
-    'a a a b b';
-}
-
-.mosaicBand[data-tiles='1'] {
-  grid-template-areas:
-    'a a a a a'
-    'a a a a a';
-}
-
-.mosaicBand > :nth-child(1) {
-  grid-area: a;
-}
-.mosaicBand > :nth-child(2) {
-  grid-area: b;
-}
-.mosaicBand > :nth-child(3) {
-  grid-area: c;
-}
-.mosaicBand > :nth-child(4) {
-  grid-area: d;
-}
-.mosaicBand > :nth-child(5) {
-  grid-area: e;
-}
-
-.mosaicBand .mosaicTile {
-  min-block-size: 0;
+.mosaicRow .mosaicTile {
+  --tile-ratio: 0.78;
+  flex: var(--tile-ratio) 1 0px;
+  min-inline-size: 0;
   overflow: hidden;
-  border-radius: 2mm;
-  background: #f3f1ed;
-  print-color-adjust: exact;
+  border-radius: 1.4mm;
   --image-box-height: 100%;
   --image-height: 100%;
-  --image-fit: contain;
+  --image-fit: cover;
   --image-corner-radius: 0;
+}
+
+.mosaicRow .mosaicBanner {
+  --tile-ratio: 2.85;
+}
+
+.mosaicRow > .mosaicTile + .mosaicTile {
+  margin-inline-start: var(--mosaic-gap);
+}
+
+.mosaicEdge {
+  /* Use covers from the first row that cannot fit on this page. */
+  --show-edge: max(0, calc(1 - abs(var(--visible-rows) - var(--source-row))));
+  position: relative;
+  flex: 0 1 0px;
+  flex: calc(0.078 * var(--show-edge)) 1 0px;
+  margin-inline-start: calc(var(--mosaic-gap) * var(--show-edge));
+  overflow: hidden;
+}
+
+.mosaicEdge[data-side='left'] {
+  order: -1;
+  margin-inline: 0 calc(var(--mosaic-gap) * var(--show-edge));
+}
+
+.mosaicEdge > .mosaicTile {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 1000%;
+}
+
+.mosaicEdge[data-side='left'] > .mosaicTile {
+  inset-inline: auto 0;
 }
 
 .mosaicTile > [data-image-kind] {
@@ -449,8 +439,7 @@
   margin: 4px 0 8px;
   padding: 7px 3px;
   border-radius: 7px;
-  background: #819288;
-  color: #fff;
+  color: #181418;
   text-transform: uppercase;
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -579,8 +568,9 @@
   }
 
   .mosaicSpace {
-    --band-height: 44mm;
-    --mosaic-gap: 1.6mm;
+    --row-height: 45mm;
+    /* Use whole CSS pixels so PDF export snaps both directions equally. */
+    --mosaic-gap: 9px; /* About 2.4 mm on A4. */
   }
 
   .index thead {
