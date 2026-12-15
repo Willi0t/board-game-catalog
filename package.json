@@ -15,6 +15,7 @@
     "covers:check": "node scripts/cover-variants.mjs --check"
   },
   "dependencies": {
+    "fast-xml-parser": "5.12.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

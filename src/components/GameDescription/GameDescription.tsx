@@ -13,11 +13,13 @@ const translationLoaders = {
 interface GameDescriptionProps {
   game: Game;
   presentation?: 'summary' | 'mobile' | 'full';
+  maxCharacters?: number;
 }
 
 export default function GameDescription({
   game,
   presentation = 'summary',
+  maxCharacters,
 }: GameDescriptionProps) {
   const { t, language } = useLanguage();
   const [loaded, setLoaded] = useState<{
@@ -44,9 +46,16 @@ export default function GameDescription({
     presentation,
     loaded?.language === language ? loaded.descriptions : undefined,
   );
-  const { text } = description;
-  if (!text?.trim()) return null;
-  const paragraphs = text
+  const text = description.text?.trim();
+  if (!text) return null;
+  const excerpt =
+    maxCharacters && text.length > maxCharacters
+      ? `${text
+          .slice(0, maxCharacters + 1)
+          .replace(/\s+\S*$/, '')
+          .trimEnd()}…`
+      : text;
+  const paragraphs = excerpt
     .split(/\r?\n(?:[^\S\r\n]*\r?\n)+/)
     .map((paragraph, index) => (
       <p key={index} className={styles.description} lang={description.language}>

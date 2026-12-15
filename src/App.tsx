@@ -19,6 +19,9 @@ import GameCollection from './components/GameCollection/GameCollection';
 import GameDetails from './components/GameDetails/GameDetails';
 import ImageModal from './components/ImageModal/ImageModal';
 import GameDetailDrawer from './components/GameDetailDrawer/GameDetailDrawer';
+const PrintCatalog = lazy(
+  () => import('./components/PrintCatalog/PrintCatalog'),
+);
 const GamePicker = lazy(() => import('./components/GamePicker/GamePicker'));
 const GamePickerResult = lazy(
   () => import('./components/GamePickerResult/GamePickerResult'),
@@ -44,6 +47,8 @@ export default function App() {
   const { mobilePanel, detailDrawer, imageModal, tab, setTab, showGameInfo } =
     useGamePanels(catalog.selectedGame?.id ?? null, isMobile);
   const libraryRef = useRef<HTMLElement>(null);
+  const printOpener = useRef<HTMLButtonElement>(null);
+  const [printOpen, setPrintOpen] = useState(false);
   const selectedGame = catalog.selectedGame;
   const view = aiIds
     ? 'aiResults'
@@ -177,6 +182,8 @@ export default function App() {
                     : reset
                 }
                 isPickerResult={picker.appliedCriteria !== null}
+                printOpener={printOpener}
+                onOpenPrint={() => setPrintOpen(true)}
               />
             </div>
             <GameInfoPanel
@@ -204,6 +211,17 @@ export default function App() {
           </div>
         </Header>
       </main>
+      {printOpen && (
+        <Suspense fallback={null}>
+          <PrintCatalog
+            games={games}
+            visibleGames={catalog.visibleGames}
+            openerRef={printOpener}
+            fallbackRef={libraryRef}
+            onClose={() => setPrintOpen(false)}
+          />
+        </Suspense>
+      )}
       {picker.isOpen && (
         <Suspense fallback={null}>
           <GamePicker

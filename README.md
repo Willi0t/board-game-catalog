@@ -222,3 +222,19 @@ The README structure is inspired by
 [typescript-badge]: https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white
 [vite-badge]: https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white
 [netlify-badge]: https://img.shields.io/badge/Netlify-004D4D?style=flat&logo=netlify&logoColor=white
+
+### Utskriftskatalog
+
+Öppna **Skriv ut katalog** i Spelhyllan och välj vilka spel som ska ingå.
+Förhandsvyn använder spelets ordinarie banner, med omslaget som reserv.
+**Skriv ut / spara PDF** öppnar webbläsarens utskriftsdialog med A4-format.
+
+Katalogen fungerar med lokal speldata. För komplettering via BoardGameGeek
+XML API2 behöver projektet en registrerad BGG-applikation. Ange
+`BGG_API_TOKEN` och `BGG_BADGE_URL` för Netlify Functions. Använd en HTTPS-adress
+till det officiella Powered by BGG-märket för den senare variabeln.
+Token används på servern. Kör Netlify Dev för att testa API-anrop lokalt.
+
+BGG hämtas när du väljer **Fyll i från BGG** och dess uppgifter visas där
+motsvarande katalogfält saknas. Ett bekräftat `bggId` kan anges i `src/games.json`
+för spel där en exakt titelsökning inte räcker för en entydig matchning.
