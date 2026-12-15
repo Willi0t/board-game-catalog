@@ -46,5 +46,21 @@ test('catalog BGG lookup requires configuration and accepts only a unique title 
         '<items><item id="1"><name value="Cosmic Encounter"/></item><item id="2"><name value="Cosmic Encounter"/></item></items>',
       ),
   );
-  assert.deepEqual(await (await handler(request)).json(), { game: null });
+  assert.deepEqual(await (await handler(request)).json(), {
+    game: null,
+    reason: 'ambiguous',
+  });
+  fetchMock.mock.mockImplementation(
+    async () => new Response(null, { status: 401 }),
+  );
+  const unauthorized = await handler(request);
+  assert.equal(unauthorized.status, 503);
+  assert.deepEqual(await unauthorized.json(), { error: 'bgg-authorization' });
+
+  fetchMock.mock.mockImplementation(
+    async () => new Response(null, { status: 429 }),
+  );
+  const throttled = await handler(request);
+  assert.equal(throttled.status, 429);
+  assert.deepEqual(await throttled.json(), { error: 'bgg-try-again' });
 });

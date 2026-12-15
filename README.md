@@ -235,7 +235,8 @@ Katalogen fungerar med lokal speldata. För komplettering via BoardGameGeek
 XML API2 behöver projektet en registrerad BGG-applikation. Ange
 `BGG_API_TOKEN` och `BGG_BADGE_URL` för Netlify Functions. Använd en HTTPS-adress
 till det officiella Powered by BGG-märket för den senare variabeln.
-Token används på servern. Kör Netlify Dev för att testa API-anrop lokalt.
+Token används på servern. Vid lokal utveckling kan samma variabler anges i
+`.env.local` före `npm run dev`. För Netlify Functions används Netlifys miljövariabler.
 
 BGG hämtas när du väljer **Fyll i från BGG** och dess uppgifter visas där
 motsvarande katalogfält saknas. Ett bekräftat `bggId` kan anges i `src/games.json`

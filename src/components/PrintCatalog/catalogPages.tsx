@@ -5,7 +5,8 @@ import {
   getCoverImage,
   getHeroImage,
 } from '../../utils/gameImages';
-import GameDescription from '../GameDescription/GameDescription';
+import { useGameDescription } from '../GameDescription/GameDescription';
+import Icon from '../Icon/Icon';
 import GameImage from '../GameImage/GameImage';
 import styles from './PrintCatalog.module.css';
 
@@ -24,6 +25,7 @@ type CatalogFacts = Pick<
 >;
 export type BggGame = Partial<CatalogFacts> & {
   id: number;
+  mechanics?: string[];
   description?: string;
 };
 
@@ -276,23 +278,77 @@ export function CatalogStats({
   );
 }
 
+function printCopy(text: string, language: string) {
+  const sentences = new Intl.Segmenter(language, { granularity: 'sentence' });
+  const first = sentences.segment(text)[Symbol.iterator]().next()
+    .value?.segment;
+  const lead = first?.trim();
+  const body = first ? text.slice(first.length).trim() : text;
+  if (!lead || lead.length > 150 || !body) return { body: excerpt(text, 410) };
+  return { lead, body: excerpt(body, 350) };
+}
+
+function excerpt(text: string, limit: number) {
+  return text.length > limit
+    ? `${text
+        .slice(0, limit + 1)
+        .replace(/\s+\S*$/, '')
+        .trimEnd()}…`
+    : text;
+}
+
 export function PrintCard({ game, facts, bgg }: Entry) {
-  const { tagLabel } = useLanguage();
+  const { tagLabel, t } = useLanguage();
+  const local = useGameDescription(game, 'summary');
+  const description = local.text.trim()
+    ? {
+        ...printCopy(local.text.trim(), local.language),
+        language: local.language,
+      }
+    : { body: bgg?.description, language: 'en', lead: undefined };
+  const body = description.body?.trimStart() ?? '';
+  const initial = new Intl.Segmenter(description.language)
+    .segment(body)
+    [Symbol.iterator]()
+    .next().value?.segment;
   const metadata = [
     ['Utgivet', facts.publishedYear],
     ['Utgivare', facts.publishers?.slice(0, 2).join(', ')],
     ['Designer', facts.designers?.slice(0, 2).join(', ')],
     ['Illustratör', facts.artists?.slice(0, 2).join(', ')],
     ['Tema', facts.themes?.slice(0, 2).join(', ')],
-    ['Mekanik', game.mechanics.slice(0, 2).map(tagLabel).join(', ')],
+    [
+      'Mekanik',
+      (game.mechanics.length ? game.mechanics.map(tagLabel) : bgg?.mechanics)
+        ?.slice(0, 3)
+        .join(', '),
+    ],
   ];
   return (
     <article id={`print-game-${game.id}`} className={styles.card}>
       <Banner game={game} className={styles.banner} />
       <header className={styles.cardTitle}>
         <h2>{cardTitle(game)}</h2>
-        <p>Spelare {playersLabel(facts)}</p>
+        <div className={styles.quickFacts}>
+          <span>
+            <Icon name="people" size={16} />
+            <span className={styles.srOnly}>Spelare </span>
+            {playersLabel(facts)}
+          </span>
+          {facts.minutes != null && (
+            <span>
+              <Icon name="clock" size={16} />
+              <span className={styles.srOnly}>Speltid </span>
+              {facts.minutes} min
+            </span>
+          )}
+        </div>
       </header>
+      {description.lead && (
+        <p className={styles.lead} lang={description.language}>
+          {description.lead}
+        </p>
+      )}
       <div className={styles.cardBody}>
         <dl className={styles.metadata}>
           {metadata.map(([label, value]) => (
@@ -303,38 +359,44 @@ export function PrintCard({ game, facts, bgg }: Entry) {
           ))}
         </dl>
         <div className={styles.description}>
-          {game.description.trim() ? (
-            <GameDescription game={game} maxCharacters={390} />
-          ) : (
-            bgg?.description && (
-              <p className={styles.bggDescription} lang="en">
-                {bgg.description}
-              </p>
-            )
+          {initial && (
+            <p className={styles.bodyCopy} lang={description.language}>
+              <span className={styles.initial}>{initial}</span>
+              {body.slice(initial.length)}
+            </p>
+          )}
+          {game.descriptionStatus === 'draft' && (
+            <p className={styles.source}>{t('draftDescription')}</p>
           )}
           {bgg && (
             <p className={styles.source}>
-              Källa till kompletterande uppgifter:{' '}
+              Kompletterande uppgifter från{' '}
               <a href={`https://boardgamegeek.com/boardgame/${bgg.id}`}>
                 BoardGameGeek
               </a>
             </p>
           )}
         </div>
-        <dl className={styles.scores}>
-          <div>
-            <dt>Betyg</dt>
-            <dd>{facts.bggRating ?? missing}</dd>
-          </div>
-          <div>
-            <dt>Komplexitet</dt>
-            <dd>{facts.weight ?? missing}</dd>
-          </div>
-          <div>
-            <dt>Speltid</dt>
-            <dd>{facts.minutes == null ? missing : `${facts.minutes} min`}</dd>
-          </div>
-        </dl>
+        <aside className={styles.scorePanel} aria-label="Typ och betyg">
+          {game.gameTypes[0] && (
+            <div>
+              <span className={styles.scoreLabel}>Typ</span>
+              <div className={styles.typeBadge}>
+                {tagLabel(game.gameTypes[0])}
+              </div>
+            </div>
+          )}
+          <dl className={styles.scorePair}>
+            <div>
+              <dt>Betyg</dt>
+              <dd>{facts.bggRating ?? missing}</dd>
+            </div>
+            <div>
+              <dt>Komplexitet</dt>
+              <dd>{facts.weight ?? missing}</dd>
+            </div>
+          </dl>
+        </aside>
       </div>
     </article>
   );

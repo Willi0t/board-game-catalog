@@ -10,18 +10,10 @@ const translationLoaders = {
   fr: () => import('../../data/descriptions/fr.json'),
 };
 
-interface GameDescriptionProps {
-  game: Game;
-  presentation?: 'summary' | 'mobile' | 'full';
-  maxCharacters?: number;
-}
+type Presentation = 'summary' | 'mobile' | 'full';
 
-export default function GameDescription({
-  game,
-  presentation = 'summary',
-  maxCharacters,
-}: GameDescriptionProps) {
-  const { t, language } = useLanguage();
+export function useGameDescription(game: Game, presentation: Presentation) {
+  const { language } = useLanguage();
   const [loaded, setLoaded] = useState<{
     language: 'de' | 'es' | 'fr';
     descriptions: Readonly<Record<string, string>>;
@@ -40,22 +32,26 @@ export default function GameDescription({
       active = false;
     };
   }, [language]);
-  const description = localizedDescription(
+  return localizedDescription(
     game,
     language,
     presentation,
     loaded?.language === language ? loaded.descriptions : undefined,
   );
+}
+
+export default function GameDescription({
+  game,
+  presentation = 'summary',
+}: {
+  game: Game;
+  presentation?: Presentation;
+}) {
+  const { t } = useLanguage();
+  const description = useGameDescription(game, presentation);
   const text = description.text?.trim();
   if (!text) return null;
-  const excerpt =
-    maxCharacters && text.length > maxCharacters
-      ? `${text
-          .slice(0, maxCharacters + 1)
-          .replace(/\s+\S*$/, '')
-          .trimEnd()}…`
-      : text;
-  const paragraphs = excerpt
+  const paragraphs = text
     .split(/\r?\n(?:[^\S\r\n]*\r?\n)+/)
     .map((paragraph, index) => (
       <p key={index} className={styles.description} lang={description.language}>

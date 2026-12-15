@@ -261,26 +261,40 @@
   margin: 8px 0 10px;
 }
 
-.cardTitle p {
-  margin: 0;
-  font-size: 0.8em;
+.quickFacts {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  font-size: 0.9em;
+}
+
+.quickFacts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.lead {
+  margin: 0 0 12px;
+  color: #464646;
+  font-size: 1.17em;
 }
 
 .cardBody {
   display: grid;
-  grid-template-columns: 26% minmax(0, 1fr) 15%;
+  grid-template-columns: 24% minmax(0, 1fr) 21%;
   gap: 12px;
   align-items: start;
 }
 
-.metadata,
-.scores {
+.metadata {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
-.metadata div + div,
-.scores div + div {
+.metadata div + div {
   margin-top: 3px;
 }
 
@@ -301,20 +315,23 @@
 }
 
 .description p {
-  margin-block-start: 0;
+  margin: 0 0 5px;
 }
 
-.description > div p:first-of-type::first-letter,
-.bggDescription::first-letter {
-  float: left;
-  padding: 0 5px 0 0;
-  font-size: 1.9em;
-  line-height: 1;
-  color: #666;
-}
-
-.bggDescription {
+.bodyCopy {
   white-space: pre-line;
+}
+
+.initial {
+  float: left;
+  margin: 2px 4px 0 0;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: #84958b;
+  color: #fff;
+  font-size: 2.45em;
+  line-height: 1;
+  print-color-adjust: exact;
 }
 
 .source {
@@ -322,17 +339,64 @@
   color: #595959;
 }
 
-.scores {
-  text-align: right;
+.scorePanel {
+  min-width: 0;
+  text-align: center;
 }
 
-.scores dt {
+.scoreLabel,
+.scorePair dt {
+  color: #4a4a4a;
+  font-size: 0.82em;
   font-style: italic;
 }
 
-.scores dd {
-  margin: 0 0 5px;
-  font-size: 1.15em;
+.typeBadge {
+  margin: 4px 0 8px;
+  padding: 7px 3px;
+  border-radius: 7px;
+  background: #819288;
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  print-color-adjust: exact;
+}
+
+.scorePair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.scorePair div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.scorePair dt {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+.scorePair dd {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 7px 2px;
+  background: #ececeb;
+  font-size: 1.22em;
+  font-weight: 650;
+  print-color-adjust: exact;
+}
+
+.scorePair div:first-child dd {
+  border-radius: 7px 0 0 7px;
+  border-right: 1px solid #c0c0bf;
+}
+
+.scorePair div:last-child dd {
+  border-radius: 0 7px 7px 0;
 }
 
 .credit {
@@ -354,7 +418,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .cardBody {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr minmax(98px, 30%);
   }
   .description {
     order: 1;

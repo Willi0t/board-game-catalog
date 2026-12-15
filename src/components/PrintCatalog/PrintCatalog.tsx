@@ -14,7 +14,21 @@ import {
 } from './catalogPages';
 import styles from './PrintCatalog.module.css';
 
-type BggResponse = { game: BggGame | null; badge?: string };
+type BggResponse = { game: BggGame | null; badge?: string; error?: string };
+
+const wait = (milliseconds: number) =>
+  new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
+
+async function lookupGame(id: string, signal: AbortSignal) {
+  const url = `/api/catalog-bgg?game=${encodeURIComponent(id)}`;
+  const options = { signal, headers: { Accept: 'application/json' } };
+  let response = await fetch(url, options);
+  if (response.status === 429 || response.status === 502) {
+    await wait(1400);
+    if (!signal.aborted) response = await fetch(url, options);
+  }
+  return response;
+}
 
 interface PrintCatalogProps {
   games: Game[];
@@ -70,36 +84,67 @@ export default function PrintCatalog({
     lookup.current = controller;
     setLoading(true);
     let matched = 0;
+    let missing = 0;
+    let failed = 0;
+    let consecutiveFailures = 0;
     try {
       for (const [index, game] of pending.entries()) {
         if (controller.signal.aborted) return;
         setStatus(
           `Söker på BoardGameGeek (${index + 1} av ${pending.length})…`,
         );
-        const response = await fetch(
-          `/api/catalog-bgg?game=${encodeURIComponent(game.id)}`,
-          { signal: controller.signal },
-        );
-        if (response.status === 503 || response.status === 404) {
+        const response = await lookupGame(game.id, controller.signal);
+        if (controller.signal.aborted) return;
+        const isJson = response.headers
+          .get('content-type')
+          ?.includes('application/json');
+        if (response.status === 404 || (response.ok && !isJson)) {
           setStatus(
-            'BGG-åtkomst behöver konfigureras. Katalogen kan skrivas ut med speldata från Spelhyllan.',
+            'BGG-routen saknas. Kör npm run dev lokalt eller öppna appen på Netlify.',
           );
           return;
         }
-        if (!response.ok) throw new Error('BGG request failed');
-        const result: BggResponse = await response.json();
-        if (result.game && result.badge) {
-          const data = result.game;
-          setBgg((previous) => new Map(previous).set(game.id, data));
-          setBadge(result.badge);
-          matched++;
+        if (response.status === 503 && isJson) {
+          const result: BggResponse = await response.json();
+          if (result.error === 'bgg-authorization') {
+            setStatus(
+              'BoardGameGeek avvisade API-token. Kontrollera att token är godkänd och uppdaterad.',
+            );
+            return;
+          }
+          if (result.error === 'not-configured') {
+            setStatus(
+              'BGG saknar inställningar. Ange BGG_API_TOKEN och BGG_BADGE_URL i .env.local eller Netlify.',
+            );
+            return;
+          }
         }
-        if (index < pending.length - 1) {
-          await new Promise((resolve) => window.setTimeout(resolve, 750));
+        if (response.ok) {
+          const result: BggResponse = await response.json();
+          if (controller.signal.aborted) return;
+          consecutiveFailures = 0;
+          if (result.game && result.badge) {
+            const data = result.game;
+            setBgg((previous) => new Map(previous).set(game.id, data));
+            setBadge(result.badge);
+            matched++;
+          } else {
+            missing++;
+          }
+        } else {
+          failed++;
+          consecutiveFailures++;
+          if (consecutiveFailures === 3) {
+            setStatus(
+              `BGG svarade inte efter flera försök. ${matched} spel kompletterades. Försök igen senare.`,
+            );
+            return;
+          }
         }
+        if (index < pending.length - 1) await wait(750);
       }
       setStatus(
-        `BGG-sökningen är klar. ${matched} av ${pending.length} spel matchade.`,
+        `BGG klart. ${matched} spel kompletterades, ${missing} saknade entydig matchning och ${failed} kunde inte hämtas.`,
       );
     } catch {
       if (!controller.signal.aborted)
