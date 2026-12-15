@@ -4,6 +4,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import Icon from '../Icon/Icon';
 import GameCard from '../GameCard/GameCard';
 
+import { priorityCoverCount } from '../../utils/coverLoading';
 import type { Game } from '../../types/game';
 import styles from './GameCollection.module.css';
 
@@ -89,7 +90,7 @@ export default function GameCollection({
               key={game.id}
               game={game}
               coverLoad={
-                index < 2
+                index < priorityCoverCount
                   ? 'high'
                   : index < firstRowSize
                     ? 'eager'
