@@ -15,15 +15,13 @@ export default defineConfig({
           server.config.envDir,
           'BGG_',
         );
-        const functionModule = new URL(
-          './netlify/functions/catalog-bgg.mjs',
-          import.meta.url,
-        ).href;
         server.middlewares.use(async (req, res, next) => {
           const url = new URL(req.url ?? '/', 'http://localhost');
           if (url.pathname !== '/api/catalog-bgg') return next();
           try {
-            const { handleCatalogBgg } = await import(functionModule);
+            const { handleCatalogBgg } = await server.ssrLoadModule(
+              '/netlify/functions/catalog-bgg.mjs',
+            );
             const response: Response = await handleCatalogBgg(
               new Request(url, { method: req.method }),
               settings,

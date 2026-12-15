@@ -206,3 +206,15 @@ test('print diagnostics preserve upstream status and Retry-After without credent
   assert.equal(logs[2].failure, 'timeout');
   assert.ok(!JSON.stringify(logs).includes(env.BGG_API_TOKEN));
 });
+
+test('the public badge is available before a BGG request', async () => {
+  const { handleCatalogBgg } =
+    await import('../netlify/functions/catalog-bgg.mjs');
+  const request = new Request('https://example.test/api/catalog-bgg?badge=1');
+  const badge = 'https://example.test/powered-by-bgg.svg';
+  const response = await handleCatalogBgg(request, { BGG_BADGE_URL: badge });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { badge });
+  const unconfigured = await handleCatalogBgg(request, {});
+  assert.deepEqual(await unconfigured.json(), { badge: null });
+});

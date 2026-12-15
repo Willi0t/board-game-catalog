@@ -62,7 +62,12 @@ export function needsBgg(game: Game) {
   );
 }
 
-type Entry = { game: Game; facts: CatalogFacts; bgg?: BggGame };
+type Entry = {
+  game: Game;
+  facts: CatalogFacts;
+  bgg?: BggGame;
+  importedBggId?: number;
+};
 const playerColumns = [1, 2, 3, 4, 5, 6];
 const missing = '–';
 
@@ -216,13 +221,7 @@ function Distribution({
   );
 }
 
-export function CatalogStats({
-  entries,
-  badge,
-}: {
-  entries: Entry[];
-  badge?: string;
-}) {
+export function CatalogStats({ entries }: { entries: Entry[] }) {
   const lists = [
     ['designers', 'Vanligaste designers'],
     ['artists', 'Vanligaste illustratörer'],
@@ -268,13 +267,6 @@ export function CatalogStats({
         limits={[1.5, 2.5, 3.5, 4.5]}
         labels={['Lätt', 'Medellätt', 'Medel', 'Medeltungt', 'Tungt']}
       />
-      {badge && (
-        <footer className={styles.credit}>
-          <a href="https://boardgamegeek.com/">
-            <img src={badge} alt="Powered by BoardGameGeek" />
-          </a>
-        </footer>
-      )}
     </section>
   );
 }
@@ -298,7 +290,7 @@ function excerpt(text: string, limit: number) {
     : text;
 }
 
-export function PrintCard({ game, facts, bgg }: Entry) {
+export function PrintCard({ game, facts, bgg, importedBggId }: Entry) {
   const { tagLabel, t } = useLanguage();
   const local = useGameDescription(game, 'summary');
   const description = local.text.trim()
@@ -315,6 +307,14 @@ export function PrintCard({ game, facts, bgg }: Entry) {
     .segment(body)
     [Symbol.iterator]()
     .next().value?.segment;
+  const supplemented =
+    bgg &&
+    (Object.entries(getPrintFacts(game)).some(
+      ([key, value]) => value !== facts[key as keyof CatalogFacts],
+    ) ||
+      (!game.mechanics.length && !!bgg.mechanics?.length) ||
+      (!local.text.trim() && !!bgg.description?.trim()));
+  const sourceId = importedBggId ?? (supplemented ? bgg.id : undefined);
   const metadata = [
     ['Utgivet', facts.publishedYear],
     ['Utgivare', facts.publishers?.slice(0, 2).join(', ')],
@@ -372,10 +372,10 @@ export function PrintCard({ game, facts, bgg }: Entry) {
           {game.descriptionStatus === 'draft' && (
             <p className={styles.source}>{t('draftDescription')}</p>
           )}
-          {bgg && (
+          {sourceId && (
             <p className={styles.source}>
               Kompletterande uppgifter från{' '}
-              <a href={`https://boardgamegeek.com/boardgame/${bgg.id}`}>
+              <a href={`https://boardgamegeek.com/boardgame/${sourceId}`}>
                 BoardGameGeek
               </a>
             </p>

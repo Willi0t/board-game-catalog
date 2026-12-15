@@ -399,17 +399,6 @@
   border-radius: 0 7px 7px 0;
 }
 
-.credit {
-  margin-block-start: 16px;
-}
-
-.credit img {
-  display: block;
-  width: auto;
-  max-width: 180px;
-  max-height: 54px;
-}
-
 @media screen and (max-width: 600px) {
   .index {
     font-size: 0.75em;
@@ -535,14 +524,31 @@
   .description {
     column-gap: 4mm;
   }
-
-  .credit {
-    break-inside: avoid;
-  }
 }
 .coverMeta,
 .controls select {
   overflow-wrap: anywhere;
   max-width: 100%;
   min-width: 0;
+}
+
+.bggAction {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bggBadge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  padding: 3px;
+  border-radius: 4px;
+}
+
+.bggBadge img {
+  display: block;
+  max-width: 104px;
+  max-height: 29px;
 }

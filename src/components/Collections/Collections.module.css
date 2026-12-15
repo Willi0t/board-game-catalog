@@ -203,3 +203,17 @@
   max-height: 46px;
   margin: 10px auto;
 }
+
+.dialogCredit {
+  display: grid;
+  justify-items: center;
+  padding-block-start: 10px;
+  border-block-start: 1px solid #e1d7dc;
+  font-size: 0.8rem;
+}
+
+.dialogCredit img {
+  display: block;
+  max-width: 150px;
+  max-height: 36px;
+}

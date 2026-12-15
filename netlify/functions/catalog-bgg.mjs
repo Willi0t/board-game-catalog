@@ -186,6 +186,11 @@ export async function handleCatalogBgg(request, env) {
   if (request.method !== 'GET') return new Response(null, { status: 405 });
   const params = new URL(request.url).searchParams;
   const badge = env.BGG_BADGE_URL?.trim();
+  if (params.get('badge') === '1')
+    return Response.json({
+      badge: badge?.startsWith('https://') ? badge : null,
+    });
+
   const username = params.get('username')?.trim();
   const ids = params.get('ids');
   const game = catalog.get(params.get('game'));

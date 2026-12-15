@@ -1,3 +1,4 @@
+import BggBadge from '../BggBadge/BggBadge';
 import { ImportError } from '../../utils/fetchOwned';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -379,6 +380,11 @@ function Editor({
           </>
         )}
         {message && <p role="status">{message}</p>}
+        {mode === 'new' && (
+          <footer className={styles.dialogCredit}>
+            <BggBadge />
+          </footer>
+        )}
       </div>
     </dialog>
   );

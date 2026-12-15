@@ -1,3 +1,4 @@
+import BggBadge from '../BggBadge/BggBadge';
 import { lookupGame } from './lookupGame';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -17,7 +18,6 @@ import styles from './PrintCatalog.module.css';
 
 type BggResponse = {
   game: BggGame | null;
-  badge?: string;
   reason?: string;
   error?: string;
 };
@@ -25,7 +25,6 @@ type BggResponse = {
 export interface PrintProgress {
   bgg: ReadonlyMap<string, BggGame>;
   unmatched: ReadonlyMap<string, string>;
-  badge?: string;
 }
 
 interface PrintCatalogProps {
@@ -34,13 +33,38 @@ interface PrintCatalogProps {
     name: string;
     games: Game[];
     bggOnly?: boolean;
-    badge?: string;
   } | null;
   games: Game[];
   visibleGames: Game[];
   openerRef: RefObject<HTMLElement | null>;
   fallbackRef: RefObject<HTMLElement | null>;
   onClose: (progress: PrintProgress) => void;
+}
+
+function usesImportedData(game: Game, local?: Game) {
+  if (!local) return true;
+  return (
+    JSON.stringify([
+      getPrintFacts(game),
+      game.description,
+      game.mechanics,
+      game.hero,
+      game.cover,
+      game.title,
+      game.edition,
+      game.gameTypes,
+    ]) !==
+    JSON.stringify([
+      getPrintFacts(local),
+      local.description,
+      local.mechanics,
+      local.hero,
+      local.cover,
+      local.title,
+      local.edition,
+      local.gameTypes,
+    ])
+  );
 }
 
 export default function PrintCatalog({
@@ -62,8 +86,7 @@ export default function PrintCatalog({
   const [unmatched, setUnmatched] = useState<ReadonlyMap<string, string>>(
     () => progress?.unmatched ?? new Map(),
   );
-  const [badge, setBadge] = useState(progress?.badge);
-  const close = () => onClose({ bgg, unmatched, badge });
+  const close = () => onClose({ bgg, unmatched });
   const dialog = useModalDialog({ onClose: close, openerRef, fallbackRef });
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
@@ -84,10 +107,17 @@ export default function PrintCatalog({
   const imported =
     collection?.bggOnly !== undefined &&
     (scope === 'collection' || scope === 'visible');
+  const localById = imported
+    ? new Map(games.map((game) => [game.id, game]))
+    : undefined;
   const entries = selected.map((game) => ({
     game,
     facts: getPrintFacts(game, imported ? undefined : bgg.get(game.id)),
     bgg: imported ? undefined : bgg.get(game.id),
+    importedBggId:
+      imported && usesImportedData(game, localById?.get(game.id))
+        ? game.bggId
+        : undefined,
   }));
   const detailPages = Array.from(
     { length: Math.ceil(entries.length / 2) },
@@ -164,10 +194,9 @@ export default function PrintCatalog({
 
           continue;
         }
-        if (result.game && result.badge) {
+        if (result.game) {
           const data = result.game;
           setBgg((previous) => new Map(previous).set(game.id, data));
-          setBadge(result.badge);
           matched++;
         } else {
           unresolved.set(game.id, result.reason ?? 'missing');
@@ -247,13 +276,16 @@ export default function PrintCatalog({
               <option value="all">Alla spel</option>
             </select>
           </label>
-          <button
-            type="button"
-            disabled={!pending.length || loading || printing}
-            onClick={() => void completeWithBgg()}
-          >
-            Fyll i från BGG
-          </button>
+          <div className={styles.bggAction}>
+            <button
+              type="button"
+              disabled={!pending.length || loading || printing}
+              onClick={() => void completeWithBgg()}
+            >
+              Fyll i från BGG
+            </button>
+            <BggBadge className={styles.bggBadge} />
+          </div>
           {loading && (
             <button
               type="button"
@@ -314,16 +346,7 @@ export default function PrintCatalog({
           </div>
         </section>
         <CatalogIndex entries={entries} />
-        <CatalogStats
-          entries={entries}
-          badge={
-            imported
-              ? collection?.badge
-              : entries.some((entry) => entry.bgg)
-                ? badge
-                : undefined
-          }
-        />
+        <CatalogStats entries={entries} />
         {detailPages.map((page) => (
           <section
             className={`${styles.sheet} ${styles.detailsSheet}`}
