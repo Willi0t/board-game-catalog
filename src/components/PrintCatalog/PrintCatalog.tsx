@@ -36,6 +36,7 @@ async function lookupGame(id: string, signal: AbortSignal) {
 }
 
 interface PrintCatalogProps {
+  collection: { name: string; games: Game[] } | null;
   games: Game[];
   visibleGames: Game[];
   openerRef: RefObject<HTMLElement | null>;
@@ -44,6 +45,7 @@ interface PrintCatalogProps {
 }
 
 export default function PrintCatalog({
+  collection,
   games,
   visibleGames,
   openerRef,
@@ -52,7 +54,9 @@ export default function PrintCatalog({
 }: PrintCatalogProps) {
   const dialog = useModalDialog({ onClose, openerRef, fallbackRef });
   const { language } = useLanguage();
-  const [scope, setScope] = useState<'owned' | 'visible' | 'all'>('owned');
+  const [scope, setScope] = useState<
+    'owned' | 'visible' | 'all' | 'collection'
+  >(collection ? 'collection' : 'owned');
   const [bgg, setBgg] = useState<ReadonlyMap<string, BggGame>>(() => new Map());
   const [badge, setBadge] = useState<string>();
   const [status, setStatus] = useState('');
@@ -61,14 +65,16 @@ export default function PrintCatalog({
   const lookup = useRef<AbortController | null>(null);
   const content = useRef<HTMLDivElement>(null);
   const selected =
-    scope === 'visible'
-      ? visibleGames
-      : (scope === 'all'
-          ? games
-          : games.filter((game) => game.upcoming === false)
-        )
-          .slice()
-          .sort((a, b) => (b.bggRating ?? 0) - (a.bggRating ?? 0));
+    scope === 'collection' && collection
+      ? collection.games
+      : scope === 'visible'
+        ? visibleGames
+        : (scope === 'all'
+            ? games
+            : games.filter((game) => game.upcoming === false)
+          )
+            .slice()
+            .sort((a, b) => (b.bggRating ?? 0) - (a.bggRating ?? 0));
   const entries = selected.map((game) => ({
     game,
     facts: getPrintFacts(game, bgg.get(game.id)),
@@ -201,10 +207,17 @@ export default function PrintCatalog({
               onChange={(event) => {
                 const value = event.target.value;
                 setScope(
-                  value === 'all' || value === 'visible' ? value : 'owned',
+                  value === 'collection' ||
+                    value === 'all' ||
+                    value === 'visible'
+                    ? value
+                    : 'owned',
                 );
               }}
             >
+              {collection && (
+                <option value="collection">{collection.name}</option>
+              )}
               <option value="owned">Ägda spel</option>
               <option value="visible">Aktuellt urval</option>
               <option value="all">Alla spel</option>
@@ -257,7 +270,10 @@ export default function PrintCatalog({
               )}
             </span>
             <span>
-              <strong>Samling</strong> Spelhyllan
+              <strong>Samling</strong>{' '}
+              {collection && (scope === 'collection' || scope === 'visible')
+                ? collection.name
+                : 'Spelhyllan'}
             </span>
             <span>
               <strong>Spel</strong> {selected.length}

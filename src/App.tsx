@@ -1,3 +1,4 @@
+import useCollections from './hooks/useCollections';
 import { useLanguage } from './i18n/LanguageContext';
 import { lazy, Suspense, useState, useRef, type CSSProperties } from 'react';
 import games from './data/games';
@@ -28,15 +29,26 @@ const GamePickerResult = lazy(
 );
 
 export default function App() {
+  const collections = useCollections(games);
+  return <Library key={collections.revision} collections={collections} />;
+}
+
+function Library({
+  collections,
+}: {
+  collections: ReturnType<typeof useCollections>;
+}) {
   const { t } = useLanguage();
   const { favorites, toggleFavorite } = useFavorites();
   const picker = useGamePicker();
   const [aiIds, setAiIds] = useState<string[] | null>(null);
-  const catalog = useCatalog(games, favorites, picker.matchedGames, aiIds);
+
+  const library = collections.collection?.games ?? games;
+  const catalog = useCatalog(library, favorites, picker.matchedGames, aiIds);
   const clearAi = () => setAiIds(null);
   const recommend = (ids: string[]) => {
     const valid = [...new Set(ids)].filter((id) =>
-      games.some((g) => g.id === id),
+      library.some((g) => g.id === id),
     );
     if (!valid.length) return;
     picker.clearResults();
@@ -104,8 +116,11 @@ export default function App() {
       style={themeStyle}
     >
       <Sidebar
-        games={games}
-        favorites={favorites}
+        collections={collections}
+        games={library}
+        favorites={favorites.filter((id) =>
+          library.some((game) => game.id === id),
+        )}
         libraryView={
           aiIds || picker.appliedCriteria ? null : catalog.filters.libraryView
         }
@@ -139,7 +154,7 @@ export default function App() {
               ) : picker.appliedCriteria ? (
                 <Suspense fallback={null}>
                   <GamePickerResult
-                    games={games}
+                    games={library}
                     criteria={picker.appliedCriteria}
                     count={catalog.visibleGames.length}
                     onEdit={picker.open}
@@ -214,6 +229,7 @@ export default function App() {
       {printOpen && (
         <Suspense fallback={null}>
           <PrintCatalog
+            collection={collections.collection}
             games={games}
             visibleGames={catalog.visibleGames}
             openerRef={printOpener}
@@ -225,7 +241,7 @@ export default function App() {
       {picker.isOpen && (
         <Suspense fallback={null}>
           <GamePicker
-            games={games}
+            games={library}
             onClose={picker.close}
             criteria={picker.criteria}
             onCriteriaChange={picker.setCriteria}

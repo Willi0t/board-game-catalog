@@ -182,6 +182,7 @@ export const messages = {
   manualFeature: 'Välj antal spelare, svårighetsgrad och spelmekanik.',
   pickForMe: 'Välj åt mig',
   pleaseWait: 'Vänta …',
+  addCollection: 'Lägg till egen samling',
   ownerCollection: 'Williams samling',
   age: 'Ålder',
   resetFilters: 'Återställ filter',

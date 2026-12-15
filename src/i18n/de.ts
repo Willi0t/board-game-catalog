@@ -188,6 +188,7 @@ export const messages = {
   manualFeature: 'Wähle Spielerzahl, Komplexität und Mechanismen selbst.',
   pickForMe: 'Für mich auswählen',
   pleaseWait: 'Bitte warten …',
+  addCollection: 'Eigene Sammlung hinzufügen',
   ownerCollection: 'Williams Sammlung',
   age: 'Alter',
   resetFilters: 'Filter zurücksetzen',

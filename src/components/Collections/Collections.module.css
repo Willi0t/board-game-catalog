@@ -1,0 +1,188 @@
+.panel,
+.content,
+.content form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.panel {
+  margin: 30px 0;
+  gap: 0;
+  font-size: 13px;
+}
+
+.actions,
+.content header,
+.content footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+.actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 11px;
+  margin-inline: 8px;
+  padding: 21px 0;
+  border-block: 1px solid #e9e7e3;
+  align-items: center;
+}
+.avatar {
+  background: #e9dfd9;
+  color: #816c60;
+  border: 3px solid white;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+.title {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 34px;
+}
+.title strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.title select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.title:has(select:focus-visible) {
+  outline: 2px solid #735366;
+  outline-offset: 3px;
+}
+.title:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.panel .actions button,
+.content button {
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 12px;
+  color: #604357;
+  background: #f1e9ed;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel .actions button {
+  font-size: 12px;
+}
+
+.content .primary,
+.content button[aria-pressed='true'] {
+  background: #735366;
+  color: white;
+}
+.panel > strong,
+.panel > p,
+.panel > .actions {
+  margin: 4px 8px;
+}
+.content button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.content button:enabled:hover,
+.panel .actions button:hover {
+  filter: brightness(0.93);
+}
+.dialog {
+  width: min(520px, 94vw);
+  max-height: 92dvh;
+  margin: auto;
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+  background: #fbfaf8;
+  color: #352f32;
+  box-shadow: 0 16px 80px #23172533;
+}
+.dialog::backdrop {
+  background: #32273266;
+}
+.content {
+  padding: clamp(16px, 4vw, 28px);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.content h2,
+.content p,
+.panel p {
+  margin: 0;
+}
+.content form > label,
+.content > label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+  min-width: 0;
+}
+.content input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #cfc6c1;
+  border-radius: 8px;
+  background: white;
+  font-size: 16px;
+  color: inherit;
+}
+.list {
+  max-height: 32dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid #ddd6cc;
+}
+.list:empty::after {
+  content: 'Inga spel hittades.';
+}
+.list label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 6px;
+  cursor: pointer;
+}
+.list label:has(:checked),
+.list label:hover {
+  background: #f1e9ed;
+}
+.list input {
+  accent-color: #735366;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+@media (max-width: 1150px) {
+  .row {
+    margin-inline: 0;
+  }
+}
+@media (max-width: 900px) {
+  .panel {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .row {
+    padding: 6px 0;
+  }
+}
