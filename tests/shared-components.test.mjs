@@ -49,6 +49,7 @@ const component = async (filename) =>
 const GameDescription = await component(
   'src/components/GameDescription/GameDescription.tsx',
 );
+const GameCard = await component('src/components/GameCard/GameCard.tsx');
 const GameDetails = await component(
   'src/components/GameDetails/GameDetails.tsx',
 );
@@ -74,6 +75,31 @@ const { getCarouselNeighbors } = await import(
 );
 const render = (Component, props) =>
   renderToStaticMarkup(createElement(Component, props));
+
+test('catalog covers reserve the image area and request assets according to priority', () => {
+  const props = {
+    game: games.find((game) => game.id === 'burgundy'),
+    isSelected: false,
+    isFavorite: false,
+    onSelectGame() {},
+    onOpenDetails() {},
+  };
+  const deferred = render(GameCard, { ...props, coverLoad: 'deferred' });
+  assert.match(deferred, /data-deferred-cover="burgundy"/);
+  assert.match(deferred, /data-animated="false"/);
+  assert.doesNotMatch(deferred, /<img|rel="preload"/);
+
+  const high = render(GameCard, { ...props, coverLoad: 'high' });
+  assert.match(high, /loading="eager"/);
+  assert.match(high, /fetchPriority="high"/i);
+  assert.match(high, /srcSet="[^"]+384\.webp 384w/i);
+  assert.doesNotMatch(high, /sizes="auto,/i);
+
+  const lazy = render(GameCard, { ...props, coverLoad: 'lazy' });
+  assert.match(lazy, /loading="lazy"/);
+  assert.match(lazy, /fetchPriority="low"/i);
+  assert.match(lazy, /sizes="auto,/i);
+});
 
 test('banner masks start at the contained image edges, on the axis with visible background', () => {
   assert.equal(

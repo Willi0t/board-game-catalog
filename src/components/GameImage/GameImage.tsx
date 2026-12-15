@@ -17,6 +17,8 @@ interface GameImageProps {
   image: GalleryImage;
   className?: string;
   loading?: 'lazy' | 'eager';
+  deferred?: boolean;
+  fetchPriority?: 'high' | 'low' | 'auto';
   srcSet?: string;
   sizes?: string;
   blurredBackdrop?: boolean;
@@ -32,6 +34,8 @@ function ResolvedGameImage({
   image,
   className = '',
   loading,
+  deferred = false,
+  fetchPriority,
   srcSet,
   sizes,
   blurredBackdrop = false,
@@ -124,7 +128,12 @@ function ResolvedGameImage({
         ref={visualRef}
         className={`${styles.visual} ${blurredBackdrop ? styles.bannerVisual : ''}`}
       >
-        {stage === 'unavailable' ? (
+        {deferred ? (
+          <ImageSkeleton
+            variant={blurredBackdrop ? 'banner' : 'image'}
+            animated={false}
+          />
+        ) : stage === 'unavailable' ? (
           <div className={styles.unavailable} role="img" aria-label={alt}>
             <span>{t('imageMissing')}</span>
             <span>{image.gameTitle}</span>
@@ -146,6 +155,7 @@ function ResolvedGameImage({
               src={stage === 'image' ? image.src : image.placeholderSrc}
               alt={alt}
               loading={loading}
+              fetchPriority={fetchPriority}
               onLoad={(event) => markReady(event.currentTarget)}
               onError={() => {
                 if (responsiveSources) setUseOriginal(true);

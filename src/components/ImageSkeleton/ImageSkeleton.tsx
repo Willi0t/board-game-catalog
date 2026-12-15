@@ -2,11 +2,19 @@ import styles from './ImageSkeleton.module.css';
 
 export interface ImageSkeletonProps {
   variant?: 'image' | 'banner';
+  animated?: boolean;
 }
 
-export function ImageSkeleton({ variant = 'image' }: ImageSkeletonProps) {
+export function ImageSkeleton({
+  variant = 'image',
+  animated = true,
+}: ImageSkeletonProps) {
   return (
-    <span className={styles.skeleton} aria-hidden="true">
+    <span
+      className={styles.skeleton}
+      data-animated={animated}
+      aria-hidden="true"
+    >
       {variant === 'banner' && (
         <svg className={styles.meeple} viewBox="0 0 64 64" focusable="false">
           <path

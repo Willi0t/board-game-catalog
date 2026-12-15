@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+import useMediaQuery from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n/LanguageContext';
 import Icon from '../Icon/Icon';
 import GameCard from '../GameCard/GameCard';
@@ -28,6 +30,39 @@ export default function GameCollection({
   isPickerResult = false,
 }: GameCollectionProps) {
   const { t } = useLanguage();
+  const grid = useRef<HTMLDivElement>(null);
+  const mobile = useMediaQuery('(max-width: 650px)');
+  const narrow = useMediaQuery('(max-width: 1150px)');
+  const wide = useMediaQuery('(min-width: 1500px)');
+  const firstRowSize = wide ? 4 : narrow && !mobile ? 2 : 3;
+  const [nearbyCovers, setNearbyCovers] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  useEffect(() => {
+    if (!grid.current || typeof IntersectionObserver === 'undefined') return;
+    const pending = grid.current.querySelectorAll<HTMLElement>(
+      '[data-deferred-cover]',
+    );
+    if (!pending.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const approaching: string[] = [];
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = (entry.target as HTMLElement).dataset.deferredCover;
+          if (id) approaching.push(id);
+          observer.unobserve(entry.target);
+        }
+        if (approaching.length) {
+          setNearbyCovers((previous) => new Set([...previous, ...approaching]));
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
+    pending.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [games, firstRowSize]);
+  const canObserve = typeof IntersectionObserver !== 'undefined';
   return (
     <section className={styles['collection']} aria-label={t('collection')}>
       <div className={styles['collection-heading']}>
@@ -48,11 +83,20 @@ export default function GameCollection({
         )}
       </div>
       {games.length ? (
-        <div className={styles['game-grid']}>
-          {games.map((game) => (
+        <div ref={grid} className={styles['game-grid']}>
+          {games.map((game, index) => (
             <GameCard
               key={game.id}
               game={game}
+              coverLoad={
+                index < 2
+                  ? 'high'
+                  : index < firstRowSize
+                    ? 'eager'
+                    : !canObserve || nearbyCovers.has(game.id)
+                      ? 'lazy'
+                      : 'deferred'
+              }
               isSelected={selectedGame?.id === game.id}
               isFavorite={favorites.includes(game.id)}
               onSelectGame={onSelectGame}
