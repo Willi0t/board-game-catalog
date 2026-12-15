@@ -6,7 +6,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import useModalDialog from '../../hooks/useModalDialog';
 import type { Game } from '../../types/game';
 import {
-  Banner,
+  CoverCollage,
   CatalogIndex,
   CatalogStats,
   getPrintFacts,
@@ -273,7 +273,7 @@ export default function PrintCatalog({
               )}
               <option value="owned">Ägda spel</option>
               <option value="visible">Aktuellt urval</option>
-              <option value="all">Alla spel</option>
+              <option value="all">Alla spel ({games.length})</option>
             </select>
           </label>
           <div className={styles.bggAction}>
@@ -335,15 +335,7 @@ export default function PrintCatalog({
               <strong>Spel</strong> {selected.length}
             </span>
           </div>
-          <div className={styles.mosaic}>
-            {selected.slice(0, 16).map((game) => (
-              <Banner
-                key={game.id}
-                game={game}
-                className={styles.coverBanner}
-              />
-            ))}
-          </div>
+          <CoverCollage games={selected} />
         </section>
         <CatalogIndex entries={entries} />
         <CatalogStats entries={entries} />

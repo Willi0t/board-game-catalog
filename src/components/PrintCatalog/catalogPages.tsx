@@ -107,64 +107,104 @@ export function Banner({ game, className }: { game: Game; className: string }) {
   );
 }
 
+export function CoverCollage({ games }: { games: Game[] }) {
+  const { t } = useLanguage();
+  const bands: Game[][] = [];
+  for (let start = 0; start < games.length;) {
+    const size = bands.length % 2 === 0 ? 5 : 4;
+    bands.push(games.slice(start, start + size));
+    start += size;
+  }
+
+  return (
+    <div className={styles.mosaicSpace}>
+      <div
+        className={styles.mosaic}
+        data-small={games.length === 2 || games.length === 3}
+      >
+        {bands.map((band) => (
+          <div
+            className={styles.mosaicBand}
+            data-tiles={band.length}
+            key={band[0].id}
+          >
+            {band.map((game, index) => {
+              const landscape =
+                index === 0 || (index === band.length - 1 && band.length > 2);
+              return landscape ? (
+                <Banner
+                  className={styles.mosaicTile}
+                  game={game}
+                  key={game.id}
+                />
+              ) : (
+                <div
+                  className={styles.mosaicTile}
+                  data-orientation="portrait"
+                  key={game.id}
+                >
+                  <GameImage image={getCoverImage(game, t)} loading="eager" />
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function CatalogIndex({ entries }: { entries: Entry[] }) {
-  const perPage = 25;
-  return Array.from(
-    { length: Math.ceil(entries.length / perPage) },
-    (_, page) => {
-      const rows = entries.slice(page * perPage, (page + 1) * perPage);
-      return (
-        <section className={styles.sheet} key={rows[0].game.id}>
-          <h2 className={styles.pageTitle}>Spelregister</h2>
-          <table className={styles.index}>
-            <thead>
-              <tr>
-                <th>Titel</th>
-                <th>Betyg</th>
-                <th>Komplexitet</th>
-                <th>Spelare</th>
-                <th>Tid</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(({ game, facts }) => (
-                <tr key={game.id}>
-                  <th scope="row">
-                    <a href={`#print-game-${game.id}`}>{cardTitle(game)}</a>
-                  </th>
-                  <td>{facts.bggRating ?? missing}</td>
-                  <td>{facts.weight ?? missing}</td>
-                  <td>
-                    <span className={styles.srOnly}>{playersLabel(facts)}</span>
-                    <span className={styles.playerColumns} aria-hidden="true">
-                      {playerColumns.map((number) => (
-                        <span
-                          key={number}
-                          data-available={
-                            facts.playersMin != null &&
-                            facts.playersMax != null &&
-                            number >= facts.playersMin &&
-                            number <= facts.playersMax
-                          }
-                        >
-                          {number}
-                        </span>
-                      ))}
-                      {facts.playersMax != null && facts.playersMax > 6 && (
-                        <strong>+</strong>
-                      )}
+  return (
+    <section className={styles.sheet}>
+      <h2 className={styles.pageTitle}>Spelregister</h2>
+      <table className={styles.index}>
+        <thead>
+          <tr>
+            <th>Titel</th>
+            <th>Betyg</th>
+            <th>Komplexitet</th>
+            <th>Spelare</th>
+            <th>Tid</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map(({ game, facts }) => (
+            <tr key={game.id}>
+              <th scope="row">
+                <a href={`#print-game-${game.id}`}>{cardTitle(game)}</a>
+              </th>
+              <td>{facts.bggRating ?? missing}</td>
+              <td>{facts.weight ?? missing}</td>
+              <td>
+                <span className={styles.srOnly}>{playersLabel(facts)}</span>
+                <span className={styles.playerColumns} aria-hidden="true">
+                  {playerColumns.map((number) => (
+                    <span
+                      key={number}
+                      data-available={
+                        facts.playersMin != null &&
+                        facts.playersMax != null &&
+                        number >= facts.playersMin &&
+                        number <= facts.playersMax
+                      }
+                    >
+                      {number}
                     </span>
-                  </td>
-                  <td>
-                    {facts.minutes == null ? missing : `${facts.minutes} min`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      );
-    },
+                  ))}
+                  {facts.playersMax != null && facts.playersMax > 6 && (
+                    <strong>+</strong>
+                  )}
+                </span>
+              </td>
+              <td>
+                {facts.minutes == null ? missing : `${facts.minutes} min`}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

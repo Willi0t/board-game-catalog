@@ -81,6 +81,16 @@
   text-transform: uppercase;
 }
 
+.cover {
+  aspect-ratio: 174 / 265;
+  --band-height: 25.287cqw;
+  --mosaic-gap: 0.92cqw;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .coverMeta {
   display: flex;
   flex-wrap: wrap;
@@ -88,14 +98,98 @@
   margin-block-end: 14px;
 }
 
-.mosaic {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+.mosaicSpace {
+  flex: 1;
+  min-block-size: 0;
+  container-type: size;
 }
 
-.coverBanner {
-  --image-aspect: 3.15;
+.mosaic {
+  --tile-band-height: var(--band-height);
+  /* Round the remaining height down to whole bands, including their gaps. */
+  --row-step: calc(var(--tile-band-height) + var(--mosaic-gap));
+  max-block-size: max(
+    0px,
+    calc(
+      round(down, 100cqh + var(--mosaic-gap), var(--row-step)) -
+        var(--mosaic-gap)
+    )
+  );
+  overflow: clip;
+  display: grid;
+  align-content: start;
+  grid-auto-rows: var(--tile-band-height);
+  gap: var(--mosaic-gap);
+}
+
+.mosaic[data-small='true'] {
+  --tile-band-height: calc(1.95 * var(--band-height));
+}
+
+.mosaicBand {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--mosaic-gap);
+  grid-template-areas:
+    'a a b c d'
+    'e e b c d';
+}
+
+.mosaicBand[data-tiles='4'] {
+  grid-template-areas:
+    'b c a a a'
+    'b c d d d';
+}
+
+.mosaicBand[data-tiles='3'] {
+  grid-template-areas:
+    'a a a b b'
+    'c c c b b';
+}
+
+.mosaicBand[data-tiles='2'] {
+  grid-template-areas:
+    'a a a b b'
+    'a a a b b';
+}
+
+.mosaicBand[data-tiles='1'] {
+  grid-template-areas:
+    'a a a a a'
+    'a a a a a';
+}
+
+.mosaicBand > :nth-child(1) {
+  grid-area: a;
+}
+.mosaicBand > :nth-child(2) {
+  grid-area: b;
+}
+.mosaicBand > :nth-child(3) {
+  grid-area: c;
+}
+.mosaicBand > :nth-child(4) {
+  grid-area: d;
+}
+.mosaicBand > :nth-child(5) {
+  grid-area: e;
+}
+
+.mosaicBand .mosaicTile {
+  min-block-size: 0;
+  overflow: hidden;
+  border-radius: 2mm;
+  background: #f3f1ed;
+  print-color-adjust: exact;
+  --image-box-height: 100%;
+  --image-height: 100%;
+  --image-fit: contain;
+  --image-corner-radius: 0;
+}
+
+.mosaicTile > [data-image-kind] {
+  block-size: 100%;
 }
 
 .bannerFrame {
@@ -478,13 +572,27 @@
     margin-block-end: 4mm;
   }
 
-  .mosaic {
-    gap: 1.6mm;
+  .cover {
+    /* A4 height less the top and bottom @page margins. */
+    block-size: calc(297mm - 2 * 16mm - 1px);
+    break-inside: avoid;
   }
 
-  .coverBanner {
-    --image-height: 24mm;
-    --image-aspect: auto;
+  .mosaicSpace {
+    --band-height: 44mm;
+    --mosaic-gap: 1.6mm;
+  }
+
+  .index thead {
+    display: table-header-group;
+  }
+
+  .index tr {
+    break-inside: avoid;
+  }
+
+  .sheet:has(> .index) .pageTitle {
+    break-after: avoid;
   }
 
   .index th,
