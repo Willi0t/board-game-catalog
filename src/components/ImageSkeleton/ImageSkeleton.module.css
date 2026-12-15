@@ -1,0 +1,38 @@
+.skeleton {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--image-corner-radius, 0);
+  background: var(--skeleton-base, #e8dfd1);
+  color: var(--skeleton-mark, #bba98c);
+  pointer-events: none;
+}
+
+.meeple {
+  width: clamp(28px, 6%, 52px);
+  height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      rgb(255 255 255 / 24%) 50%,
+      transparent 70%
+    );
+    transform: translateX(-100%);
+    animation: image-skeleton-sweep 1.8s ease-in-out 250ms infinite;
+  }
+}
+
+@keyframes image-skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}

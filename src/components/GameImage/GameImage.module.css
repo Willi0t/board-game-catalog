@@ -22,6 +22,10 @@
   object-fit: var(--image-fit, cover);
 }
 
+.visual > img[data-image-ready='false'] {
+  opacity: 0;
+}
+
 .bannerFrame {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

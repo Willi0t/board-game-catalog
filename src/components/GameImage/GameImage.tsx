@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { GalleryImage } from '../../types/game';
 import styles from './GameImage.module.css';
+import { ImageSkeleton } from '../ImageSkeleton/ImageSkeleton';
 import { layoutCoverTitle } from '../../utils/coverTitle';
 import { getBannerMask } from '../../utils/bannerMask';
 
@@ -50,6 +51,10 @@ function ResolvedGameImage({
   const responsiveSources = !isPlaceholder && !useOriginal ? srcSet : undefined;
   const visualRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
+  const readyImageRef = useRef<HTMLImageElement>(null);
+  const sourceKey = stage === 'image' && useOriginal ? 'original' : stage;
+  const [readySource, setReadySource] = useState<string>();
+  const ready = readySource === sourceKey;
   const [mask, setMask] = useState<string>();
   const updateMask = useCallback(() => {
     const visual = visualRef.current;
@@ -64,6 +69,24 @@ function ResolvedGameImage({
       ),
     );
   }, [blurredBackdrop, stage]);
+  const markReady = useCallback(
+    (img: HTMLImageElement) => {
+      if (img !== imageRef.current || !img.naturalWidth) return;
+      if (readyImageRef.current === img) return;
+      readyImageRef.current = img;
+      updateMask();
+      setReadySource(sourceKey);
+      onReady?.();
+    },
+    [onReady, sourceKey, updateMask],
+  );
+  const attachImage = useCallback(
+    (img: HTMLImageElement | null) => {
+      imageRef.current = img;
+      if (img?.complete) markReady(img);
+    },
+    [markReady],
+  );
   useEffect(() => {
     if (!blurredBackdrop || !visualRef.current) return;
     const observer = new ResizeObserver(updateMask);
@@ -109,8 +132,9 @@ function ResolvedGameImage({
         ) : (
           <>
             <img
-              key={useOriginal ? 'original' : 'preferred'}
-              ref={imageRef}
+              key={sourceKey}
+              ref={attachImage}
+              data-image-ready={ready}
               className={blurredBackdrop ? styles.foreground : undefined}
               style={
                 blurredBackdrop && !isPlaceholder
@@ -122,10 +146,7 @@ function ResolvedGameImage({
               src={stage === 'image' ? image.src : image.placeholderSrc}
               alt={alt}
               loading={loading}
-              onLoad={() => {
-                updateMask();
-                onReady?.();
-              }}
+              onLoad={(event) => markReady(event.currentTarget)}
               onError={() => {
                 if (responsiveSources) setUseOriginal(true);
                 else if (stage === 'image') setStage('placeholder');
@@ -135,7 +156,10 @@ function ResolvedGameImage({
                 }
               }}
             />
-            {isPlaceholder && image.kind === 'cover' && (
+            {!ready && (
+              <ImageSkeleton variant={blurredBackdrop ? 'banner' : 'image'} />
+            )}
+            {ready && isPlaceholder && image.kind === 'cover' && (
               <svg
                 className={styles.title}
                 viewBox="0 0 600 760"
