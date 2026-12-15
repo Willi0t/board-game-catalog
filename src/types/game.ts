@@ -18,6 +18,11 @@ export interface Game {
   minutes: number | null;
   weight: number | null;
   bggId?: number;
+  publishedYear?: number;
+  publishers?: string[];
+  designers?: string[];
+  artists?: string[];
+  themes?: string[];
   bggRating?: number | null;
   bestWith: string | null;
   playerInteraction: InteractionScore | null;

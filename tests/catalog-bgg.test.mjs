@@ -24,13 +24,15 @@ test('catalog BGG lookup requires configuration and accepts only a unique title 
     return new Response(
       url.pathname.endsWith('/search')
         ? '<items><item id="1"><name value="Cosmic Encounter" /></item></items>'
-        : '<items><item id="1"><minplayers value="3"/><maxplayers value="5"/><playingtime value="60"/><statistics><ratings><average value="7.5"/><averageweight value="2.58"/></ratings></statistics></item></items>',
+        : '<items><item id="1"><yearpublished value="1977"/><link type="boardgamedesigner" id="4" value="Peter Olotka"/><minplayers value="3"/><maxplayers value="5"/><playingtime value="60"/><statistics><ratings><average value="7.5"/><averageweight value="2.58"/></ratings></statistics></item></items>',
     );
   });
   const reply = await handler(request);
   assert.equal(reply.status, 200);
   assert.deepEqual((await reply.json()).game, {
     id: 1,
+    publishedYear: 1977,
+    designers: ['Peter Olotka'],
     playersMin: 3,
     playersMax: 5,
     minutes: 60,

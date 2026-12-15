@@ -58,62 +58,57 @@
 }
 
 .document {
-  background: #fffdf9;
   width: min(100% - 24px, 190mm);
-  padding: clamp(14px, 4vw, 36px);
   margin: 12px auto;
+  color: #242424;
+  font-size: 0.85rem;
+  font-weight: 400;
 }
 
-.cover {
-  margin-block-end: 32px;
+.sheet {
+  background: white;
+  padding: clamp(12px, 4vw, 36px);
+  margin-block-end: 12px;
 }
 
-.heading {
-  border-block-start: 4px solid #8e6537;
-  padding-block: 20px;
-}
-
-.heading h1,
-.heading p {
-  margin: 0;
-}
-
-.heading h1 {
-  font-family: Manrope, sans-serif;
-  font-size: clamp(1.7rem, 5vw, 3rem);
+.pageTitle {
+  margin: 0 0 12px;
+  color: #303030;
+  font:
+    400 clamp(1.45rem, 5vw, 2.4rem) / 1.15 Manrope,
+    sans-serif;
   letter-spacing: -0.035em;
-  line-height: 1.15;
-  margin-block-end: 8px;
+  text-transform: uppercase;
 }
 
-.heading :is(p, span) {
-  color: #6a5946;
+.coverMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-block-end: 14px;
 }
 
 .mosaic {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  --image-aspect: 4 / 5;
-  --image-corner-radius: 3px;
-  --image-fit: contain;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 
-.card {
-  padding-block: 18px;
-  border-block-start: 1px solid #c9bbaa;
-}
-
-.card h2 {
-  margin: 9px 0 2px;
-  font:
-    700 1.35rem / 1.15 Manrope,
-    sans-serif;
-  overflow-wrap: anywhere;
+.coverBanner {
+  --image-aspect: 3.15;
 }
 
 .bannerFrame {
   position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  --image-fit: cover;
+  --image-corner-radius: 12px;
+  background: #f3f1ed;
+}
+
+.bannerFrame[data-cover-fallback='true'] {
+  --image-fit: contain;
 }
 
 .logo {
@@ -126,38 +121,218 @@
 }
 
 .banner {
-  --image-aspect: 3.2;
-  --image-fit: contain;
-  background: #f0e9df;
+  --image-aspect: 2.9;
 }
 
-.details,
-.source {
-  margin: 3px 0;
-  font-size: 0.8rem;
-  color: #6a5946;
+.index {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
 }
 
-.facts {
+.index th,
+.index td {
+  padding: 3px 4px;
+  text-align: center;
+}
+
+.index th:first-child {
+  width: 39%;
+  text-align: left;
+}
+
+.index thead th:nth-child(4) {
+  width: 26%;
+}
+
+.index tbody th {
+  font-weight: 400;
+}
+
+.index a {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit;
+  text-decoration: none;
+}
+
+.playerColumns {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 24px;
-  margin: 10px 0;
-  font-size: 0.8rem;
+  justify-content: center;
+  gap: clamp(2px, 1vw, 9px);
+  white-space: nowrap;
+  color: #757575;
 }
 
-.facts dt {
-  color: #6a5946;
-}
-
-.facts dd {
-  margin: 0;
+.playerColumns span[data-available='true'] {
+  color: #191919;
   font-weight: 650;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-block-start: 23px;
+}
+
+.stats h3,
+.distribution h3 {
+  margin: 0 0 5px;
+  font-size: 1em;
+}
+
+.stats ul,
+.distribution ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.count {
+  font:
+    400 2.5rem / 1.1 Manrope,
+    sans-serif;
+}
+
+.distribution {
+  width: min(100%, 350px);
+  margin-block: 24px;
+}
+
+.distribution ul {
+  display: flex;
+  text-align: center;
+  gap: 4px;
+}
+
+.distribution li {
+  min-width: 0;
+  flex: 1;
+  font-size: 0.72rem;
+}
+
+.barSlot {
+  display: flex;
+  height: 110px;
+  align-items: flex-end;
+  border-bottom: 1px solid #c9d0cc;
+  padding-inline: 8%;
+}
+
+.bar {
+  width: 100%;
+  border: 1px solid #aeb9b2;
+  background: #e6ebe8;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.detailsSheet {
+  display: grid;
+  align-content: start;
+  gap: 30px;
+}
+
+.card h2 {
+  margin: 0;
+  font:
+    400 clamp(1.05rem, 3.2vw, 1.9rem) / 1.1 Manrope,
+    sans-serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.cardTitle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: start;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.cardTitle p {
+  margin: 0;
+  font-size: 0.8em;
+}
+
+.cardBody {
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr) 15%;
+  gap: 12px;
+  align-items: start;
+}
+
+.metadata,
+.scores {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.metadata div + div,
+.scores div + div {
+  margin-top: 3px;
+}
+
+.metadata dt {
+  display: inline;
+  font-weight: 700;
+}
+
+.metadata dd {
+  display: inline;
+  margin: 0 0 0 4px;
+}
+
+.description {
+  column-count: 2;
+  column-gap: 13px;
+  overflow-wrap: anywhere;
+}
+
+.description p {
+  margin-block-start: 0;
+}
+
+.description > div p:first-of-type::first-letter,
+.bggDescription::first-letter {
+  float: left;
+  padding: 0 5px 0 0;
+  font-size: 1.9em;
+  line-height: 1;
+  color: #666;
 }
 
 .bggDescription {
   white-space: pre-line;
-  overflow-wrap: anywhere;
+}
+
+.source {
+  font-size: 0.8em;
+  color: #595959;
+}
+
+.scores {
+  text-align: right;
+}
+
+.scores dt {
+  font-style: italic;
+}
+
+.scores dd {
+  margin: 0 0 5px;
+  font-size: 1.15em;
 }
 
 .credit {
@@ -171,9 +346,26 @@
   max-height: 54px;
 }
 
+@media screen and (max-width: 600px) {
+  .index {
+    font-size: 0.75em;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cardBody {
+    grid-template-columns: 1fr auto;
+  }
+  .description {
+    order: 1;
+    grid-column: 1 / -1;
+    column-count: 1;
+  }
+}
+
 @page {
   size: A4;
-  margin: 12mm;
+  margin: 16mm 18mm;
 }
 
 @media print {
@@ -213,28 +405,67 @@
 
   .document {
     width: 100%;
-    padding: 0;
     margin: 0;
+    font-size: 8.5pt;
+    line-height: 1.38;
     background: white;
   }
 
-  .cover {
-    break-after: page;
+  .sheet {
     margin: 0;
+    padding: 0;
+  }
+
+  .sheet:not(:last-child) {
+    break-after: page;
+  }
+
+  .pageTitle {
+    font-size: 29pt;
+    margin-block-end: 4mm;
+  }
+
+  .mosaic {
+    gap: 1.6mm;
+  }
+
+  .coverBanner {
+    --image-height: 24mm;
+    --image-aspect: auto;
+  }
+
+  .index th,
+  .index td {
+    padding-block: 1.4mm;
+  }
+
+  .distribution ul {
+    max-width: 96mm;
+  }
+
+  .detailsSheet {
+    display: block;
   }
 
   .card {
     break-inside: avoid;
-    padding-block: 5mm;
   }
 
-  .cardHeader {
-    break-inside: avoid;
+  .card + .card {
+    margin-top: 11mm;
   }
 
   .banner {
-    --image-height: 45mm;
+    --image-height: 58mm;
     --image-aspect: auto;
+  }
+
+  .card h2 {
+    font-size: 18pt;
+  }
+
+  .description {
+    column-gap: 4mm;
   }
 
   .credit {

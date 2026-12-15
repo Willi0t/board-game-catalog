@@ -10,7 +10,7 @@ const parser = new XMLParser({
   ignoreAttributes: false,
   parseTagValue: false,
   processEntities: true,
-  isArray: (name) => name === 'item' || name === 'name',
+  isArray: (name) => name === 'item' || name === 'name' || name === 'link',
 });
 const catalog = new Map(games.map((game) => [game.id, game]));
 
@@ -37,6 +37,14 @@ function positive(value) {
 
 function normalize(title) {
   return title.normalize('NFKC').trim().toLowerCase();
+}
+
+function linkedNames(item, type) {
+  const names = item.link
+    ?.filter((link) => link['@_type'] === type)
+    .map((link) => link['@_value'])
+    .filter(Boolean);
+  return names?.length ? names : undefined;
 }
 
 export default async function handler(request) {
@@ -86,6 +94,11 @@ export default async function handler(request) {
         badge,
         game: {
           id,
+          publishedYear: positive(item.yearpublished),
+          publishers: linkedNames(item, 'boardgamepublisher'),
+          designers: linkedNames(item, 'boardgamedesigner'),
+          artists: linkedNames(item, 'boardgameartist'),
+          themes: linkedNames(item, 'boardgamecategory'),
           playersMin: positive(item.minplayers),
           playersMax: positive(item.maxplayers),
           minutes: positive(item.playingtime),

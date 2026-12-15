@@ -226,7 +226,9 @@ The README structure is inspired by
 ### Utskriftskatalog
 
 Öppna **Skriv ut katalog** i Spelhyllan och välj vilka spel som ska ingå.
-Förhandsvyn använder spelets ordinarie banner, med omslaget som reserv.
+Katalogen har ett banneromslag, spelregister, statistik och en detaljdel med
+två spel per sida. Utskriften använder spelets ordinarie banner, med omslaget
+som reserv.
 **Skriv ut / spara PDF** öppnar webbläsarens utskriftsdialog med A4-format.
 
 Katalogen fungerar med lokal speldata. För komplettering via BoardGameGeek
