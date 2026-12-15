@@ -14,7 +14,12 @@ import {
 } from './catalogPages';
 import styles from './PrintCatalog.module.css';
 
-type BggResponse = { game: BggGame | null; badge?: string; error?: string };
+type BggResponse = {
+  game: BggGame | null;
+  badge?: string;
+  reason?: string;
+  error?: string;
+};
 
 const wait = (milliseconds: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
@@ -85,6 +90,7 @@ export default function PrintCatalog({
     setLoading(true);
     let matched = 0;
     let missing = 0;
+    const ambiguous: string[] = [];
     let failed = 0;
     let consecutiveFailures = 0;
     try {
@@ -128,6 +134,8 @@ export default function PrintCatalog({
             setBgg((previous) => new Map(previous).set(game.id, data));
             setBadge(result.badge);
             matched++;
+          } else if (result.reason === 'ambiguous') {
+            ambiguous.push(game.title);
           } else {
             missing++;
           }
@@ -136,7 +144,7 @@ export default function PrintCatalog({
           consecutiveFailures++;
           if (consecutiveFailures === 3) {
             setStatus(
-              `BGG svarade inte efter flera försök. ${matched} spel kompletterades. Försök igen senare.`,
+              `BGG svarade inte efter flera försök. ${matched} träffar. Försök igen senare.`,
             );
             return;
           }
@@ -144,7 +152,7 @@ export default function PrintCatalog({
         if (index < pending.length - 1) await wait(750);
       }
       setStatus(
-        `BGG klart. ${matched} spel kompletterades, ${missing} saknade entydig matchning och ${failed} kunde inte hämtas.`,
+        `BGG klart. ${matched} träffar, ${missing} utan träff och ${failed} hämtningsfel. Tomma fält saknades i svaret.${ambiguous.length ? ` Flera träffar för ${ambiguous.join(', ')}.` : ''}`,
       );
     } catch {
       if (!controller.signal.aborted)

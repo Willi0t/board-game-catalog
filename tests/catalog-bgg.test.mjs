@@ -64,3 +64,35 @@ test('catalog BGG lookup requires configuration and accepts only a unique title 
   assert.equal(throttled.status, 429);
   assert.deepEqual(await throttled.json(), { error: 'bgg-try-again' });
 });
+
+test('confirmed IDs bypass title search and missing BGG fields stay absent', async (t) => {
+  const { handleCatalogBgg } =
+    await import('../netlify/functions/catalog-bgg.mjs');
+  const env = {
+    BGG_API_TOKEN: 'fixture',
+    BGG_BADGE_URL: 'https://example.test/badge',
+  };
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const id = url.searchParams.get('id');
+    calls.push([url.pathname, id]);
+    return new Response(
+      `<items><item id="${id}"><playingtime value="120"/><link type="boardgamemechanic" value="Dice Rolling"/><yearpublished value="0"/></item></items>`,
+    );
+  });
+  for (const [game, id] of [
+    ['burgundy', 363622],
+    ['terraforming', 167791],
+  ]) {
+    const result = await handleCatalogBgg(
+      new Request('http://localhost/api/catalog-bgg?game=' + game),
+      env,
+    );
+    assert.deepEqual((await result.json()).game, {
+      id,
+      minutes: 120,
+      mechanics: ['Dice Rolling'],
+    });
+    assert.deepEqual(calls.shift(), ['/xmlapi2/thing', String(id)]);
+  }
+});

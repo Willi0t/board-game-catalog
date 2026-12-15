@@ -516,16 +516,20 @@
   }
 
   .card + .card {
-    margin-top: 11mm;
+    margin-top: 8mm;
   }
 
   .banner {
-    --image-height: 58mm;
+    --image-height: 47mm;
     --image-aspect: auto;
   }
 
   .card h2 {
     font-size: 18pt;
+  }
+
+  .metadata {
+    line-height: 1.22;
   }
 
   .description {

@@ -47,6 +47,7 @@ export function getPrintFacts(game: Game, bgg?: BggGame): CatalogFacts {
 export function needsBgg(game: Game) {
   return (
     !game.description.trim() ||
+    !game.mechanics.length ||
     [
       game.playersMin,
       game.playersMax,
@@ -305,7 +306,10 @@ export function PrintCard({ game, facts, bgg }: Entry) {
         ...printCopy(local.text.trim(), local.language),
         language: local.language,
       }
-    : { body: bgg?.description, language: 'en', lead: undefined };
+    : {
+        ...printCopy(bgg?.description?.replace(/\s+/g, ' ').trim() ?? '', 'en'),
+        language: 'en',
+      };
   const body = description.body?.trimStart() ?? '';
   const initial = new Intl.Segmenter(description.language)
     .segment(body)
