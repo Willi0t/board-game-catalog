@@ -1441,6 +1441,10 @@
         "width": 192
       },
       {
+        "src": "/images/games/puerto-rico/puerto-thumb-256.webp",
+        "width": 256
+      },
+      {
         "src": "/images/games/puerto-rico/puerto-thumb-384.webp",
         "width": 384
       },
@@ -4718,6 +4722,10 @@
         "width": 192
       },
       {
+        "src": "/images/games/nemesis-retaliation/nemesis-retaliation-thumb-256.webp",
+        "width": 256
+      },
+      {
         "src": "/images/games/nemesis-retaliation/nemesis-retaliation-thumb-384.webp",
         "width": 384
       },
@@ -4913,6 +4921,7 @@
     ],
     "coverVariants": [
       { "src": "/images/games/davos/davos-thumb-192.webp", "width": 192 },
+      { "src": "/images/games/davos/davos-thumb-256.webp", "width": 256 },
       { "src": "/images/games/davos/davos-thumb-384.webp", "width": 384 },
       { "src": "/images/games/davos/davos-thumb-768.webp", "width": 768 },
       { "src": "/images/games/davos/davos-thumb-896.webp", "width": 896 },

@@ -8,7 +8,14 @@ import sharp from 'sharp';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const widths = [192, 384, 768, 896];
 const mobilePilotWidths = [192, 256, 384, 768, 896];
-const mobilePilotIds = new Set(['gang-wars', 'burgundy', 'lands-of-evershade']);
+const mobilePilotIds = new Set([
+  'gang-wars',
+  'burgundy',
+  'lands-of-evershade',
+  'puerto-rico',
+  'davos',
+  'nemesis-retaliation',
+]);
 
 async function writeAtomically(filename, content) {
   const temporary = `${filename}.${randomUUID()}.tmp`;
