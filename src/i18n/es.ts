@@ -187,6 +187,7 @@ export const messages = {
   pickForMe: 'Elige por mí',
   pleaseWait: 'Espera…',
   bggOnly: 'Usar solo datos de BoardGameGeek',
+  printCatalog: 'Imprimir catálogo',
   addCollection: 'Añadir tu propia colección',
   ownerCollection: 'La colección de William',
   age: 'Edad',

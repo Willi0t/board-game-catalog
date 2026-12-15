@@ -183,6 +183,7 @@ export const messages = {
   pickForMe: 'Välj åt mig',
   pleaseWait: 'Vänta …',
   bggOnly: 'Använd bara BGG-data',
+  printCatalog: 'Skriv ut katalog',
   addCollection: 'Lägg till egen samling',
   ownerCollection: 'Williams samling',
   age: 'Ålder',
