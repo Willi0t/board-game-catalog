@@ -42,11 +42,8 @@ interface GamePickerProps {
   onCriteriaChange: (criteria: PickerCriteria) => void;
   onApply: (games: GameSummary[], mode: PickerMode) => void;
   onRecommend: (ids: string[]) => void;
-  /** The mode to open in; null shows the choice of modes. */
+  /** The mode to open in; null shows the start page with the choice of modes. */
   initialMode: PickerMode | null;
-  /** Whether opening in simple mode cleared choices it does not show. */
-  clearedOnOpen: boolean;
-  onModeChange: (mode: PickerMode) => void;
   openerRef: RefObject<HTMLElement | null>;
   fallbackRef: RefObject<HTMLElement | null>;
 }
@@ -59,8 +56,6 @@ export default function GamePicker({
   onApply,
   onRecommend,
   initialMode,
-  clearedOnOpen,
-  onModeChange,
   openerRef,
   fallbackRef,
 }: GamePickerProps) {
@@ -74,7 +69,7 @@ export default function GamePicker({
   const simple = mode === 'simple';
   const advanced = mode === 'advanced';
   const [step, setStep] = useState(0);
-  const [cleared, setCleared] = useState(clearedOnOpen);
+  const [cleared, setCleared] = useState(false);
   const [playerError, setPlayerError] = useState(false);
   const playerOptionsRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -99,7 +94,6 @@ export default function GamePicker({
       }
     }
     if (next === 'advanced') setStep(0);
-    if (next !== 'ai') onModeChange(next);
     setMode(next);
   };
   const update = (changes: Partial<PickerCriteria>) => {

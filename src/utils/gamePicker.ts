@@ -102,10 +102,6 @@ export function matchPickerGames(
 /** Simple mode asks only for players, difficulty and game type. */
 export type PickerMode = 'simple' | 'advanced';
 
-export function isPickerMode(value: unknown): value is PickerMode {
-  return value === 'simple' || value === 'advanced';
-}
-
 /** Clears the choices that simple mode neither shows nor uses. */
 export function toSimplePickerCriteria(criteria: PickerCriteria): {
   criteria: PickerCriteria;

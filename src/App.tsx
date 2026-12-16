@@ -286,8 +286,6 @@ function Library({
               picker.apply(matches, mode);
             }}
             initialMode={picker.initialMode}
-            clearedOnOpen={picker.clearedOnOpen}
-            onModeChange={picker.chooseMode}
             onRecommend={recommend}
             openerRef={picker.openerRef}
             fallbackRef={libraryRef}
