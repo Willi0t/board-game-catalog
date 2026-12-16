@@ -153,6 +153,7 @@ test('owned collection route filters private details, unowned games and duplicat
         description: 'Text',
         cover: 'https://example.test/cover',
         playersMin: 2,
+        coverTheme: null,
       },
     ],
   });
@@ -267,7 +268,7 @@ test('best player count follows the BGG community poll', async (t) => {
   ].join('')}</items>`;
   t.mock.method(globalThis, 'fetch', async () => new Response(xml));
   const reply = await handleCatalogBgg(
-    new Request('https://example.test/api/catalog-bgg?ids=1,2,3,4,5,6,7'),
+    new Request('https://example.test/api/catalog-bgg?ids=1,2,3,4,5,6,7,8,9'),
     { BGG_API_TOKEN: 'fixture', BGG_BADGE_URL: 'https://example.test/badge' },
   );
   const { games } = await reply.json();
@@ -283,4 +284,103 @@ test('best player count follows the BGG community poll', async (t) => {
       [7, undefined],
     ],
   );
+});
+
+test('game details carry colours worked out from the BGG thumbnail', async (t) => {
+  const { handleCatalogBgg } =
+    await import('../netlify/functions/catalog-bgg.mjs');
+  const { default: jpeg } = await import('jpeg-js');
+  const { encode: encodePng } = await import('fast-png');
+  const env = {
+    BGG_API_TOKEN: 'fixture-token',
+    BGG_BADGE_URL: 'https://example.test/badge',
+  };
+  const solid = (rgba) =>
+    Buffer.from(
+      Array(16 * 12)
+        .fill(rgba)
+        .flat(),
+    );
+  const image = { width: 16, height: 12 };
+  const blue = jpeg.encode({ ...image, data: solid([40, 90, 200, 255]) }).data;
+  const red = encodePng({ ...image, data: solid([200, 40, 50, 255]) });
+  const clear = encodePng({ ...image, data: solid([0, 0, 0, 0]) });
+  // Palette and grey PNGs are converted to RGBA like any other.
+  const indexed = encodePng({
+    ...image,
+    data: new Uint8Array(16 * 12),
+    depth: 8,
+    channels: 1,
+    palette: [[40, 160, 60]],
+  });
+  const grey = encodePng({
+    ...image,
+    data: new Uint16Array(16 * 12).fill(30000),
+    depth: 16,
+    channels: 1,
+  });
+  const thumbnails = {
+    blue: new Response(blue),
+    red: new Response(red),
+    clear: new Response(clear),
+    indexed: new Response(indexed),
+    grey: new Response(grey),
+    broken: new Response('not an image'),
+  };
+  const fetched = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.hostname === 'boardgamegeek.com')
+      return new Response(
+        '<items>' +
+          [
+            'blue',
+            'red',
+            'clear',
+            'broken',
+            'offline',
+            'elsewhere',
+            'indexed',
+            'grey',
+          ]
+            .map(
+              (name, index) =>
+                `<item id="${index + 1}"><image>https://cf.geekdo-images.com/${name}-original</image><thumbnail>https://${name === 'elsewhere' ? 'example.test' : 'cf.geekdo-images.com'}/${name}</thumbnail></item>`,
+            )
+            .join('') +
+          '<item id="9"/></items>',
+      );
+    fetched.push(url);
+    const name = url.split('/').at(-1);
+    if (name === 'offline') throw new TypeError('fetch failed');
+    return thumbnails[name];
+  });
+  const response = await handleCatalogBgg(
+    new Request('https://example.test/api/catalog-bgg?ids=1,2,3,4,5,6,7,8,9'),
+    env,
+  );
+  const { games } = await response.json();
+  const themes = Object.fromEntries(
+    games.map((game) => [game.bggId, game.coverTheme]),
+  );
+  assert.match(themes[1].accent, /^#[0-9a-f]{6}$/);
+  assert.match(themes[2].tint, /^#[0-9a-f]{6}$/);
+  assert.notEqual(themes[1].accent, themes[2].accent);
+  // Pixels without a usable hue, files that are not images, other hosts and
+  // games without a thumbnail keep the default colours.
+  assert.equal(themes[3], null);
+  assert.equal(themes[4], null);
+  assert.equal(themes[6], null);
+  assert.equal(themes[9], null);
+  // A green palette PNG gets a green accent; grey gets a near-neutral one.
+  const [r, g, b] = [1, 3, 5].map((i) =>
+    parseInt(themes[7].accent.slice(i, i + 2), 16),
+  );
+  assert(g > r && g > b);
+  assert.match(themes[8].accent, /^#[0-9a-f]{6}$/);
+  // A thumbnail that could not be fetched is tried again later.
+  assert(!('coverTheme' in games[4]));
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  // Only the small thumbnails are fetched, never the full-size covers.
+  assert(fetched.every((url) => !url.endsWith('-original')));
+  assert(!fetched.some((url) => url.includes('example.test')));
 });
