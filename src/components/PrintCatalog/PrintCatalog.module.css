@@ -154,10 +154,11 @@
 
 .mosaicEdge {
   /* Use covers from the first row that cannot fit on this page. */
+  --edge-fraction: 0.2;
   --show-edge: max(0, calc(1 - abs(var(--visible-rows) - var(--source-row))));
   position: relative;
   flex: 0 1 0px;
-  flex: calc(0.078 * var(--show-edge)) 1 0px;
+  flex: calc(0.78 * var(--edge-fraction) * var(--show-edge)) 1 0px;
   margin-inline-start: calc(var(--mosaic-gap) * var(--show-edge));
   overflow: hidden;
 }
@@ -171,7 +172,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  inline-size: 1000%;
+  inline-size: calc(100% / var(--edge-fraction));
 }
 
 .mosaicEdge[data-side='left'] > .mosaicTile {
