@@ -25,7 +25,7 @@ export default function GameBanner({
     <GameImage
       image={getHeroImage(game, t)}
       blurredBackdrop
-      coverFill={game.heroFromCover}
+      cropToBanner={game.heroFromCover}
       className={className}
       placeholderLabel={t('placeholderUpper')}
       labelClassName={styles.placeholder}

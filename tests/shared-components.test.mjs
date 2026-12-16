@@ -67,7 +67,7 @@ const ExploreNavigation = await component(
   'src/components/ExploreNavigation/ExploreNavigation.tsx',
 );
 const ImageModal = await component('src/components/ImageModal/ImageModal.tsx');
-const { getBannerMask } = await import(
+const { getBannerCrop, getBannerMask } = await import(
   await loadComponent('src/utils/bannerMask.ts')
 );
 const { getCarouselNeighbors } = await import(
@@ -113,6 +113,27 @@ test('banner masks start at the contained image edges, on the axis with visible 
   assert.equal(getBannerMask(400, 300, 800, 600), undefined);
   assert.equal(getBannerMask(0, 300, 800, 600), undefined);
   assert.equal(getBannerMask(400, 300, 0, 0), undefined);
+});
+
+test('banner crops fit the ratio in the box and fade their own edges like a banner', () => {
+  // 1200 × 680 banner, 12:5 crop: full width, centred vertically.
+  assert.deepEqual(getBannerCrop(1200, 680, 12 / 5), {
+    width: 1200,
+    height: 500,
+    mask: 'linear-gradient(to bottom, transparent 0px, #000 6px, #000 494px, transparent 500px)',
+  });
+  // The fade equals the banner mask, shifted to the crop's own top edge.
+  assert.equal(
+    getBannerMask(1200, 680, 2400, 1000),
+    'linear-gradient(to bottom, transparent 90px, #000 96px, #000 584px, transparent 590px)',
+  );
+  assert.deepEqual(getBannerCrop(500, 100, 2), {
+    width: 200,
+    height: 100,
+    mask: 'linear-gradient(to right, transparent 0px, #000 6px, #000 194px, transparent 200px)',
+  });
+  assert.deepEqual(getBannerCrop(240, 100, 2.4), { width: 240, height: 100 });
+  assert.equal(getBannerCrop(0, 100, 2.4), undefined);
 });
 
 test('carousel layers select unique nearest images, including wrapping and small galleries', () => {
@@ -294,7 +315,7 @@ test('desktop and mobile game details show the edition only once and retain expa
   }
 });
 
-test('banners built from an imported cover fill the frame without a blurred backdrop', () => {
+test('banners built from an imported cover are cropped and keep the blurred backdrop', () => {
   const base = { ...games[0], hero: 'cover.jpg', cover: 'cover.jpg' };
   const backdrops = (html) =>
     html.match(/<img[^>]*alt=""[^>]*aria-hidden="true"[^>]*>/g) ?? [];
@@ -305,10 +326,13 @@ test('banners built from an imported cover fill the frame without a blurred back
       game: { ...base, heroFromCover: true },
     });
     const regular = render(view, { ...props, game: base });
-    assert(filled.includes('data-banner-fit="cover"'));
+    assert(filled.includes('data-banner-fit="crop"'));
     assert(!regular.includes('data-banner-fit'));
-    assert(backdrops(regular).some((img) => img.includes('src="cover.jpg"')));
-    assert(!backdrops(filled).some((img) => img.includes('src="cover.jpg"')));
+    for (const html of [filled, regular])
+      assert(backdrops(html).some((img) => img.includes('src="cover.jpg"')));
+    // The full-size cover is cropped to the catalog's 12:5 banner ratio.
+    assert.match(filled, /<img[^>]*aspect-ratio:2\.4[^>]*src="cover\.jpg"/);
+    assert.doesNotMatch(regular, /aspect-ratio:2\.4/);
   }
 });
 
