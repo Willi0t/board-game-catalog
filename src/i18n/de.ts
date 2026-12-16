@@ -300,6 +300,51 @@ export const messages = {
     'Von epischen Abenteuern und strategischen Herausforderungen bis zu schnellen Kartenspielen und unvergesslichen Momenten am Spieltisch.\n\nDieser Katalog versammelt meine persönliche Brettspielsammlung, sorgfältig zusammengestellt, damit du dein nächstes Lieblingsspiel entdeckst.\n\nOb du eine kompetitive Herausforderung, ein kooperatives Abenteuer oder einfach einen schönen Abend mit Freunden suchst – hier ist für alle etwas dabei.',
   coverExplore: 'Entdecke die ganze Sammlung online',
   coverNameLine: '{0} · Ausgabe {1}',
+  coverCustomize: 'Titelseite anpassen',
+  coverFront: 'Vorderseite',
+  coverBack: 'Rückseite',
+  coverPreviewSide: 'Seite zeigen',
+  coverHeading: 'Titel',
+  coverSubtitleField: 'Untertitel',
+  coverImages: 'Bilder',
+  coverImagesHelp:
+    'Klicke auf ein Sechseck in der Vorschau oder wähle unten ein Spiel für einen Platz.',
+  coverSlot: 'Platz {0}',
+  coverSlotBanner: 'Platz {0}: {1} (Banner)',
+  coverSlotCover: 'Platz {0}: {1} (Cover)',
+  coverChooseGame: 'Spiel für Platz {0} wählen',
+  coverChange: 'Ändern',
+  coverImageFor: 'Bild für Platz {0}',
+  coverBanner: 'Banner',
+  coverCoverImage: 'Cover',
+  coverOneImage:
+    'Dieses Spiel hat nur ein Bild, deshalb wird das Cover verwendet.',
+  coverResetSlot: 'Platz {0} zurücksetzen',
+  coverReset: 'Zurücksetzen',
+  coverMissing:
+    'Das für Platz {0} gewählte Spiel ist nicht mehr in der Auswahl, deshalb wird das Standardspiel verwendet.',
+  coverMissingMany:
+    'Die für die Plätze {0} gewählten Spiele sind nicht mehr in der Auswahl, deshalb werden die Standardspiele verwendet.',
+  coverBodyField: 'Fließtext',
+  coverBodyHelp: 'Lass zwischen Absätzen eine Leerzeile.',
+  coverNameLineField: 'Namenszeile',
+  coverBottomRowNote:
+    'Die vier Spiele unten sind die unterste Reihe der Vorderseite (Plätze 11–14) und ändern sich mit ihr.',
+  coverResetAll: 'Auf Standard zurücksetzen',
+  coverResetConfirm:
+    'Die ganze Titelseite auf den Standard zurücksetzen? Deine Änderungen gehen verloren.',
+  coverResetConfirmButton: 'Ja, zurücksetzen',
+  coverKeep: 'Abbrechen',
+  coverPickerSearch: 'Spiele suchen',
+  coverPickerEmpty: 'Keine Spiele passen zur Suche.',
+  coverPickerClose: 'Spielauswahl schließen',
+  coverPickerCurrent: 'Gewählt',
+  coverStorageFailed:
+    'Die Einstellungen der Titelseite können in diesem Browser nicht gespeichert werden. Deine Änderungen gelten, bis der Druckkatalog geschlossen wird.',
+  coverSharedNotSaved:
+    'Änderungen an der Titelseite einer geteilten Sammlung werden nicht gespeichert.',
+  coverSavedHere:
+    'Änderungen werden für diese Sammlung in diesem Browser gespeichert.',
   catalogTitle: 'Brettspielkatalog',
   catalogOwned: 'Spiele im Besitz',
   catalogVisible: 'Aktuelle Auswahl',

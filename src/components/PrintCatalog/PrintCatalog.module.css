@@ -113,6 +113,50 @@
   margin: 0;
 }
 
+.coverStart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding-inline: 56px;
+}
+
+.coverActions {
+  display: grid;
+  gap: 8px;
+  max-width: 220px;
+}
+
+.coverActions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #cbc4c1;
+  border-radius: 8px;
+  background: white;
+  color: #353539;
+  font-weight: 600;
+}
+
+.coverActions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.coverActions button:disabled {
+  opacity: 0.55;
+}
+
+.coverActions p {
+  margin: 0;
+  color: #665f5a;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .scope {
   composes: group from '../PickerOption/PickerOption.module.css';
   margin-block-end: 16px;

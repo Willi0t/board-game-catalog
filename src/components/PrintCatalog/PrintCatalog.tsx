@@ -30,11 +30,16 @@ import {
   type BggGame,
 } from './catalogPages';
 import { BackCover, FrontCover } from './PrintCover';
+import CoverEditor, { type CoverTexts } from './CoverEditor';
+import editorStyles from './CoverEditor.module.css';
+import { coverOwnerName, parseCoverUrl } from '../../utils/printCover';
 import {
-  coverOwnerName,
-  defaultCoverSlots,
-  parseCoverUrl,
-} from '../../utils/printCover';
+  coverSettingsKey,
+  readCoverSettings,
+  resolveCoverSlots,
+  saveCoverSettings,
+  type CoverSettings,
+} from '../../utils/coverSettings';
 import { collectionShareUrl } from '../../utils/collections';
 import styles from './PrintCatalog.module.css';
 
@@ -130,7 +135,7 @@ export default function PrintCatalog({
   onClose,
 }: PrintCatalogProps) {
   const { language, t } = useLanguage();
-  const [view, setView] = useState<'start' | 'preview'>('start');
+  const [view, setView] = useState<'start' | 'preview' | 'editor'>('start');
   const [scope, setScope] = useState<Scope>(collection ? 'collection' : 'all');
   const [bgg, setBgg] = useState<ReadonlyMap<string, BggGame>>(
     () => progress?.bgg ?? new Map(),
@@ -139,14 +144,16 @@ export default function PrintCatalog({
     () => progress?.unmatched ?? new Map(),
   );
   const close = () => onClose({ bgg, unmatched });
-  const returnToPreview = useRef(false);
+  // The start page's button to focus on returning from another view.
+  const returnFrom = useRef<'preview' | 'editor'>(undefined);
   const back = () => {
-    returnToPreview.current = true;
+    returnFrom.current = view === 'start' ? undefined : view;
     setView('start');
   };
-  // Escape and the backdrop go back from the preview and close the start page.
+  // Escape and the backdrop go back from the preview and the editor, and
+  // close the start page.
   const dialog = useModalDialog({
-    onClose: view === 'preview' ? back : close,
+    onClose: view === 'start' ? close : back,
     openerRef,
     fallbackRef,
   });
@@ -164,6 +171,22 @@ export default function PrintCatalog({
   const startTitle = useRef<HTMLHeadingElement>(null);
   const previewTitle = useRef<HTMLHeadingElement>(null);
   const previewButton = useRef<HTMLButtonElement>(null);
+  const customizeButton = useRef<HTMLButtonElement>(null);
+  const editorTitle = useRef<HTMLHeadingElement>(null);
+  const editorTitleId = useId();
+  // Cover settings are kept per collection; a shared link's only for now.
+  const settingsKey = coverSettingsKey(collectionKey);
+  const [cover, setCover] = useState(() => {
+    const saved = settingsKey ? readCoverSettings(settingsKey) : {};
+    return { settings: saved ?? {}, storageFailed: saved === undefined };
+  });
+  const updateCover = (settings: CoverSettings) =>
+    setCover({
+      settings,
+      storageFailed: settingsKey
+        ? !saveCoverSettings(settingsKey, settings)
+        : false,
+    });
   const titleId = useId();
   const descriptionId = useId();
   const previewTitleId = useId();
@@ -235,7 +258,7 @@ export default function PrintCatalog({
     collection && (scope === 'collection' || scope === 'visible')
       ? collection
       : null;
-  const coverSlots = defaultCoverSlots(selected);
+  const coverSlots = resolveCoverSlots(selected, cover.settings);
   // Imported and shared collections link to themselves, so that whoever
   // scans the code sees the same games.
   const coverLink = parseCoverUrl(
@@ -244,18 +267,39 @@ export default function PrintCatalog({
       ? collectionShareUrl(inCollection)
       : location.origin + '/',
   );
-  const nameLine = t(
-    'coverNameLine',
-    coverOwnerName(inCollection, t('ownerCollection')),
-    String(new Date().getFullYear()),
-  );
+  const coverDefaults: CoverTexts = {
+    title: t('coverTitle'),
+    subtitle: t('coverSubtitle'),
+    backTitle: t('coverBackTitle'),
+    backBody: t('coverBackBody'),
+    nameLine: t(
+      'coverNameLine',
+      coverOwnerName(inCollection, t('ownerCollection')),
+      String(new Date().getFullYear()),
+    ),
+  };
+  const coverTexts: CoverTexts = {
+    title: cover.settings.title ?? coverDefaults.title,
+    subtitle: cover.settings.subtitle ?? coverDefaults.subtitle,
+    backTitle: cover.settings.backTitle ?? coverDefaults.backTitle,
+    backBody: cover.settings.backBody ?? coverDefaults.backBody,
+    nameLine: cover.settings.nameLine ?? coverDefaults.nameLine,
+  };
   const frontCover = (
     <FrontCover
-      slots={coverSlots}
-      title={t('coverTitle')}
-      subtitle={t('coverSubtitle')}
+      slots={coverSlots.slots}
+      title={coverTexts.title}
+      subtitle={coverTexts.subtitle}
     />
   );
+  const missingNotice =
+    coverSlots.missing.length > 0 &&
+    t(
+      coverSlots.missing.length === 1 ? 'coverMissing' : 'coverMissingMany',
+      new Intl.ListFormat(language).format(
+        coverSlots.missing.map((index) => String(index + 1)),
+      ),
+    );
   const bggAvailable = badge !== null && !bggMissing;
   const busy = loading || printing;
   const numbers = new Intl.NumberFormat(language);
@@ -266,7 +310,10 @@ export default function PrintCatalog({
     if (view === 'preview') {
       dialog.ref.current?.scrollTo({ top: 0, behavior: 'instant' });
       previewTitle.current?.focus({ preventScroll: true });
-    } else if (returnToPreview.current) previewButton.current?.focus();
+    } else if (view === 'editor')
+      editorTitle.current?.focus({ preventScroll: true });
+    else if (returnFrom.current === 'preview') previewButton.current?.focus();
+    else if (returnFrom.current === 'editor') customizeButton.current?.focus();
     else startTitle.current?.focus({ preventScroll: true });
   }, [view, dialog.ref]);
 
@@ -531,9 +578,19 @@ export default function PrintCatalog({
         else close();
       }}
       className={`${styles.printRoot} ${
-        view === 'preview' ? styles.catalog : welcomeStyles.dialog
+        view === 'preview'
+          ? styles.catalog
+          : view === 'editor'
+            ? editorStyles.dialog
+            : welcomeStyles.dialog
       }`}
-      aria-labelledby={view === 'preview' ? previewTitleId : titleId}
+      aria-labelledby={
+        view === 'preview'
+          ? previewTitleId
+          : view === 'editor'
+            ? editorTitleId
+            : titleId
+      }
       aria-describedby={view === 'start' ? descriptionId : undefined}
     >
       {view === 'start' ? (
@@ -541,8 +598,22 @@ export default function PrintCatalog({
           className={styles.screenOnly}
           bannerClassName={styles.coverBanner}
           banner={
-            <div className={styles.coverThumbnail} aria-hidden="true" inert>
-              {frontCover}
+            <div className={styles.coverStart}>
+              <div className={styles.coverThumbnail} aria-hidden="true" inert>
+                {frontCover}
+              </div>
+              <div className={styles.coverActions}>
+                <button
+                  ref={customizeButton}
+                  type="button"
+                  disabled={!selected.length}
+                  onClick={() => setView('editor')}
+                >
+                  <Icon name="pencil" size={16} />
+                  {t('coverCustomize')}
+                </button>
+                {missingNotice && <p>{missingNotice}</p>}
+              </div>
             </div>
           }
           closeLabel={t('closeCatalog')}
@@ -591,7 +662,6 @@ export default function PrintCatalog({
               type="button"
               disabled={!selected.length}
               onClick={() => {
-                returnToPreview.current = false;
                 setView('preview');
               }}
             >
@@ -600,6 +670,31 @@ export default function PrintCatalog({
             {printButton(welcomeStyles.primary)}
           </div>
         </WelcomePanel>
+      ) : view === 'editor' ? (
+        <div className={`${styles.screenOnly} ${editorStyles.root}`}>
+          <CoverEditor
+            games={selected}
+            settings={cover.settings}
+            onChange={updateCover}
+            slots={coverSlots}
+            texts={coverTexts}
+            defaults={coverDefaults}
+            link={coverLink}
+            notice={
+              cover.storageFailed
+                ? { text: t('coverStorageFailed'), alert: true }
+                : {
+                    text: t(
+                      settingsKey ? 'coverSavedHere' : 'coverSharedNotSaved',
+                    ),
+                    alert: false,
+                  }
+            }
+            titleId={editorTitleId}
+            titleRef={editorTitle}
+            onBack={back}
+          />
+        </div>
       ) : (
         <div className={styles.previewBar}>
           <button type="button" onClick={back}>
@@ -631,11 +726,11 @@ export default function PrintCatalog({
             />
           ))}
           <BackCover
-            slots={coverSlots}
-            title={t('coverBackTitle')}
-            body={t('coverBackBody')}
+            slots={coverSlots.slots}
+            title={coverTexts.backTitle}
+            body={coverTexts.backBody}
             link={coverLink}
-            nameLine={nameLine}
+            nameLine={coverTexts.nameLine}
           />
         </div>
       )}
