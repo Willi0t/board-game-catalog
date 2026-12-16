@@ -145,6 +145,7 @@ export const messages = {
   closePicker: 'Stäng spelväljaren',
   suggestedReplies: 'Svarsförslag',
   difficultyConflict: 'Svårighet: {0}',
+  complexity: 'Komplexitet',
   difficulty: 'Svårighetsgrad',
   difficultyAny: 'Svårighetsnivå (minst en)',
   group: 'Sällskap',

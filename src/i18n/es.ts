@@ -149,6 +149,7 @@ export const messages = {
   closePicker: 'Cerrar el selector de juegos',
   suggestedReplies: 'Respuestas sugeridas',
   difficultyConflict: 'Dificultad: {0}',
+  complexity: 'Complejidad',
   difficulty: 'Dificultad',
   difficultyAny: 'Dificultad (al menos un nivel)',
   group: 'Grupo',

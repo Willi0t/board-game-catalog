@@ -151,6 +151,7 @@ export const messages = {
   closePicker: 'Spielauswahl schließen',
   suggestedReplies: 'Antwortvorschläge',
   difficultyConflict: 'Komplexität: {0}',
+  complexity: 'Komplexität',
   difficulty: 'Komplexität',
   difficultyAny: 'Komplexität (mindestens eine Stufe)',
   group: 'Spielrunde',

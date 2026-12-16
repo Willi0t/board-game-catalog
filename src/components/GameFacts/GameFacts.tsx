@@ -15,11 +15,14 @@ function difficultyColor(weight: number) {
 export default function GameFacts({
   game,
   showCardHeaderFacts = false,
+  printLayout = false,
 }: {
   game: Game;
   showCardHeaderFacts?: boolean;
+  printLayout?: boolean;
 }) {
   const { t, language } = useLanguage();
+  const headerHasFacts = showCardHeaderFacts || printLayout;
   const players =
     game.playersMin == null || game.playersMax == null
       ? t('unknown')
@@ -30,13 +33,10 @@ export default function GameFacts({
     values
       ?.map((value) => value.trim())
       .filter(Boolean)
-      .slice(0, showCardHeaderFacts ? 2 : undefined)
+      .slice(0, headerHasFacts ? 2 : undefined)
       .join(', ');
   const info = [
-    [
-      t('publicationYear'),
-      showCardHeaderFacts ? undefined : game.publishedYear,
-    ],
+    [t('publicationYear'), headerHasFacts ? undefined : game.publishedYear],
     [t('publisher'), formatCredits(game.publishers)],
     [t('designer'), formatCredits(game.designers)],
     [t('illustrator'), formatCredits(game.artists)],
@@ -46,9 +46,9 @@ export default function GameFacts({
     .filter(Boolean)
     .join(', ');
   return (
-    <div className={styles.panel}>
+    <div className={printLayout ? styles.printFacts : styles.panel}>
       <dl className={styles.facts}>
-        {!showCardHeaderFacts && (
+        {!headerHasFacts && (
           <div>
             <dt>{t('players')}</dt>
             <dd>{players}</dd>
@@ -59,7 +59,7 @@ export default function GameFacts({
           <dd>{game.bestWith ?? t('unknown')}</dd>
         </div>
         <div>
-          <dt>{t('difficulty')}</dt>
+          <dt>{t(printLayout ? 'complexity' : 'difficulty')}</dt>
           <dd>
             {game.weight == null ? (
               t('unknown')
@@ -101,8 +101,8 @@ export default function GameFacts({
             )}
           </dd>
         </div>
-        {!showCardHeaderFacts && <BggRating value={game.bggRating} />}
-        {game.minutes != null && (
+        {!headerHasFacts && <BggRating value={game.bggRating} />}
+        {!printLayout && game.minutes != null && (
           <div>
             <dt>{t('playTime')}</dt>
             <dd>
@@ -110,7 +110,7 @@ export default function GameFacts({
             </dd>
           </div>
         )}
-        {game.minimumAge != null && (
+        {!printLayout && game.minimumAge != null && (
           <div>
             <dt>{t('age')}</dt>
             <dd>{t('minimumAge', game.minimumAge)}</dd>
@@ -127,7 +127,7 @@ export default function GameFacts({
               </div>
             ))}
             {themes && (
-              <div className={showCardHeaderFacts ? styles.themes : undefined}>
+              <div className={headerHasFacts ? styles.themes : undefined}>
                 <dt>{t('theme')}</dt>
                 <dd>{themes}</dd>
               </div>

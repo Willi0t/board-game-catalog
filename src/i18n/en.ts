@@ -144,6 +144,7 @@ export const messages = {
   closePicker: 'Close game picker',
   suggestedReplies: 'Suggested replies',
   difficultyConflict: 'Complexity: {0}',
+  complexity: 'Complexity',
   difficulty: 'Complexity',
   difficultyAny: 'Complexity (at least one)',
   group: 'Group',
