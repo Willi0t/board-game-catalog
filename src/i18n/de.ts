@@ -300,7 +300,7 @@ export const messages = {
     'Von epischen Abenteuern und strategischen Herausforderungen bis zu schnellen Kartenspielen und unvergesslichen Momenten am Spieltisch.\n\nDieser Katalog versammelt meine persönliche Brettspielsammlung, sorgfältig zusammengestellt, damit du dein nächstes Lieblingsspiel entdeckst.\n\nOb du eine kompetitive Herausforderung, ein kooperatives Abenteuer oder einfach einen schönen Abend mit Freunden suchst – hier ist für alle etwas dabei.',
   coverExplore: 'Entdecke die ganze Sammlung online',
   coverNameLine: '{0} · Ausgabe {1}',
-  coverQrLabel: 'NETLIFY-PROJEKTÜBERSICHT',
+  coverQrLabel: 'SCANNEN UND ENTDECKEN',
   coverStaticNote:
     'Das Standardcover wird verwendet, bis Sie hier etwas ändern.',
   coverFrontAlt: 'Vorderseite des Katalogs: Spelhyllan, Brettspielkatalog',

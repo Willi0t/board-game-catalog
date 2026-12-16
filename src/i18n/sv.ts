@@ -290,7 +290,7 @@ export const messages = {
     'Från episka äventyr och strategiska utmaningar till snabba kortspel och oförglömliga stunder runt bordet.\n\nDen här katalogen samlar min personliga brädspelssamling, noga utvald för att hjälpa dig att hitta ditt nästa favoritspel.\n\nOavsett om du letar efter en utmaning att tävla i, ett äventyr att klara tillsammans eller bara en härlig kväll med vänner finns det något här för alla.',
   coverExplore: 'Utforska hela samlingen på nätet',
   coverNameLine: '{0} · Utgåva {1}',
-  coverQrLabel: 'NETLIFY-PROJEKTÖVERSIKT',
+  coverQrLabel: 'SKANNA OCH UTFORSKA',
   coverStaticNote: 'Standardomslaget används tills du ändrar något här.',
   coverFrontAlt: 'Katalogens framsida: Spelhyllan, brädspelskatalog',
   coverBackAlt: 'Katalogens baksida: Varje spel berättar en historia.',

@@ -300,7 +300,7 @@ export const messages = {
     'Desde aventuras épicas y desafíos estratégicos hasta juegos de cartas rápidos y momentos inolvidables alrededor de la mesa.\n\nEste catálogo reúne mi colección personal de juegos de mesa, cuidadosamente seleccionada para ayudarte a descubrir tu próximo juego favorito.\n\nTanto si buscas un desafío competitivo como una aventura cooperativa o simplemente una gran noche con amigos, aquí hay algo para todos.',
   coverExplore: 'Explora toda la colección en línea',
   coverNameLine: '{0} · Edición {1}',
-  coverQrLabel: 'RESUMEN DEL PROYECTO EN NETLIFY',
+  coverQrLabel: 'ESCANEA PARA EXPLORAR',
   coverStaticNote: 'Se usa la portada estándar hasta que cambies algo aquí.',
   coverFrontAlt: 'Portada del catálogo: Spelhyllan, catálogo de juegos de mesa',
   coverBackAlt: 'Contraportada del catálogo: cada juego cuenta una historia.',

@@ -287,7 +287,7 @@ export const messages = {
     'From epic adventures and strategic challenges to quick card games and unforgettable moments around the table.\n\nThis catalogue brings together my personal board game collection, carefully curated to help you discover your next favourite game.\n\nWhether you’re looking for a competitive challenge, a cooperative adventure or simply a great evening with friends, there’s something here for everyone.',
   coverExplore: 'Explore the full collection online',
   coverNameLine: '{0} · {1} Edition',
-  coverQrLabel: 'NETLIFY PROJECT OVERVIEW',
+  coverQrLabel: 'SCAN TO EXPLORE',
   coverStaticNote:
     'The standard cover is used until you change something here.',
   coverFrontAlt: 'The catalog’s front cover: Spelhyllan, board game catalog',

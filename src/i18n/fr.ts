@@ -303,7 +303,7 @@ export const messages = {
     'Des aventures épiques et des défis stratégiques aux jeux de cartes rapides et aux moments inoubliables autour de la table.\n\nCe catalogue rassemble ma collection personnelle de jeux de société, choisie avec soin pour vous aider à découvrir votre prochain jeu préféré.\n\nQue vous cherchiez un défi compétitif, une aventure coopérative ou simplement une belle soirée entre amis, il y en a pour tous les goûts.',
   coverExplore: 'Découvrez toute la collection en ligne',
   coverNameLine: '{0} · Édition {1}',
-  coverQrLabel: 'APERÇU DU PROJET NETLIFY',
+  coverQrLabel: 'SCANNEZ POUR EXPLORER',
   coverStaticNote:
     'La couverture standard est utilisée tant que vous ne modifiez rien ici.',
   coverFrontAlt:
