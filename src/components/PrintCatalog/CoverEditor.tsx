@@ -2,6 +2,7 @@ import { useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { Game } from '../../types/game';
 import {
+  withCoverQr,
   withCoverSlot,
   withCoverText,
   type CoverSettings,
@@ -28,10 +29,17 @@ interface CoverEditorProps {
   texts: CoverTexts;
   defaults: CoverTexts;
   link?: URL;
-  /** Extra content of the back cover, such as the QR code. */
-  backExtra?: ReactNode;
-  /** Settings of the back cover that come before the name line. */
-  backSettings?: ReactNode;
+  /** The back cover's QR code, when it has one. */
+  qrCode: ReactNode;
+  qr: {
+    shown: boolean;
+    /** The address typed is not a valid http(s) address. */
+    invalid: boolean;
+    tooLong: boolean;
+    dense: boolean;
+    /** The default address is the collection's share link. */
+    shareDefault: boolean;
+  };
   notice?: { text: string; alert: boolean };
   titleId: string;
   titleRef: RefObject<HTMLHeadingElement | null>;
@@ -46,8 +54,8 @@ export default function CoverEditor({
   texts,
   defaults,
   link,
-  backExtra,
-  backSettings,
+  qrCode,
+  qr,
   notice,
   titleId,
   titleRef,
@@ -145,7 +153,7 @@ export default function CoverEditor({
         body={texts.backBody}
         link={link}
         nameLine={texts.nameLine}
-        qr={backExtra}
+        qr={qrCode}
       />
     );
 
@@ -388,7 +396,51 @@ export default function CoverEditor({
               t('coverBodyHelp'),
               true,
             )}
-            {backSettings}
+            <h3 className={styles.groupHeading}>{t('coverQr')}</h3>
+            <div className={styles.field}>
+              <label htmlFor={field('qrUrl')}>{t('coverQrUrl')}</label>
+              <input
+                id={field('qrUrl')}
+                type="url"
+                inputMode="url"
+                autoComplete="url"
+                spellCheck={false}
+                value={texts.qrUrl}
+                aria-invalid={qr.invalid}
+                aria-describedby={`${field('qrUrl')}-help ${field('qrUrl')}-error`}
+                onChange={(event) => setText('qrUrl', event.target.value)}
+              />
+              <p className={styles.help} id={`${field('qrUrl')}-help`}>
+                {t(
+                  qr.shareDefault
+                    ? 'coverUrlDefaultShare'
+                    : 'coverUrlDefaultSite',
+                )}
+              </p>
+              <p
+                className={styles.error}
+                id={`${field('qrUrl')}-error`}
+                role="alert"
+              >
+                {qr.invalid && t('coverQrUrlInvalid')}
+              </p>
+            </div>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={qr.shown}
+                onChange={(event) =>
+                  onChange(withCoverQr(settings, event.target.checked))
+                }
+              />
+              {t('coverQrShow')}
+            </label>
+            {qr.shown && (qr.tooLong || qr.dense) && (
+              <p className={styles.missing} role="status">
+                {t(qr.tooLong ? 'coverQrTooLong' : 'coverQrDense')}
+              </p>
+            )}
+            {qr.shown && textField('qrLabel', t('coverQrLabelField'))}
             {textField('nameLine', t('coverNameLineField'))}
             <p className={styles.help}>{t('coverBottomRowNote')}</p>
           </fieldset>

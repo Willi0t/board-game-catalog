@@ -22,6 +22,7 @@ const {
   readCoverSettings,
   resolveCoverSlots,
   saveCoverSettings,
+  withCoverQr,
   withCoverSlot,
   withCoverText,
 } = await load('src/utils/coverSettings.ts');
@@ -134,4 +135,15 @@ test('a chosen game missing from the selection falls back to the default', () =>
   assert.equal(slots[0].game.id, 'game-0');
   assert.equal(slots[0].custom, false);
   assert.equal(slots[3].game.id, 'game-1');
+});
+
+test('the QR code is shown unless it was turned off', () => {
+  const off = withCoverQr({ qrLabel: 'Skanna' }, false);
+  assert.deepEqual(off, { qrLabel: 'Skanna', qr: false });
+  assert.deepEqual(withCoverQr(off, true), { qrLabel: 'Skanna' });
+  assert.deepEqual(
+    parseCoverSettings({ qr: 'no', qrUrl: 'https://example.org/' }),
+    { qrUrl: 'https://example.org/' },
+  );
+  assert.deepEqual(parseCoverSettings({ qr: false }), { qr: false });
 });

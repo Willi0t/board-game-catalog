@@ -300,6 +300,23 @@ export const messages = {
     'Desde aventuras épicas y desafíos estratégicos hasta juegos de cartas rápidos y momentos inolvidables alrededor de la mesa.\n\nEste catálogo reúne mi colección personal de juegos de mesa, cuidadosamente seleccionada para ayudarte a descubrir tu próximo juego favorito.\n\nTanto si buscas un desafío competitivo como una aventura cooperativa o simplemente una gran noche con amigos, aquí hay algo para todos.',
   coverExplore: 'Explora toda la colección en línea',
   coverNameLine: '{0} · Edición {1}',
+  coverQrLabel: 'RESUMEN DEL PROYECTO EN NETLIFY',
+  coverQrLabelCollection: 'ESCANEA PARA VER LA COLECCIÓN',
+  coverQr: 'Enlace y código QR',
+  coverQrShow: 'Mostrar código QR',
+  coverQrUrl: 'Dirección',
+  coverUrlDefaultSite:
+    'El enlace y el código QR llevan a esta dirección. Por defecto es la dirección del sitio.',
+  coverUrlDefaultShare:
+    'El enlace y el código QR llevan a esta dirección. Por defecto es el enlace para compartir la colección, así quien lo escanee ve la misma colección.',
+  coverQrUrlInvalid:
+    'Escribe una dirección válida que empiece por http:// o https://. Mientras tanto se usa la dirección predeterminada.',
+  coverQrLabelField: 'Etiqueta bajo el código',
+  coverQrDense:
+    'La dirección es larga, así que el código es denso y puede costar escanearlo. Una dirección más corta da un código más claro.',
+  coverQrTooLong:
+    'La dirección es demasiado larga para un código QR, así que no se muestra ningún código.',
+  coverQrAlt: 'Código QR para {0}',
   coverCustomize: 'Personalizar portada',
   coverFront: 'Portada',
   coverBack: 'Contraportada',

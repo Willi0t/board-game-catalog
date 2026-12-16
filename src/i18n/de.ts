@@ -300,6 +300,23 @@ export const messages = {
     'Von epischen Abenteuern und strategischen Herausforderungen bis zu schnellen Kartenspielen und unvergesslichen Momenten am Spieltisch.\n\nDieser Katalog versammelt meine persönliche Brettspielsammlung, sorgfältig zusammengestellt, damit du dein nächstes Lieblingsspiel entdeckst.\n\nOb du eine kompetitive Herausforderung, ein kooperatives Abenteuer oder einfach einen schönen Abend mit Freunden suchst – hier ist für alle etwas dabei.',
   coverExplore: 'Entdecke die ganze Sammlung online',
   coverNameLine: '{0} · Ausgabe {1}',
+  coverQrLabel: 'NETLIFY-PROJEKTÜBERSICHT',
+  coverQrLabelCollection: 'SCANNEN, UM DIE SAMMLUNG ZU SEHEN',
+  coverQr: 'Link und QR-Code',
+  coverQrShow: 'QR-Code zeigen',
+  coverQrUrl: 'Adresse',
+  coverUrlDefaultSite:
+    'Link und QR-Code führen zu dieser Adresse. Standardmäßig ist es die Adresse der Website.',
+  coverUrlDefaultShare:
+    'Link und QR-Code führen zu dieser Adresse. Standardmäßig ist es der Freigabelink der Sammlung, damit alle, die ihn scannen, dieselbe Sammlung sehen.',
+  coverQrUrlInvalid:
+    'Gib eine gültige Adresse ein, die mit http:// oder https:// beginnt. Bis dahin wird die Standardadresse verwendet.',
+  coverQrLabelField: 'Beschriftung unter dem Code',
+  coverQrDense:
+    'Die Adresse ist lang, deshalb ist der Code dicht und lässt sich vielleicht schwer scannen. Eine kürzere Adresse ergibt einen klareren Code.',
+  coverQrTooLong:
+    'Die Adresse ist zu lang für einen QR-Code, deshalb wird kein Code gezeigt.',
+  coverQrAlt: 'QR-Code für {0}',
   coverCustomize: 'Titelseite anpassen',
   coverFront: 'Vorderseite',
   coverBack: 'Rückseite',

@@ -303,6 +303,23 @@ export const messages = {
     'Des aventures épiques et des défis stratégiques aux jeux de cartes rapides et aux moments inoubliables autour de la table.\n\nCe catalogue rassemble ma collection personnelle de jeux de société, choisie avec soin pour vous aider à découvrir votre prochain jeu préféré.\n\nQue vous cherchiez un défi compétitif, une aventure coopérative ou simplement une belle soirée entre amis, il y en a pour tous les goûts.',
   coverExplore: 'Découvrez toute la collection en ligne',
   coverNameLine: '{0} · Édition {1}',
+  coverQrLabel: 'APERÇU DU PROJET NETLIFY',
+  coverQrLabelCollection: 'SCANNEZ POUR VOIR LA COLLECTION',
+  coverQr: 'Lien et code QR',
+  coverQrShow: 'Afficher le code QR',
+  coverQrUrl: 'Adresse',
+  coverUrlDefaultSite:
+    'Le lien et le code QR mènent à cette adresse. Par défaut, c’est l’adresse du site.',
+  coverUrlDefaultShare:
+    'Le lien et le code QR mènent à cette adresse. Par défaut, c’est le lien de partage de la collection : qui le scanne voit la même collection.',
+  coverQrUrlInvalid:
+    'Saisissez une adresse valide commençant par http:// ou https://. En attendant, l’adresse par défaut est utilisée.',
+  coverQrLabelField: 'Légende sous le code',
+  coverQrDense:
+    'L’adresse est longue : le code est dense et peut être difficile à scanner. Une adresse plus courte donne un code plus net.',
+  coverQrTooLong:
+    'L’adresse est trop longue pour un code QR : aucun code n’est affiché.',
+  coverQrAlt: 'Code QR vers {0}',
   coverCustomize: 'Personnaliser la couverture',
   coverFront: 'Recto',
   coverBack: 'Verso',

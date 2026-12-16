@@ -29,7 +29,8 @@ import {
   PrintCard,
   type BggGame,
 } from './catalogPages';
-import { BackCover, FrontCover } from './PrintCover';
+import { BackCover, CoverQr, FrontCover } from './PrintCover';
+import { denseQrSize, makeQr } from '../../utils/qrCode';
 import CoverEditor, { type CoverTexts } from './CoverEditor';
 import editorStyles from './CoverEditor.module.css';
 import { coverOwnerName, parseCoverUrl } from '../../utils/printCover';
@@ -261,17 +262,20 @@ export default function PrintCatalog({
   const coverSlots = resolveCoverSlots(selected, cover.settings);
   // Imported and shared collections link to themselves, so that whoever
   // scans the code sees the same games.
-  const coverLink = parseCoverUrl(
-    inCollection &&
-      (inCollection.bggOnly !== undefined || collectionKey === 'shared')
+  const linksToCollection =
+    !!inCollection &&
+    (inCollection.bggOnly !== undefined || collectionKey === 'shared');
+  const defaultUrl =
+    inCollection && linksToCollection
       ? collectionShareUrl(inCollection)
-      : location.origin + '/',
-  );
+      : location.origin + '/';
   const coverDefaults: CoverTexts = {
     title: t('coverTitle'),
     subtitle: t('coverSubtitle'),
     backTitle: t('coverBackTitle'),
     backBody: t('coverBackBody'),
+    qrUrl: defaultUrl,
+    qrLabel: t(linksToCollection ? 'coverQrLabelCollection' : 'coverQrLabel'),
     nameLine: t(
       'coverNameLine',
       coverOwnerName(inCollection, t('ownerCollection')),
@@ -283,8 +287,19 @@ export default function PrintCatalog({
     subtitle: cover.settings.subtitle ?? coverDefaults.subtitle,
     backTitle: cover.settings.backTitle ?? coverDefaults.backTitle,
     backBody: cover.settings.backBody ?? coverDefaults.backBody,
+    qrUrl: cover.settings.qrUrl ?? coverDefaults.qrUrl,
+    qrLabel: cover.settings.qrLabel ?? coverDefaults.qrLabel,
     nameLine: cover.settings.nameLine ?? coverDefaults.nameLine,
   };
+  // An address that is not valid yet gives way to the default.
+  const chosenLink = parseCoverUrl(coverTexts.qrUrl);
+  const coverLink = chosenLink ?? parseCoverUrl(defaultUrl);
+  const qrShown = cover.settings.qr !== false;
+  const qrHref = qrShown ? coverLink?.href : undefined;
+  const qrMatrix = useMemo(() => qrHref && makeQr(qrHref), [qrHref]);
+  const coverQr = coverLink && qrMatrix && (
+    <CoverQr qr={qrMatrix} url={coverLink} label={coverTexts.qrLabel} />
+  );
   const frontCover = (
     <FrontCover
       slots={coverSlots.slots}
@@ -680,6 +695,14 @@ export default function PrintCatalog({
             texts={coverTexts}
             defaults={coverDefaults}
             link={coverLink}
+            qrCode={coverQr}
+            qr={{
+              shown: qrShown,
+              invalid: !chosenLink,
+              tooLong: qrShown && !!coverLink && qrMatrix === null,
+              dense: !!qrMatrix && qrMatrix.size > denseQrSize,
+              shareDefault: linksToCollection,
+            }}
             notice={
               cover.storageFailed
                 ? { text: t('coverStorageFailed'), alert: true }
@@ -731,6 +754,7 @@ export default function PrintCatalog({
             body={coverTexts.backBody}
             link={coverLink}
             nameLine={coverTexts.nameLine}
+            qr={coverQr}
           />
         </div>
       )}

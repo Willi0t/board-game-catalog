@@ -26,6 +26,11 @@ export interface CoverSettings {
   slots?: (CoverSlotSetting | null)[];
   backTitle?: string;
   backBody?: string;
+  /** Whether the back shows the QR code. */
+  qr?: boolean;
+  /** The address of the back's link and QR code. */
+  qrUrl?: string;
+  qrLabel?: string;
   nameLine?: string;
 }
 
@@ -34,6 +39,8 @@ export const coverTextFields = [
   'subtitle',
   'backTitle',
   'backBody',
+  'qrUrl',
+  'qrLabel',
   'nameLine',
 ] as const;
 export type CoverTextField = (typeof coverTextFields)[number];
@@ -63,6 +70,7 @@ export function parseCoverSettings(value: unknown): CoverSettings {
     const text = value[field];
     if (typeof text === 'string') settings[field] = text.slice(0, maxText);
   }
+  if (typeof value.qr === 'boolean') settings.qr = value.qr;
   if (Array.isArray(value.slots)) {
     const slots = value.slots.slice(0, coverSlotCount).map(parseSlot);
     if (slots.some(Boolean)) settings.slots = slots;
@@ -107,6 +115,14 @@ export function saveCoverSettings(key: string, settings: CoverSettings) {
   } catch {
     return false;
   }
+}
+
+/** Shows or hides the QR code; it is shown by default. */
+export function withCoverQr(settings: CoverSettings, shown: boolean) {
+  const next = { ...settings };
+  if (shown) delete next.qr;
+  else next.qr = false;
+  return next;
 }
 
 /** Sets a text, leaving it out when it is the default. */

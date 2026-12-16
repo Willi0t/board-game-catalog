@@ -287,6 +287,22 @@ export const messages = {
     'From epic adventures and strategic challenges to quick card games and unforgettable moments around the table.\n\nThis catalogue brings together my personal board game collection, carefully curated to help you discover your next favourite game.\n\nWhether you’re looking for a competitive challenge, a cooperative adventure or simply a great evening with friends, there’s something here for everyone.',
   coverExplore: 'Explore the full collection online',
   coverNameLine: '{0} · {1} Edition',
+  coverQrLabel: 'NETLIFY PROJECT OVERVIEW',
+  coverQrLabelCollection: 'SCAN TO SEE THIS COLLECTION',
+  coverQr: 'Link and QR code',
+  coverQrShow: 'Show QR code',
+  coverQrUrl: 'Address',
+  coverUrlDefaultSite:
+    'The link and the QR code go to this address. By default it is the site’s address.',
+  coverUrlDefaultShare:
+    'The link and the QR code go to this address. By default it is the collection’s share link, so whoever scans it sees the same collection.',
+  coverQrUrlInvalid:
+    'Enter a valid address starting with http:// or https://. Until then the default address is used.',
+  coverQrLabelField: 'Label under the code',
+  coverQrDense:
+    'The address is long, so the code is dense and may be hard to scan. A shorter address gives a clearer code.',
+  coverQrTooLong: 'The address is too long for a QR code, so no code is shown.',
+  coverQrAlt: 'QR code for {0}',
   coverCustomize: 'Customize cover',
   coverFront: 'Front',
   coverBack: 'Back',

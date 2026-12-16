@@ -22,6 +22,9 @@
 }
 
 .editor {
+  /* Hidden labels are placed in their scrolling area, not in the dialog,
+     which would otherwise scroll along with them. */
+  position: relative;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
   height: 100%;
@@ -204,6 +207,7 @@
 }
 
 .settings {
+  position: relative;
   grid-area: settings;
   min-height: 0;
   overflow-y: auto;
@@ -276,6 +280,39 @@
 
 .field input[aria-invalid='true'] {
   border-color: #9b3b26;
+}
+
+.error {
+  margin: 0;
+  color: #9b3b26;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.error:empty {
+  display: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.check input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .help {

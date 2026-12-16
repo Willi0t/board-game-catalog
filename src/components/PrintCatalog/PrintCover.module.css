@@ -136,8 +136,35 @@
   text-decoration: none;
 }
 
+.qr {
+  display: grid;
+  justify-items: center;
+  margin-block-start: calc(7.9 * var(--mm));
+}
+
+.qrCode {
+  display: block;
+  box-sizing: border-box;
+  inline-size: calc(34.9 * var(--mm));
+  block-size: calc(34.9 * var(--mm));
+  padding: calc(3.2 * var(--mm));
+  border-radius: calc(1.6 * var(--mm));
+  background: #fff;
+}
+
+.qr p {
+  margin: calc(3.7 * var(--mm)) 0 0;
+  color: var(--cover-gold);
+  font-size: calc(2.75 * var(--mm));
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+  text-transform: uppercase;
+}
+
 .nameLine {
-  margin: calc(10 * var(--mm)) 0 0;
+  margin: calc(15.9 * var(--mm)) 0 0;
   font-size: calc(4.72 * var(--mm));
   font-weight: 700;
   white-space: pre-wrap;
@@ -145,7 +172,7 @@
 
 .badge {
   display: block;
-  margin-block-start: calc(3.5 * var(--mm));
+  margin-block-start: calc(6.4 * var(--mm));
   padding: calc(1 * var(--mm)) calc(2.6 * var(--mm));
   border-radius: calc(1.6 * var(--mm));
   background: var(--cover-cream);

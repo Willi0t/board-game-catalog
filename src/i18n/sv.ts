@@ -290,6 +290,22 @@ export const messages = {
     'Från episka äventyr och strategiska utmaningar till snabba kortspel och oförglömliga stunder runt bordet.\n\nDen här katalogen samlar min personliga brädspelssamling, noga utvald för att hjälpa dig att hitta ditt nästa favoritspel.\n\nOavsett om du letar efter en utmaning att tävla i, ett äventyr att klara tillsammans eller bara en härlig kväll med vänner finns det något här för alla.',
   coverExplore: 'Utforska hela samlingen på nätet',
   coverNameLine: '{0} · Utgåva {1}',
+  coverQrLabel: 'NETLIFY-PROJEKTÖVERSIKT',
+  coverQrLabelCollection: 'SKANNA FÖR ATT SE SAMLINGEN',
+  coverQr: 'Länk och QR-kod',
+  coverQrShow: 'Visa QR-kod',
+  coverQrUrl: 'Adress',
+  coverUrlDefaultSite:
+    'Länken och QR-koden går till adressen. Som standard är det sajtens adress.',
+  coverUrlDefaultShare:
+    'Länken och QR-koden går till adressen. Som standard är det samlingens delningslänk, så att den som skannar ser samma samling.',
+  coverQrUrlInvalid:
+    'Ange en giltig adress som börjar med http:// eller https://. Tills dess används standardadressen.',
+  coverQrLabelField: 'Etikett under koden',
+  coverQrDense:
+    'Adressen är lång, så koden blir tät och kan vara svår att skanna. En kortare adress ger en tydligare kod.',
+  coverQrTooLong: 'Adressen är för lång för en QR-kod, så ingen kod visas.',
+  coverQrAlt: 'QR-kod till {0}',
   coverCustomize: 'Anpassa omslag',
   coverFront: 'Framsida',
   coverBack: 'Baksida',

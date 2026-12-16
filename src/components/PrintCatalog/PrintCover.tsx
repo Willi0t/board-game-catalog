@@ -14,6 +14,7 @@ import {
   coverSlots,
   type ResolvedCoverSlot,
 } from '../../utils/printCover';
+import type { QrMatrix } from '../../utils/qrCode';
 import BggBadge from '../BggBadge/BggBadge';
 import GameImage from '../GameImage/GameImage';
 import styles from './PrintCover.module.css';
@@ -127,6 +128,33 @@ export function FrontCover({
         </div>
       </div>
     </section>
+  );
+}
+
+/** A QR code on white, drawn as vectors so that it prints sharp. */
+export function CoverQr({
+  qr,
+  url,
+  label,
+}: {
+  qr: QrMatrix;
+  url: URL;
+  label: string;
+}) {
+  const { t } = useLanguage();
+  return (
+    <div className={styles.qr}>
+      <svg
+        className={styles.qrCode}
+        viewBox={`0 0 ${qr.size} ${qr.size}`}
+        role="img"
+        aria-label={t('coverQrAlt', coverLinkText(url))}
+        shapeRendering="crispEdges"
+      >
+        <path d={qr.path} fill="#000" />
+      </svg>
+      {label.trim() && <p>{label}</p>}
+    </div>
   );
 }
 
