@@ -291,14 +291,14 @@ export const messages = {
   coverExplore: 'Utforska hela samlingen på nätet',
   coverNameLine: '{0} · Utgåva {1}',
   coverQrLabel: 'NETLIFY-PROJEKTÖVERSIKT',
-  coverQrLabelCollection: 'SKANNA FÖR ATT SE SAMLINGEN',
+  coverStaticNote: 'Standardomslaget används tills du ändrar något här.',
+  coverFrontAlt: 'Katalogens framsida: Spelhyllan, brädspelskatalog',
+  coverBackAlt: 'Katalogens baksida: Varje spel berättar en historia.',
   coverQr: 'Länk och QR-kod',
   coverQrShow: 'Visa QR-kod',
   coverQrUrl: 'Adress',
   coverUrlDefaultSite:
     'Länken och QR-koden går till adressen. Som standard är det sajtens adress.',
-  coverUrlDefaultShare:
-    'Länken och QR-koden går till adressen. Som standard är det samlingens delningslänk, så att den som skannar ser samma samling.',
   coverQrUrlInvalid:
     'Ange en giltig adress som börjar med http:// eller https://. Tills dess används standardadressen.',
   coverQrLabelField: 'Etikett under koden',

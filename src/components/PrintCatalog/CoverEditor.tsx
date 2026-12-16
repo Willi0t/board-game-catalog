@@ -38,8 +38,9 @@ interface CoverEditorProps {
     tooLong: boolean;
     dense: boolean;
     /** The default address is the collection's share link. */
-    shareDefault: boolean;
   };
+  /** Says that the finished covers are used until something is changed. */
+  staticNote?: string;
   notice?: { text: string; alert: boolean };
   titleId: string;
   titleRef: RefObject<HTMLHeadingElement | null>;
@@ -56,6 +57,7 @@ export default function CoverEditor({
   link,
   qrCode,
   qr,
+  staticNote,
   notice,
   titleId,
   titleRef,
@@ -267,6 +269,7 @@ export default function CoverEditor({
           </div>
         </section>
         <div className={styles.settings}>
+          {staticNote && <p className={styles.notice}>{staticNote}</p>}
           {notice && (
             <p
               className={styles.notice}
@@ -411,11 +414,7 @@ export default function CoverEditor({
                 onChange={(event) => setText('qrUrl', event.target.value)}
               />
               <p className={styles.help} id={`${field('qrUrl')}-help`}>
-                {t(
-                  qr.shareDefault
-                    ? 'coverUrlDefaultShare'
-                    : 'coverUrlDefaultSite',
-                )}
+                {t('coverUrlDefaultSite')}
               </p>
               <p
                 className={styles.error}

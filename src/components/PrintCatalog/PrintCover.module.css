@@ -201,7 +201,27 @@
   margin: 0;
 }
 
+/* A finished cover fills the page edge to edge. */
+.static img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.static .printImage {
+  display: none;
+}
+
 @media print {
+  .static .screenImage {
+    display: none;
+  }
+
+  .static .printImage {
+    display: block;
+  }
+
   /* On their named pages the covers fill the paper. */
   .page {
     page: cover;

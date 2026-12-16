@@ -46,6 +46,26 @@ export const coverTextFields = [
 export type CoverTextField = (typeof coverTextFields)[number];
 
 export const coverStorageKey = 'spelhyllan.cover.v1';
+
+/** Where the back's link and QR code go unless another address is chosen. */
+export const defaultCoverUrl = 'https://boardgame-catalog.netlify.app';
+
+const staticCoverFolder = '/images/ui/catalog-cover/';
+
+/**
+ * The finished covers of the owner's catalog: full A4 at 300 dpi for
+ * printing, and small versions for the screen.
+ */
+export const staticCover = {
+  front: {
+    print: `${staticCoverFolder}catalog-cover-front.jpg`,
+    screen: `${staticCoverFolder}catalog-cover-front-preview.webp`,
+  },
+  back: {
+    print: `${staticCoverFolder}catalog-cover-back.jpg`,
+    screen: `${staticCoverFolder}catalog-cover-back-preview.webp`,
+  },
+} as const;
 const maxText = 2000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -86,6 +106,23 @@ export function parseCoverSettings(value: unknown): CoverSettings {
 export function coverSettingsKey(activeCollection: string) {
   if (activeCollection === 'shared') return null;
   return activeCollection || 'default';
+}
+
+/** Whether anything was changed in the editor; defaults are not saved. */
+export function isCoverCustomized(settings: CoverSettings) {
+  return Object.keys(settings).length > 0;
+}
+
+/**
+ * The owner's catalog prints its finished covers until the cover is
+ * customised. Other collections have other names and games, so they get
+ * the generated cover.
+ */
+export function usesStaticCover(
+  activeCollection: string,
+  settings: CoverSettings,
+) {
+  return activeCollection === '' && !isCoverCustomized(settings);
 }
 
 function readAll(): Record<string, unknown> {

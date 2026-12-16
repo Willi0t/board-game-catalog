@@ -18,14 +18,19 @@ const load = (entry) =>
 const {
   coverSettingsKey,
   coverStorageKey,
+  defaultCoverUrl,
+  isCoverCustomized,
   parseCoverSettings,
   readCoverSettings,
   resolveCoverSlots,
   saveCoverSettings,
+  staticCover,
+  usesStaticCover,
   withCoverQr,
   withCoverSlot,
   withCoverText,
 } = await load('src/utils/coverSettings.ts');
+const { parseCoverUrl } = await load('src/utils/printCover.ts');
 
 function memoryStorage() {
   const items = new Map();
@@ -146,4 +151,75 @@ test('the QR code is shown unless it was turned off', () => {
     { qrUrl: 'https://example.org/' },
   );
   assert.deepEqual(parseCoverSettings({ qr: false }), { qr: false });
+});
+
+test('the QR code goes to the site by default, for every collection', () => {
+  assert.equal(defaultCoverUrl, 'https://boardgame-catalog.netlify.app');
+  assert.equal(
+    parseCoverUrl(defaultCoverUrl)?.href,
+    'https://boardgame-catalog.netlify.app/',
+  );
+  // The default is not stored, so it holds for imported and shared
+  // collections as well; another address is kept.
+  assert.deepEqual(
+    withCoverText({}, 'qrUrl', defaultCoverUrl, defaultCoverUrl),
+    {},
+  );
+  assert.deepEqual(
+    withCoverText({}, 'qrUrl', 'https://example.org/', defaultCoverUrl),
+    { qrUrl: 'https://example.org/' },
+  );
+});
+
+test("the owner's catalog uses the finished covers until something changes", () => {
+  globalThis.localStorage = memoryStorage();
+  // Opening the editor and leaving it saves nothing.
+  assert.deepEqual(readCoverSettings('default'), {});
+  assert.equal(isCoverCustomized({}), false);
+  assert.equal(usesStaticCover('', readCoverSettings('default')), true);
+  for (const changed of [
+    withCoverText({}, 'title', 'Min hylla', 'Spelhyllan'),
+    withCoverSlot({}, 4, { image: 'cover' }),
+    withCoverQr({}, false),
+  ]) {
+    assert.equal(saveCoverSettings('default', changed), true);
+    assert.equal(usesStaticCover('', readCoverSettings('default')), false);
+  }
+  // A text changed back to its default is no change.
+  const reverted = withCoverText(
+    withCoverText({}, 'title', 'Min hylla', 'Spelhyllan'),
+    'title',
+    'Spelhyllan',
+    'Spelhyllan',
+  );
+  assert.equal(usesStaticCover('', reverted), true);
+});
+
+test('resetting the cover returns to the finished covers', () => {
+  globalThis.localStorage = memoryStorage();
+  saveCoverSettings('default', { nameLine: 'Kalle · 2026' });
+  assert.equal(usesStaticCover('', readCoverSettings('default')), false);
+  // "Reset to default" saves empty settings.
+  assert.equal(saveCoverSettings('default', {}), true);
+  assert.equal(localStorage.getItem(coverStorageKey), '{}');
+  assert.equal(usesStaticCover('', readCoverSettings('default')), true);
+});
+
+test('other collections use the generated cover by default', () => {
+  // Saved collections, whether imported from BGG or made by hand, and
+  // shared links.
+  for (const key of ['3785079549-4065950402', 'shared']) {
+    assert.equal(usesStaticCover(key, {}), false);
+    assert.equal(usesStaticCover(key, { title: 'Hyllan' }), false);
+  }
+});
+
+test('the finished covers are full A4 at 300 dpi, with small versions', async () => {
+  const sharp = (await import('sharp')).default;
+  for (const side of ['front', 'back']) {
+    const print = await sharp(`public${staticCover[side].print}`).metadata();
+    const screen = await sharp(`public${staticCover[side].screen}`).metadata();
+    assert.deepEqual([print.width, print.height], [2481, 3508]);
+    assert.equal(screen.width, 800);
+  }
 });

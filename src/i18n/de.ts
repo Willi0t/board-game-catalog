@@ -301,14 +301,15 @@ export const messages = {
   coverExplore: 'Entdecke die ganze Sammlung online',
   coverNameLine: '{0} · Ausgabe {1}',
   coverQrLabel: 'NETLIFY-PROJEKTÜBERSICHT',
-  coverQrLabelCollection: 'SCANNEN, UM DIE SAMMLUNG ZU SEHEN',
+  coverStaticNote:
+    'Das Standardcover wird verwendet, bis Sie hier etwas ändern.',
+  coverFrontAlt: 'Vorderseite des Katalogs: Spelhyllan, Brettspielkatalog',
+  coverBackAlt: 'Rückseite des Katalogs: Jedes Spiel erzählt eine Geschichte.',
   coverQr: 'Link und QR-Code',
   coverQrShow: 'QR-Code zeigen',
   coverQrUrl: 'Adresse',
   coverUrlDefaultSite:
     'Link und QR-Code führen zu dieser Adresse. Standardmäßig ist es die Adresse der Website.',
-  coverUrlDefaultShare:
-    'Link und QR-Code führen zu dieser Adresse. Standardmäßig ist es der Freigabelink der Sammlung, damit alle, die ihn scannen, dieselbe Sammlung sehen.',
   coverQrUrlInvalid:
     'Gib eine gültige Adresse ein, die mit http:// oder https:// beginnt. Bis dahin wird die Standardadresse verwendet.',
   coverQrLabelField: 'Beschriftung unter dem Code',

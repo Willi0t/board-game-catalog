@@ -15,6 +15,7 @@ import {
   type ResolvedCoverSlot,
 } from '../../utils/printCover';
 import type { QrMatrix } from '../../utils/qrCode';
+import { staticCover } from '../../utils/coverSettings';
 import BggBadge from '../BggBadge/BggBadge';
 import GameImage from '../GameImage/GameImage';
 import styles from './PrintCover.module.css';
@@ -126,6 +127,45 @@ export function FrontCover({
           {title.trim() && <h1>{title}</h1>}
           {subtitle.trim() && <p>{subtitle}</p>}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * A finished cover image: the small version on screen, the full one on
+ * paper. Both load at once, so the print waits for the full one.
+ */
+export function StaticCover({
+  side,
+  className = '',
+}: {
+  side: 'front' | 'back';
+  className?: string;
+}) {
+  const { t } = useLanguage();
+  const image = staticCover[side];
+  return (
+    <section
+      className={`${styles.page} ${side === 'front' ? styles.front : ''} ${className}`}
+    >
+      <div className={`${styles.canvas} ${styles.static}`}>
+        <img
+          className={styles.screenImage}
+          src={image.screen}
+          alt={t(side === 'front' ? 'coverFrontAlt' : 'coverBackAlt')}
+          width={800}
+          height={1131}
+          decoding="async"
+        />
+        <img
+          className={styles.printImage}
+          src={image.print}
+          alt=""
+          width={2481}
+          height={3508}
+          decoding="async"
+        />
       </div>
     </section>
   );

@@ -301,14 +301,14 @@ export const messages = {
   coverExplore: 'Explora toda la colección en línea',
   coverNameLine: '{0} · Edición {1}',
   coverQrLabel: 'RESUMEN DEL PROYECTO EN NETLIFY',
-  coverQrLabelCollection: 'ESCANEA PARA VER LA COLECCIÓN',
+  coverStaticNote: 'Se usa la portada estándar hasta que cambies algo aquí.',
+  coverFrontAlt: 'Portada del catálogo: Spelhyllan, catálogo de juegos de mesa',
+  coverBackAlt: 'Contraportada del catálogo: cada juego cuenta una historia.',
   coverQr: 'Enlace y código QR',
   coverQrShow: 'Mostrar código QR',
   coverQrUrl: 'Dirección',
   coverUrlDefaultSite:
     'El enlace y el código QR llevan a esta dirección. Por defecto es la dirección del sitio.',
-  coverUrlDefaultShare:
-    'El enlace y el código QR llevan a esta dirección. Por defecto es el enlace para compartir la colección, así quien lo escanee ve la misma colección.',
   coverQrUrlInvalid:
     'Escribe una dirección válida que empiece por http:// o https://. Mientras tanto se usa la dirección predeterminada.',
   coverQrLabelField: 'Etiqueta bajo el código',

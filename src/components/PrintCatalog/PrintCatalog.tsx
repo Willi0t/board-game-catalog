@@ -29,19 +29,21 @@ import {
   PrintCard,
   type BggGame,
 } from './catalogPages';
-import { BackCover, CoverQr, FrontCover } from './PrintCover';
+import { BackCover, CoverQr, FrontCover, StaticCover } from './PrintCover';
 import { denseQrSize, makeQr } from '../../utils/qrCode';
 import CoverEditor, { type CoverTexts } from './CoverEditor';
 import editorStyles from './CoverEditor.module.css';
 import { coverOwnerName, parseCoverUrl } from '../../utils/printCover';
 import {
   coverSettingsKey,
+  defaultCoverUrl,
   readCoverSettings,
   resolveCoverSlots,
   saveCoverSettings,
+  staticCover,
+  usesStaticCover,
   type CoverSettings,
 } from '../../utils/coverSettings';
-import { collectionShareUrl } from '../../utils/collections';
 import styles from './PrintCatalog.module.css';
 
 type BggResponse = {
@@ -260,22 +262,15 @@ export default function PrintCatalog({
       ? collection
       : null;
   const coverSlots = resolveCoverSlots(selected, cover.settings);
-  // Imported and shared collections link to themselves, so that whoever
-  // scans the code sees the same games.
-  const linksToCollection =
-    !!inCollection &&
-    (inCollection.bggOnly !== undefined || collectionKey === 'shared');
-  const defaultUrl =
-    inCollection && linksToCollection
-      ? collectionShareUrl(inCollection)
-      : location.origin + '/';
+  // The owner's catalog prints its finished covers until they are changed.
+  const staticShown = usesStaticCover(collectionKey, cover.settings);
   const coverDefaults: CoverTexts = {
     title: t('coverTitle'),
     subtitle: t('coverSubtitle'),
     backTitle: t('coverBackTitle'),
     backBody: t('coverBackBody'),
-    qrUrl: defaultUrl,
-    qrLabel: t(linksToCollection ? 'coverQrLabelCollection' : 'coverQrLabel'),
+    qrUrl: defaultCoverUrl,
+    qrLabel: t('coverQrLabel'),
     nameLine: t(
       'coverNameLine',
       coverOwnerName(inCollection, t('ownerCollection')),
@@ -293,7 +288,7 @@ export default function PrintCatalog({
   };
   // An address that is not valid yet gives way to the default.
   const chosenLink = parseCoverUrl(coverTexts.qrUrl);
-  const coverLink = chosenLink ?? parseCoverUrl(defaultUrl);
+  const coverLink = chosenLink ?? parseCoverUrl(defaultCoverUrl);
   const qrShown = cover.settings.qr !== false;
   const qrHref = qrShown ? coverLink?.href : undefined;
   const qrMatrix = useMemo(() => qrHref && makeQr(qrHref), [qrHref]);
@@ -615,7 +610,16 @@ export default function PrintCatalog({
           banner={
             <div className={styles.coverStart}>
               <div className={styles.coverThumbnail} aria-hidden="true" inert>
-                {frontCover}
+                {staticShown ? (
+                  <img
+                    src={staticCover.front.screen}
+                    alt=""
+                    width={800}
+                    height={1131}
+                  />
+                ) : (
+                  frontCover
+                )}
               </div>
               <div className={styles.coverActions}>
                 <button
@@ -701,8 +705,8 @@ export default function PrintCatalog({
               invalid: !chosenLink,
               tooLong: qrShown && !!coverLink && qrMatrix === null,
               dense: !!qrMatrix && qrMatrix.size > denseQrSize,
-              shareDefault: linksToCollection,
             }}
+            staticNote={staticShown ? t('coverStaticNote') : undefined}
             notice={
               cover.storageFailed
                 ? { text: t('coverStorageFailed'), alert: true }
@@ -738,7 +742,7 @@ export default function PrintCatalog({
             view === 'preview' ? '' : styles.printOnly
           }`}
         >
-          {frontCover}
+          {staticShown ? <StaticCover side="front" /> : frontCover}
           <CatalogIndex entries={entries} firstGamePage={firstGamePage} />
           <CatalogStats entries={entries} />
           {entries.map((entry, index) => (
@@ -748,14 +752,18 @@ export default function PrintCatalog({
               page={firstGamePage + index}
             />
           ))}
-          <BackCover
-            slots={coverSlots.slots}
-            title={coverTexts.backTitle}
-            body={coverTexts.backBody}
-            link={coverLink}
-            nameLine={coverTexts.nameLine}
-            qr={coverQr}
-          />
+          {staticShown ? (
+            <StaticCover side="back" />
+          ) : (
+            <BackCover
+              slots={coverSlots.slots}
+              title={coverTexts.backTitle}
+              body={coverTexts.backBody}
+              link={coverLink}
+              nameLine={coverTexts.nameLine}
+              qr={coverQr}
+            />
+          )}
         </div>
       )}
     </dialog>,

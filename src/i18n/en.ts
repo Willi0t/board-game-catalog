@@ -288,14 +288,15 @@ export const messages = {
   coverExplore: 'Explore the full collection online',
   coverNameLine: '{0} · {1} Edition',
   coverQrLabel: 'NETLIFY PROJECT OVERVIEW',
-  coverQrLabelCollection: 'SCAN TO SEE THIS COLLECTION',
+  coverStaticNote:
+    'The standard cover is used until you change something here.',
+  coverFrontAlt: 'The catalog’s front cover: Spelhyllan, board game catalog',
+  coverBackAlt: 'The catalog’s back cover: Every game tells a story.',
   coverQr: 'Link and QR code',
   coverQrShow: 'Show QR code',
   coverQrUrl: 'Address',
   coverUrlDefaultSite:
     'The link and the QR code go to this address. By default it is the site’s address.',
-  coverUrlDefaultShare:
-    'The link and the QR code go to this address. By default it is the collection’s share link, so whoever scans it sees the same collection.',
   coverQrUrlInvalid:
     'Enter a valid address starting with http:// or https://. Until then the default address is used.',
   coverQrLabelField: 'Label under the code',

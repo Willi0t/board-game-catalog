@@ -113,6 +113,12 @@
   margin: 0;
 }
 
+.coverThumbnail > img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
 .coverStart {
   display: flex;
   align-items: center;
