@@ -106,7 +106,10 @@ export default function GameFacts({
           <div>
             <dt>{t('playTime')}</dt>
             <dd>
-              {game.minutes} {t('minutes')}
+              {t(
+                'minutesValue',
+                new Intl.NumberFormat(language).format(game.minutes),
+              )}
             </dd>
           </div>
         )}

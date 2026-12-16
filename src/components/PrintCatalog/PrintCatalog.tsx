@@ -3,6 +3,7 @@ import { lookupGame } from './lookupGame';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { formatNotice, type MessageSpec } from '../../i18n/translations';
 import useModalDialog from '../../hooks/useModalDialog';
 import type { Game } from '../../types/game';
 import {
@@ -136,8 +137,13 @@ export default function PrintCatalog({
     const controller = new AbortController();
     lookup.current = controller;
     setLoading(true);
-    const matchCount = (count: number) =>
-      t(count === 1 ? 'catalogBggMatchesOne' : 'catalogBggMatchesMany', count);
+    const numbers = new Intl.NumberFormat(language);
+    const say = (...notice: MessageSpec[]) =>
+      setStatus(formatNotice(t, language, notice));
+    const matches = (): MessageSpec => [
+      matched === 1 ? 'catalogBggMatchesOne' : 'catalogBggMatchesMany',
+      matched,
+    ];
     const list = new Intl.ListFormat(language);
     const secondsFormat = new Intl.NumberFormat(language, {
       style: 'unit',
@@ -153,31 +159,26 @@ export default function PrintCatalog({
         const progress = t(
           'catalogBggGameProgress',
           game.title,
-          index + 1,
-          pending.length,
+          numbers.format(index + 1),
+          numbers.format(pending.length),
         );
         const lastFailure = failed.at(-1);
-        setStatus(
-          [
-            t('catalogBggSearching', progress, matchCount(matched)),
-            lastFailure && t('catalogBggGameFailed', lastFailure),
-          ]
-            .filter(Boolean)
-            .join(' '),
+        say(
+          ['catalogBggSearching', progress],
+          matches(),
+          ...(lastFailure
+            ? [['catalogBggGameFailed', lastFailure] satisfies MessageSpec]
+            : []),
         );
         const response = await lookupGame(
           game.id,
           controller.signal,
           (limited, seconds) =>
-            setStatus(
-              [
-                `${progress}.`,
-                t(
-                  limited ? 'catalogBggWaitLimited' : 'catalogBggWaitTemporary',
-                  secondsFormat.format(seconds),
-                ),
-                matchCount(matched),
-              ].join(' '),
+            say(
+              ['catalogBggSearching', progress],
+              [limited ? 'catalogBggWaitLimited' : 'catalogBggWaitTemporary'],
+              ['retryIn', secondsFormat.format(seconds)],
+              matches(),
             ),
         );
         if (controller.signal.aborted) return;
@@ -186,24 +187,24 @@ export default function PrintCatalog({
           .catch(() => undefined);
         if (controller.signal.aborted) return;
         if (response?.status === 404 || (response?.ok && !result)) {
-          setStatus(t('catalogBggRouteMissing'));
+          say(['catalogBggRouteMissing']);
           return;
         }
         if (
           result?.error === 'bgg-authorization' ||
           result?.error === 'not-configured'
         ) {
-          setStatus(
+          say([
             result.error === 'bgg-authorization'
-              ? t('bggAuthorization')
-              : t('bggNotConfigured'),
-          );
+              ? 'bggAuthorization'
+              : 'bggNotConfigured',
+          ]);
           return;
         }
         if (response?.status === 429) {
-          setStatus(
-            t('catalogBggStillLimited', game.title, matchCount(matched)),
-          );
+          say(['catalogBggStillLimited', game.title], matches(), [
+            'tryAgainLater',
+          ]);
           return;
         }
         if (!response?.ok || !result) {
@@ -234,19 +235,21 @@ export default function PrintCatalog({
       const missing = selected.filter(
         (g) => unresolved.get(g.id) === 'missing',
       ).length;
-      setStatus(
-        [
-          t('catalogBggComplete', matchCount(matched), missing, failed.length),
-          failed.length > 0 && t('catalogBggGameFailed', list.format(failed)),
-          failed.length > 0 && t('catalogBggRetryRemaining'),
-          ambiguous.length > 0 &&
-            t('catalogBggAmbiguous', list.format(ambiguous)),
-        ]
-          .filter(Boolean)
-          .join(' '),
-      );
+      const notice: MessageSpec[] = [
+        ['catalogBggComplete'],
+        matches(),
+        ['catalogBggResults', missing, failed.length],
+      ];
+      if (failed.length)
+        notice.push(
+          ['catalogBggGameFailed', list.format(failed)],
+          ['catalogBggRetryRemaining'],
+        );
+      if (ambiguous.length)
+        notice.push(['catalogBggAmbiguous', list.format(ambiguous)]);
+      say(...notice);
     } catch {
-      if (!controller.signal.aborted) setStatus(t('catalogBggInterrupted'));
+      if (!controller.signal.aborted) say(['bggUnavailable'], ['bggDataKept']);
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
@@ -314,7 +317,10 @@ export default function PrintCatalog({
               <option value="owned">{t('catalogOwned')}</option>
               <option value="visible">{t('catalogVisible')}</option>
               <option value="all">
-                {t('allGames')} ({games.length})
+                {t(
+                  'catalogAllGames',
+                  new Intl.NumberFormat(language).format(games.length),
+                )}
               </option>
             </select>
           </label>
@@ -334,7 +340,12 @@ export default function PrintCatalog({
               onClick={() => {
                 lookup.current?.abort();
                 setLoading(false);
-                setStatus(t('catalogBggCanceled'));
+                setStatus(
+                  formatNotice(t, language, [
+                    ['catalogBggCanceled'],
+                    ['bggDataKept'],
+                  ]),
+                );
               }}
             >
               {t('catalogCancelBgg')}
@@ -372,7 +383,8 @@ export default function PrintCatalog({
                 : 'Spelhyllan'}
             </span>
             <span>
-              <strong>{t('catalogGames')}</strong> {selected.length}
+              <strong>{t('catalogGames')}</strong>{' '}
+              {new Intl.NumberFormat(language).format(selected.length)}
             </span>
           </div>
           <CoverCollage games={selected} />

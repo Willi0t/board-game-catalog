@@ -331,7 +331,7 @@ export function CatalogIndex({
               <td>
                 {facts.minutes == null
                   ? missing
-                  : `${format.format(facts.minutes)} ${t('minutes')}`}
+                  : t('minutesValue', format.format(facts.minutes))}
               </td>
               <td>{format.format(firstGamePage + index)}</td>
             </tr>

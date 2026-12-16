@@ -97,7 +97,7 @@ export const messages = {
   manual: 'Manuel',
   weightMedium: 'Moyenne (2 ≤ poids < 3)',
   interactionMedium: 'Moyenne (2–3/5)',
-  minutes: 'min',
+  minutesValue: '{0} min',
   myLibrary: 'Ma bibliothèque',
   sortName: 'Nom A–Z',
   upcomingHelp:
@@ -254,6 +254,8 @@ export const messages = {
     'BGG a besoin de plus de temps. Nouvelle tentative de récupération des jeux…',
   bggUnavailable: 'BGG n’a pas répondu.',
   tryAgainLater: 'Réessayez plus tard.',
+  bggDataKept: 'Les données récupérées restent disponibles.',
+  retryIn: 'Nouvel essai dans {0}.',
   bggOwnedLoading: 'Chargement des jeux possédés depuis BoardGameGeek…',
   bggBadgeMissing: 'Le badge BGG est absent de la réponse du serveur.',
   bggDetailsProgress: 'Chargement des données BGG ({0}–{1} sur {2})…',
@@ -263,6 +265,7 @@ export const messages = {
   catalogGames: 'Jeux',
   catalogOwned: 'Jeux possédés',
   catalogVisible: 'Sélection actuelle',
+  catalogAllGames: 'Tous les jeux ({0})',
   catalogSavePdf: 'Imprimer / enregistrer en PDF',
   catalogPreparing: 'Préparation…',
   catalogIndex: 'Index des jeux',
@@ -288,30 +291,25 @@ export const messages = {
   catalogBggSource: 'Données complémentaires de {0}',
   catalogFillBgg: 'Compléter depuis BGG',
   catalogCancelBgg: 'Annuler la recherche BGG',
-  catalogBggCanceled:
-    'Recherche annulée. Les données récupérées restent disponibles.',
+  catalogBggCanceled: 'Recherche annulée.',
   catalogBggRouteMissing:
     'La route BGG est indisponible. Lancez npm run dev en local ou ouvrez l’application sur Netlify.',
-  catalogBggSearching: 'Recherche sur BoardGameGeek – {0}. {1}',
+  catalogBggSearching: 'Recherche sur BoardGameGeek – {0}.',
   catalogBggGameProgress: '{0} ({1} sur {2})',
   catalogBggMatchesOne: '{0} correspondance.',
   catalogBggMatchesMany: '{0} correspondances.',
-  catalogBggWaitLimited:
-    'BGG limite le nombre de requêtes. Nouvel essai dans {0}.',
-  catalogBggWaitTemporary:
-    'Erreur de récupération temporaire. Nouvel essai dans {0}.',
-  catalogBggStillLimited:
-    'BGG limite toujours les requêtes pour {0}. {1} Réessayez plus tard pour continuer.',
+  catalogBggWaitLimited: 'BGG limite le nombre de requêtes.',
+  catalogBggWaitTemporary: 'Erreur de récupération temporaire.',
+  catalogBggStillLimited: 'BGG limite toujours les requêtes pour {0}.',
   bggTimeout: 'délai dépassé',
   bggInvalidXml: 'réponse XML invalide',
   bggNetwork: 'erreur réseau',
   catalogBggGameFailed: 'Impossible de récupérer {0}.',
-  catalogBggComplete:
-    'Recherche BGG terminée. {0} Jeux sans correspondance : {1}. Erreurs de récupération : {2}.',
+  catalogBggComplete: 'Recherche BGG terminée.',
+  catalogBggResults:
+    'Jeux sans correspondance : {0}. Erreurs de récupération : {1}.',
   catalogBggAmbiguous: 'Plusieurs résultats pour {0}.',
   catalogBggRetryRemaining: 'Réessayez pour récupérer ces jeux.',
-  catalogBggInterrupted:
-    'BGG n’a pas répondu. Les données récupérées restent disponibles.',
   printCatalog: 'Imprimer le catalogue',
   addCollection: 'Ajouter votre propre collection',
   ownerCollection: 'La collection de William',
