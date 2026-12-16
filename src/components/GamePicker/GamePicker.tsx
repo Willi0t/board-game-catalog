@@ -34,6 +34,8 @@ import PickerSummary from '../PickerSummary/PickerSummary';
 import Icon from '../Icon/Icon';
 import OptionCount from '../OptionCount/OptionCount';
 import useOwnedCollection from '../../hooks/useOwnedCollection';
+import WelcomePanel from '../WelcomePanel/WelcomePanel';
+import welcomeStyles from '../WelcomePanel/WelcomePanel.module.css';
 import styles from './GamePicker.module.css';
 
 interface GamePickerProps {
@@ -214,61 +216,47 @@ export default function GamePicker({
   return (
     <dialog
       {...dialogProps}
-      className={`${styles.dialog} ${mode === null ? styles.compact : ''} ${simple || advanced ? styles.manual : ''}`}
+      className={
+        mode === null
+          ? welcomeStyles.dialog
+          : `${styles.dialog} ${simple || advanced ? styles.manual : ''}`
+      }
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={mode === null ? descriptionId : undefined}
     >
       {mode === null ? (
-        <div className={styles.welcome}>
-          <div className={styles.banner}>
-            <img src="/images/ui/game-picker-banner.webp" alt="" />
+        <WelcomePanel
+          banner={<img src="/images/ui/game-picker-banner.webp" alt="" />}
+          closeLabel={t('closePicker')}
+          onClose={onClose}
+          title={t('pickForMe')}
+          titleId={titleId}
+          description={t('pickerIntro')}
+          descriptionId={descriptionId}
+          features={[
+            { label: t('simpleMode'), text: t('simpleFeature') },
+            { label: t('advancedMode'), text: t('advancedFeature') },
+            { label: 'AI', text: t('aiFeature') },
+          ]}
+        >
+          <div className={welcomeStyles.actions}>
             <button
               type="button"
-              onClick={onClose}
-              aria-label={t('closePicker')}
+              className={`${welcomeStyles.primary} ${styles.recommended}`}
+              onClick={() => selectMode('simple')}
             >
-              <Icon name="close" size={18} />
+              {t('simpleMode')}
+              <span className={welcomeStyles.badge}>{t('recommended')}</span>
+            </button>
+            <button type="button" onClick={() => selectMode('advanced')}>
+              {t('advancedMode')}
+            </button>
+            <button type="button" onClick={() => selectMode('ai')}>
+              AI
             </button>
           </div>
-          <div className={styles.welcomeBody}>
-            <h2 id={titleId}>{t('pickForMe')}</h2>
-            <p id={descriptionId}>{t('pickerIntro')}</p>
-            <ul className={styles.features}>
-              {(
-                [
-                  [t('simpleMode'), t('simpleFeature')],
-                  [t('advancedMode'), t('advancedFeature')],
-                  ['AI', t('aiFeature')],
-                ] as const
-              ).map(([label, feature]) => (
-                <li key={label}>
-                  <span aria-hidden="true">✓</span>
-                  <span>
-                    <strong>{label}</strong>
-                    {feature}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className={styles.welcomeActions}>
-              <button
-                type="button"
-                className={styles.recommended}
-                onClick={() => selectMode('simple')}
-              >
-                {t('simpleMode')}
-                <span className={styles.badge}>{t('recommended')}</span>
-              </button>
-              <button type="button" onClick={() => selectMode('advanced')}>
-                {t('advancedMode')}
-              </button>
-              <button type="button" onClick={() => selectMode('ai')}>
-                AI
-              </button>
-            </div>
-          </div>
-        </div>
+        </WelcomePanel>
       ) : (
         <div className={styles.panel}>
           <header className={styles.header}>

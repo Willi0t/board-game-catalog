@@ -271,13 +271,35 @@ export const messages = {
   retryIn: 'Nouvel essai dans {0}.',
   bggOwnedLoading: 'Chargement des jeux possédés depuis BoardGameGeek…',
   bggDetailsProgress: 'Chargement des données BGG ({0}–{1} sur {2})…',
-  catalogDialog: 'Catalogue imprimable',
+  closeCatalog: 'Fermer le catalogue imprimable',
+  catalogStartTitle: 'Imprimer un catalogue de jeux',
+  catalogStartIntro:
+    'Créez un catalogue des jeux à imprimer ou à enregistrer en PDF. Il contient :',
+  catalogCoverFeature: 'Couverture',
+  catalogCoverText: 'Un collage des couvertures des jeux.',
+  catalogIndexText:
+    'Tous les jeux avec leur note, leur complexité, le nombre de joueurs et la durée.',
+  catalogStatsText:
+    'Les auteurs, illustrateurs et éditeurs les plus fréquents, et la répartition des notes et de la complexité.',
+  catalogGamePages: 'Une page par jeu',
+  catalogGamePagesText: 'Image, informations et description.',
+  catalogScope: 'Quels jeux ?',
+  catalogBggHeading: 'Compléter avec BoardGameGeek',
+  catalogBggHelp:
+    'Récupère sur BoardGameGeek les informations qui manquent au catalogue, par exemple l’année de publication, les auteurs, les illustrateurs, la durée, la complexité et la note. Comptez environ deux secondes par jeu, car BGG limite le trafic. Vos propres informations ne sont jamais remplacées, et les données récupérées ne servent qu’au catalogue.',
+  catalogBggUnavailable:
+    'BoardGameGeek n’est pas connecté ici : les informations manquantes ne peuvent pas être complétées. Vous pouvez tout de même imprimer le catalogue.',
+  catalogBggPending: 'Jeux avec des informations manquantes : {0}.',
+  catalogBggNothing:
+    'Aucun jeu de la sélection ne manque d’informations que BGG peut compléter.',
+  catalogPreview: 'Aperçu',
+  catalogBack: 'Retour',
   catalogTitle: 'Catalogue de jeux de société',
   catalogDate: 'Date',
   catalogGames: 'Jeux',
   catalogOwned: 'Jeux possédés',
   catalogVisible: 'Sélection actuelle',
-  catalogAllGames: 'Tous les jeux ({0})',
+  catalogAllGames: 'Tous les jeux',
   catalogSavePdf: 'Imprimer / enregistrer en PDF',
   catalogPreparing: 'Préparation…',
   catalogIndex: 'Index des jeux',

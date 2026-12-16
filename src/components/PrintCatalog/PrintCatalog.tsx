@@ -1,14 +1,27 @@
 import BggBadge from '../BggBadge/BggBadge';
+import Icon from '../Icon/Icon';
+import OptionCount from '../OptionCount/OptionCount';
+import WelcomePanel from '../WelcomePanel/WelcomePanel';
+import welcomeStyles from '../WelcomePanel/WelcomePanel.module.css';
+import pickerOptionStyles from '../PickerOption/PickerOption.module.css';
 import { lookupGame } from './lookupGame';
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { formatNotice, type MessageSpec } from '../../i18n/translations';
+import useBggBadge from '../../hooks/useBggBadge';
 import useModalDialog from '../../hooks/useModalDialog';
 import type { Game, GameSummary } from '../../types/game';
 import { withAllDetails } from '../../data/gameDetails';
 import {
-  CoverCollage,
+  CatalogCover,
   CatalogIndex,
   CatalogStats,
   getPrintFacts,
@@ -44,6 +57,13 @@ interface PrintCatalogProps {
   onClose: (progress: PrintProgress) => void;
 }
 
+type Scope = 'owned' | 'visible' | 'all' | 'collection';
+
+// The start page's cover shows only the first rows of the collage. Its rows
+// depend only on the games before them and a few after, so a prefix gives
+// the same rows with fewer images.
+const coverPreviewGames = 40;
+
 function usesImportedData(game: Game, local?: Game) {
   if (!local) return true;
   return (
@@ -70,6 +90,31 @@ function usesImportedData(game: Game, local?: Game) {
   );
 }
 
+function byRating(games: Game[]) {
+  return games.slice().sort((a, b) => (b.bggRating ?? 0) - (a.bggRating ?? 0));
+}
+
+// Waits until every image in the catalog has loaded or failed.
+async function imagesReady(content: RefObject<HTMLDivElement | null>) {
+  await document.fonts.ready;
+  while (content.current) {
+    const images = Array.from(content.current.querySelectorAll('img'));
+    await Promise.allSettled(images.map((img) => img.decode()));
+    // A failed source can be replaced by a new fallback image.
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    const currentImages = Array.from(
+      content.current?.querySelectorAll('img') ?? [],
+    );
+    if (
+      currentImages.length === images.length &&
+      currentImages.every((img, index) => img === images[index] && img.complete)
+    )
+      return;
+  }
+}
+
 export default function PrintCatalog({
   collection,
   games: gameSummaries,
@@ -80,9 +125,8 @@ export default function PrintCatalog({
   onClose,
 }: PrintCatalogProps) {
   const { language, t } = useLanguage();
-  const [scope, setScope] = useState<
-    'owned' | 'visible' | 'all' | 'collection'
-  >(collection ? 'collection' : 'all');
+  const [view, setView] = useState<'start' | 'preview'>('start');
+  const [scope, setScope] = useState<Scope>(collection ? 'collection' : 'all');
   const [bgg, setBgg] = useState<ReadonlyMap<string, BggGame>>(
     () => progress?.bgg ?? new Map(),
   );
@@ -90,12 +134,36 @@ export default function PrintCatalog({
     () => progress?.unmatched ?? new Map(),
   );
   const close = () => onClose({ bgg, unmatched });
-  const dialog = useModalDialog({ onClose: close, openerRef, fallbackRef });
-  const [status, setStatus] = useState('');
+  const returnToPreview = useRef(false);
+  const back = () => {
+    returnToPreview.current = true;
+    setView('start');
+  };
+  // Escape and the backdrop go back from the preview and close the start page.
+  const dialog = useModalDialog({
+    onClose: view === 'preview' ? back : close,
+    openerRef,
+    fallbackRef,
+  });
+  const badge = useBggBadge();
+  const [status, setStatus] = useState<{ text: string; alert: boolean }>();
+  const [lookupProgress, setLookupProgress] = useState<{
+    done: number;
+    total: number;
+  }>();
   const [loading, setLoading] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const [bggMissing, setBggMissing] = useState(false);
   const lookup = useRef<AbortController | null>(null);
   const content = useRef<HTMLDivElement>(null);
+  const startTitle = useRef<HTMLHeadingElement>(null);
+  const previewTitle = useRef<HTMLHeadingElement>(null);
+  const previewButton = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+  const previewTitleId = useId();
+  const scopeName = useId();
+  const bggHeadingId = useId();
   // The print catalog loads with the details bundle, so every game is complete.
   const games = useMemo(() => withAllDetails(gameSummaries), [gameSummaries]);
   const visibleGames = useMemo(
@@ -106,17 +174,32 @@ export default function PrintCatalog({
     () => collection && withAllDetails(collection.games),
     [collection],
   );
+  const scopes = useMemo(() => {
+    const owned = byRating(games.filter((game) => game.upcoming === false));
+    const options: { value: Scope; label: string; games: Game[] }[] = [];
+    if (collection && collectionGames)
+      options.push({
+        value: 'collection',
+        label: collection.name,
+        games: collectionGames,
+      });
+    options.push(
+      { value: 'owned', label: t('catalogOwned'), games: owned },
+      { value: 'visible', label: t('catalogVisible'), games: visibleGames },
+      { value: 'all', label: t('catalogAllGames'), games: byRating(games) },
+    );
+    // The current selection is part of the collection, or of all games:
+    // when it holds every one of them it is the same choice.
+    const whole = collectionGames ?? games;
+    return options.filter(
+      ({ value, games: chosen }) =>
+        value === 'all' ||
+        (chosen.length > 0 &&
+          (value !== 'visible' || chosen.length !== whole.length)),
+    );
+  }, [collection, collectionGames, games, visibleGames, t]);
   const selected =
-    scope === 'collection' && collectionGames
-      ? collectionGames
-      : scope === 'visible'
-        ? visibleGames
-        : (scope === 'all'
-            ? games
-            : games.filter((game) => game.upcoming === false)
-          )
-            .slice()
-            .sort((a, b) => (b.bggRating ?? 0) - (a.bggRating ?? 0));
+    scopes.find((option) => option.value === scope)?.games ?? games;
   const imported =
     collection?.bggOnly !== undefined &&
     (scope === 'collection' || scope === 'visible');
@@ -141,16 +224,49 @@ export default function PrintCatalog({
       !bgg.has(game.id) &&
       !unmatched.has(game.id),
   );
+  const collectionName =
+    collection && (scope === 'collection' || scope === 'visible')
+      ? collection.name
+      : 'Spelhyllan';
+  const bggAvailable = badge !== null && !bggMissing;
+  const busy = loading || printing;
+  const numbers = new Intl.NumberFormat(language);
 
   useEffect(() => () => lookup.current?.abort(), []);
+
+  useEffect(() => {
+    if (view === 'preview') {
+      dialog.ref.current?.scrollTo({ top: 0, behavior: 'instant' });
+      previewTitle.current?.focus({ preventScroll: true });
+    } else if (returnToPreview.current) previewButton.current?.focus();
+    else startTitle.current?.focus({ preventScroll: true });
+  }, [view, dialog.ref]);
+
+  // Print once the catalog's images are in.
+  useEffect(() => {
+    if (!printing) return;
+    let active = true;
+    void (async () => {
+      try {
+        await imagesReady(content);
+        if (active && content.current) window.print();
+      } finally {
+        if (active) setPrinting(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [printing]);
 
   const completeWithBgg = async () => {
     const controller = new AbortController();
     lookup.current = controller;
     setLoading(true);
-    const numbers = new Intl.NumberFormat(language);
-    const say = (...notice: MessageSpec[]) =>
-      setStatus(formatNotice(t, language, notice));
+    const report = (alert: boolean, notice: MessageSpec[]) =>
+      setStatus({ text: formatNotice(t, language, notice), alert });
+    const say = (...notice: MessageSpec[]) => report(false, notice);
+    const warn = (...notice: MessageSpec[]) => report(true, notice);
     const matches = (): MessageSpec => [
       matched === 1 ? 'catalogBggMatchesOne' : 'catalogBggMatchesMany',
       matched,
@@ -167,6 +283,7 @@ export default function PrintCatalog({
     try {
       for (const [index, game] of pending.entries()) {
         if (controller.signal.aborted) return;
+        setLookupProgress({ done: index, total: pending.length });
         const progress = t(
           'catalogBggGameProgress',
           game.title,
@@ -198,22 +315,20 @@ export default function PrintCatalog({
           .catch(() => undefined);
         if (controller.signal.aborted) return;
         if (response?.status === 404 || (response?.ok && !result)) {
-          say(['catalogBggRouteMissing']);
+          warn(['catalogBggRouteMissing']);
           return;
         }
-        if (
-          result?.error === 'bgg-authorization' ||
-          result?.error === 'not-configured'
-        ) {
-          say([
-            result.error === 'bgg-authorization'
-              ? 'bggAuthorization'
-              : 'bggNotConfigured',
-          ]);
+        if (result?.error === 'not-configured') {
+          setBggMissing(true);
+          setStatus(undefined);
+          return;
+        }
+        if (result?.error === 'bgg-authorization') {
+          warn(['bggAuthorization']);
           return;
         }
         if (response?.status === 429) {
-          say(['catalogBggStillLimited', game.title], matches(), [
+          warn(['catalogBggStillLimited', game.title], matches(), [
             'tryAgainLater',
           ]);
           return;
@@ -260,156 +375,209 @@ export default function PrintCatalog({
         notice.push(['catalogBggAmbiguous', list.format(ambiguous)]);
       say(...notice);
     } catch {
-      if (!controller.signal.aborted) say(['bggUnavailable'], ['bggDataKept']);
+      if (!controller.signal.aborted) warn(['bggUnavailable'], ['bggDataKept']);
     } finally {
-      if (!controller.signal.aborted) setLoading(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+        setLookupProgress(undefined);
+      }
     }
   };
 
-  const print = async () => {
-    setPrinting(true);
-    try {
-      await document.fonts.ready;
-      while (content.current) {
-        const images = Array.from(content.current.querySelectorAll('img'));
-        await Promise.allSettled(images.map((img) => img.decode()));
-        // A failed source can be replaced by a new fallback image.
-        await new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve)),
-        );
-        const currentImages = Array.from(
-          content.current?.querySelectorAll('img') ?? [],
-        );
-        if (
-          currentImages.length === images.length &&
-          currentImages.every(
-            (img, index) => img === images[index] && img.complete,
-          )
-        )
-          break;
-      }
-      if (content.current) window.print();
-    } finally {
-      setPrinting(false);
-    }
+  const cancelLookup = () => {
+    lookup.current?.abort();
+    setLoading(false);
+    setLookupProgress(undefined);
+    setStatus({
+      text: formatNotice(t, language, [
+        ['catalogBggCanceled'],
+        ['bggDataKept'],
+      ]),
+      alert: false,
+    });
   };
+
+  const print = () => {
+    if (!busy && selected.length) setPrinting(true);
+  };
+
+  const printButton = (className: string) => (
+    <button
+      type="button"
+      className={className}
+      // Stays focusable while the pages are prepared.
+      aria-disabled={busy || !selected.length}
+      onClick={print}
+    >
+      {t(printing ? 'catalogPreparing' : 'catalogSavePdf')}
+    </button>
+  );
+
+  const bggBox = (
+    <section className={styles.bggBox} aria-labelledby={bggHeadingId}>
+      <div className={styles.bggHeading}>
+        <h3 id={bggHeadingId}>{t('catalogBggHeading')}</h3>
+        {bggAvailable && <BggBadge className={styles.bggBadge} />}
+      </div>
+      <p>{t(bggAvailable ? 'catalogBggHelp' : 'catalogBggUnavailable')}</p>
+      {bggAvailable && (
+        <>
+          {!loading && (
+            <p className={styles.bggPending}>
+              {pending.length
+                ? t('catalogBggPending', pending.length)
+                : t('catalogBggNothing')}
+            </p>
+          )}
+          {lookupProgress && (
+            <progress
+              className={styles.bggProgress}
+              value={lookupProgress.done}
+              max={lookupProgress.total}
+              aria-hidden="true"
+            />
+          )}
+          <div className={styles.bggActions}>
+            {loading ? (
+              <button type="button" onClick={cancelLookup}>
+                {t('catalogCancelBgg')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!pending.length || printing}
+                onClick={() => void completeWithBgg()}
+              >
+                {t('catalogFillBgg')}
+              </button>
+            )}
+          </div>
+        </>
+      )}
+      {status && (
+        <p className={styles.status} role={status.alert ? 'alert' : 'status'}>
+          {status.text}
+        </p>
+      )}
+    </section>
+  );
 
   return createPortal(
     <dialog
       {...dialog}
-      className={styles.catalog}
-      aria-label={t('catalogDialog')}
+      onCancel={(event) => {
+        // Without a recent user action the browser closes the dialog anyway,
+        // even from the preview, so close it properly.
+        if (event.cancelable) dialog.onCancel(event);
+        else close();
+      }}
+      className={`${styles.printRoot} ${
+        view === 'preview' ? styles.catalog : welcomeStyles.dialog
+      }`}
+      aria-labelledby={view === 'preview' ? previewTitleId : titleId}
+      aria-describedby={view === 'start' ? descriptionId : undefined}
     >
-      <div className={styles.toolbar}>
-        <div className={styles.controls}>
-          <button type="button" onClick={close}>
-            {t('close')}
-          </button>
-          <label>
-            {t('catalogGames')}
-            <select
-              value={scope}
-              disabled={loading || printing}
-              onChange={(event) => {
-                setStatus('');
-                const value = event.target.value;
-                setScope(
-                  value === 'collection' ||
-                    value === 'all' ||
-                    value === 'visible'
-                    ? value
-                    : 'owned',
-                );
-              }}
-            >
-              {collection && (
-                <option value="collection">{collection.name}</option>
-              )}
-              <option value="owned">{t('catalogOwned')}</option>
-              <option value="visible">{t('catalogVisible')}</option>
-              <option value="all">
-                {t(
-                  'catalogAllGames',
-                  new Intl.NumberFormat(language).format(games.length),
-                )}
-              </option>
-            </select>
-          </label>
-          <div className={styles.bggAction}>
+      {view === 'start' ? (
+        <WelcomePanel
+          className={styles.screenOnly}
+          bannerClassName={styles.coverBanner}
+          banner={
+            <div className={styles.coverThumbnail} aria-hidden="true" inert>
+              <div className={styles.coverThumbnailPage}>
+                <CatalogCover
+                  games={selected.slice(0, coverPreviewGames)}
+                  count={selected.length}
+                  collectionName={collectionName}
+                />
+              </div>
+            </div>
+          }
+          closeLabel={t('closeCatalog')}
+          onClose={close}
+          title={t('catalogStartTitle')}
+          titleId={titleId}
+          titleRef={startTitle}
+          description={t('catalogStartIntro')}
+          descriptionId={descriptionId}
+          features={[
+            { label: t('catalogCoverFeature'), text: t('catalogCoverText') },
+            { label: t('catalogIndex'), text: t('catalogIndexText') },
+            { label: t('catalogStats'), text: t('catalogStatsText') },
+            { label: t('catalogGamePages'), text: t('catalogGamePagesText') },
+          ]}
+        >
+          <fieldset className={styles.scope}>
+            <legend>{t('catalogScope')}</legend>
+            <div className={styles.scopeOptions}>
+              {scopes.map((option) => (
+                <label key={option.value}>
+                  <input
+                    className={pickerOptionStyles.input}
+                    type="radio"
+                    name={scopeName}
+                    checked={scope === option.value}
+                    disabled={busy}
+                    onChange={() => {
+                      setStatus(undefined);
+                      setScope(option.value);
+                    }}
+                  />
+                  <span>{option.label}</span>
+                  <OptionCount
+                    count={option.games.length}
+                    selected={scope === option.value}
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {bggBox}
+          <div className={`${welcomeStyles.actions} ${styles.startActions}`}>
             <button
+              ref={previewButton}
               type="button"
-              disabled={!pending.length || loading || printing}
-              onClick={() => void completeWithBgg()}
-            >
-              {t('catalogFillBgg')}
-            </button>
-            <BggBadge className={styles.bggBadge} />
-          </div>
-          {loading && (
-            <button
-              type="button"
+              disabled={!selected.length}
               onClick={() => {
-                lookup.current?.abort();
-                setLoading(false);
-                setStatus(
-                  formatNotice(t, language, [
-                    ['catalogBggCanceled'],
-                    ['bggDataKept'],
-                  ]),
-                );
+                returnToPreview.current = false;
+                setView('preview');
               }}
             >
-              {t('catalogCancelBgg')}
+              {t('catalogPreview')}
             </button>
-          )}
-          <button
-            className={styles.primary}
-            type="button"
-            disabled={!selected.length || loading || printing}
-            onClick={() => void print()}
-          >
-            {t(printing ? 'catalogPreparing' : 'catalogSavePdf')}
-          </button>
-        </div>
-        {status && (
-          <p className={styles.status} role="status">
-            {status}
-          </p>
-        )}
-      </div>
-      <div ref={content} className={styles.document}>
-        <section className={`${styles.sheet} ${styles.cover}`}>
-          <h1 className={styles.pageTitle}>{t('catalogTitle')}</h1>
-          <div className={styles.coverMeta}>
-            <span>
-              <strong>{t('catalogDate')}</strong>{' '}
-              {new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(
-                new Date(),
-              )}
-            </span>
-            <span>
-              <strong>{t('collection')}</strong>{' '}
-              {collection && (scope === 'collection' || scope === 'visible')
-                ? collection.name
-                : 'Spelhyllan'}
-            </span>
-            <span>
-              <strong>{t('catalogGames')}</strong>{' '}
-              {new Intl.NumberFormat(language).format(selected.length)}
-            </span>
+            {printButton(welcomeStyles.primary)}
           </div>
-          <CoverCollage games={selected} />
-        </section>
-        <CatalogIndex entries={entries} firstGamePage={firstGamePage} />
-        <CatalogStats entries={entries} />
-        {entries.map((entry, index) => (
-          <PrintCard
-            key={entry.game.id}
-            {...entry}
-            page={firstGamePage + index}
-          />
-        ))}
-      </div>
+        </WelcomePanel>
+      ) : (
+        <div className={styles.previewBar}>
+          <button type="button" onClick={back}>
+            <Icon name="arrow" size={16} className={styles.backIcon} />
+            {t('catalogBack')}
+          </button>
+          <h2 id={previewTitleId} ref={previewTitle} tabIndex={-1}>
+            {t('catalogTitle')}
+          </h2>
+          {printButton(styles.primary)}
+        </div>
+      )}
+      {
+        <div
+          ref={content}
+          className={`${styles.document} ${
+            view === 'preview' ? '' : styles.printOnly
+          }`}
+        >
+          <CatalogCover games={selected} collectionName={collectionName} />
+          <CatalogIndex entries={entries} firstGamePage={firstGamePage} />
+          <CatalogStats entries={entries} />
+          {entries.map((entry, index) => (
+            <PrintCard
+              key={entry.game.id}
+              {...entry}
+              page={firstGamePage + index}
+            />
+          ))}
+        </div>
+      }
     </dialog>,
     document.body,
   );

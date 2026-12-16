@@ -256,13 +256,35 @@ export const messages = {
   retryIn: 'Retrying in {0}.',
   bggOwnedLoading: 'Loading owned games from BoardGameGeek…',
   bggDetailsProgress: 'Loading game details from BGG ({0}–{1} of {2})…',
-  catalogDialog: 'Printable catalog',
+  closeCatalog: 'Close the printable catalog',
+  catalogStartTitle: 'Print a game catalog',
+  catalogStartIntro:
+    'Create a catalog of the games to print or save as a PDF. It contains:',
+  catalogCoverFeature: 'Cover',
+  catalogCoverText: 'A collage of the games’ covers.',
+  catalogIndexText:
+    'Every game with its rating, complexity, player count and playing time.',
+  catalogStatsText:
+    'The most frequent designers, artists and publishers, and how ratings and complexity are spread.',
+  catalogGamePages: 'One page per game',
+  catalogGamePagesText: 'Image, facts and description.',
+  catalogScope: 'Which games?',
+  catalogBggHeading: 'Complete with BoardGameGeek',
+  catalogBggHelp:
+    'Fetches details missing from the catalog from BoardGameGeek, such as year published, designers, artists, playing time, complexity and rating. It takes about two seconds per game because BGG limits traffic. Your own details are never overwritten, and what is fetched is only used in the catalog.',
+  catalogBggUnavailable:
+    'BoardGameGeek is not connected here, so missing details cannot be completed. You can still print the catalog.',
+  catalogBggPending: 'Games with missing details: {0}.',
+  catalogBggNothing:
+    'No games in the selection lack details that BGG can fill in.',
+  catalogPreview: 'Preview',
+  catalogBack: 'Back',
   catalogTitle: 'Board game catalog',
   catalogDate: 'Date',
   catalogGames: 'Games',
   catalogOwned: 'Owned games',
   catalogVisible: 'Current selection',
-  catalogAllGames: 'All games ({0})',
+  catalogAllGames: 'All games',
   catalogSavePdf: 'Print / save PDF',
   catalogPreparing: 'Preparing…',
   catalogIndex: 'Game index',

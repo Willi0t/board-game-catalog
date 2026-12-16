@@ -269,13 +269,35 @@ export const messages = {
   retryIn: 'Neuer Versuch in {0}.',
   bggOwnedLoading: 'Spiele im Besitz werden von BoardGameGeek geladen…',
   bggDetailsProgress: 'Spieldaten werden von BGG geladen ({0}–{1} von {2})…',
-  catalogDialog: 'Druckkatalog',
+  closeCatalog: 'Druckkatalog schließen',
+  catalogStartTitle: 'Spielekatalog drucken',
+  catalogStartIntro:
+    'Erstelle einen Katalog der Spiele zum Drucken oder Speichern als PDF. Er enthält:',
+  catalogCoverFeature: 'Titelseite',
+  catalogCoverText: 'Eine Collage aus den Covern der Spiele.',
+  catalogIndexText:
+    'Alle Spiele mit Bewertung, Komplexität, Spielerzahl und Spieldauer.',
+  catalogStatsText:
+    'Die häufigsten Autoren, Illustratoren und Verlage sowie die Verteilung von Bewertungen und Komplexität.',
+  catalogGamePages: 'Eine Seite pro Spiel',
+  catalogGamePagesText: 'Bild, Fakten und Beschreibung.',
+  catalogScope: 'Welche Spiele?',
+  catalogBggHeading: 'Mit BoardGameGeek ergänzen',
+  catalogBggHelp:
+    'Holt fehlende Angaben von BoardGameGeek, zum Beispiel Erscheinungsjahr, Autoren, Illustratoren, Spieldauer, Komplexität und Bewertung. Das dauert etwa zwei Sekunden pro Spiel, weil BGG den Datenverkehr begrenzt. Deine eigenen Angaben werden nie überschrieben, und die geholten Daten werden nur im Katalog verwendet.',
+  catalogBggUnavailable:
+    'BoardGameGeek ist hier nicht verbunden, daher können fehlende Angaben nicht ergänzt werden. Der Katalog lässt sich trotzdem drucken.',
+  catalogBggPending: 'Spiele mit fehlenden Angaben: {0}.',
+  catalogBggNothing:
+    'Keinem Spiel in der Auswahl fehlen Angaben, die BGG ergänzen kann.',
+  catalogPreview: 'Vorschau',
+  catalogBack: 'Zurück',
   catalogTitle: 'Brettspielkatalog',
   catalogDate: 'Datum',
   catalogGames: 'Spiele',
   catalogOwned: 'Spiele im Besitz',
   catalogVisible: 'Aktuelle Auswahl',
-  catalogAllGames: 'Alle Spiele ({0})',
+  catalogAllGames: 'Alle Spiele',
   catalogSavePdf: 'Drucken / als PDF speichern',
   catalogPreparing: 'Wird vorbereitet…',
   catalogIndex: 'Spieleverzeichnis',

@@ -259,13 +259,35 @@ export const messages = {
   retryIn: 'Nytt försök om {0}.',
   bggOwnedLoading: 'Hämtar ägda spel från BoardGameGeek…',
   bggDetailsProgress: 'Hämtar speluppgifter från BGG ({0}–{1} av {2})…',
-  catalogDialog: 'Utskriftskatalog',
+  closeCatalog: 'Stäng utskriftskatalogen',
+  catalogStartTitle: 'Skriv ut spelkatalog',
+  catalogStartIntro:
+    'Skapa en katalog över spelen att skriva ut eller spara som PDF. Den innehåller:',
+  catalogCoverFeature: 'Omslag',
+  catalogCoverText: 'Ett kollage av spelens omslag.',
+  catalogIndexText:
+    'Alla spel med betyg, komplexitet, antal spelare och speltid.',
+  catalogStatsText:
+    'Vanligaste designers, illustratörer och utgivare, och fördelningen av betyg och komplexitet.',
+  catalogGamePages: 'En sida per spel',
+  catalogGamePagesText: 'Bild, fakta och beskrivning.',
+  catalogScope: 'Vilka spel?',
+  catalogBggHeading: 'Komplettera med BoardGameGeek',
+  catalogBggHelp:
+    'Hämtar uppgifter som saknas i katalogen från BoardGameGeek, till exempel utgivningsår, designers, illustratörer, speltid, komplexitet och betyg. Det tar ungefär två sekunder per spel eftersom BGG begränsar trafiken. Dina egna uppgifter skrivs aldrig över, och det hämtade används bara i katalogen.',
+  catalogBggUnavailable:
+    'BoardGameGeek är inte anslutet här, så uppgifter som saknas kan inte kompletteras. Katalogen går att skriva ut ändå.',
+  catalogBggPending: 'Spel som saknar uppgifter: {0}.',
+  catalogBggNothing:
+    'Inga spel i urvalet saknar uppgifter som BGG kan fylla i.',
+  catalogPreview: 'Förhandsvisa',
+  catalogBack: 'Tillbaka',
   catalogTitle: 'Brädspelskatalog',
   catalogDate: 'Datum',
   catalogGames: 'Spel',
   catalogOwned: 'Ägda spel',
   catalogVisible: 'Aktuellt urval',
-  catalogAllGames: 'Alla spel ({0})',
+  catalogAllGames: 'Alla spel',
   catalogSavePdf: 'Skriv ut / spara PDF',
   catalogPreparing: 'Förbereder…',
   catalogIndex: 'Spelregister',

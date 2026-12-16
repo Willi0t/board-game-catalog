@@ -268,13 +268,35 @@ export const messages = {
   retryIn: 'Se reintentará en {0}.',
   bggOwnedLoading: 'Cargando los juegos en propiedad desde BoardGameGeek…',
   bggDetailsProgress: 'Cargando datos desde BGG ({0}–{1} de {2})…',
-  catalogDialog: 'Catálogo imprimible',
+  closeCatalog: 'Cerrar el catálogo imprimible',
+  catalogStartTitle: 'Imprimir un catálogo de juegos',
+  catalogStartIntro:
+    'Crea un catálogo de los juegos para imprimir o guardar como PDF. Contiene:',
+  catalogCoverFeature: 'Portada',
+  catalogCoverText: 'Un collage con las portadas de los juegos.',
+  catalogIndexText:
+    'Todos los juegos con su puntuación, complejidad, número de jugadores y duración.',
+  catalogStatsText:
+    'Los autores, ilustradores y editoriales más frecuentes, y la distribución de puntuaciones y complejidad.',
+  catalogGamePages: 'Una página por juego',
+  catalogGamePagesText: 'Imagen, datos y descripción.',
+  catalogScope: '¿Qué juegos?',
+  catalogBggHeading: 'Completar con BoardGameGeek',
+  catalogBggHelp:
+    'Obtiene de BoardGameGeek los datos que faltan en el catálogo, como el año de publicación, los autores, los ilustradores, la duración, la complejidad y la puntuación. Tarda unos dos segundos por juego porque BGG limita el tráfico. Tus propios datos nunca se sobrescriben y lo obtenido solo se usa en el catálogo.',
+  catalogBggUnavailable:
+    'BoardGameGeek no está conectado aquí, así que los datos que faltan no se pueden completar. Aun así puedes imprimir el catálogo.',
+  catalogBggPending: 'Juegos con datos que faltan: {0}.',
+  catalogBggNothing:
+    'A ningún juego de la selección le faltan datos que BGG pueda completar.',
+  catalogPreview: 'Vista previa',
+  catalogBack: 'Volver',
   catalogTitle: 'Catálogo de juegos de mesa',
   catalogDate: 'Fecha',
   catalogGames: 'Juegos',
   catalogOwned: 'Juegos en propiedad',
   catalogVisible: 'Selección actual',
-  catalogAllGames: 'Todos los juegos ({0})',
+  catalogAllGames: 'Todos los juegos',
   catalogSavePdf: 'Imprimir / guardar PDF',
   catalogPreparing: 'Preparando…',
   catalogIndex: 'Índice de juegos',

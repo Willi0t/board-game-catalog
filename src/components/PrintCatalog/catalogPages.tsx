@@ -253,6 +253,41 @@ export function CoverCollage({ games }: { games: Game[] }) {
   );
 }
 
+/** The catalog's first page: title, date, collection and the collage. */
+export function CatalogCover({
+  games,
+  count = games.length,
+  collectionName,
+}: {
+  games: Game[];
+  /** The number of games in the catalog, when only some are drawn. */
+  count?: number;
+  collectionName: string;
+}) {
+  const { language, t } = useLanguage();
+  return (
+    <section className={`${styles.sheet} ${styles.cover}`}>
+      <h1 className={styles.pageTitle}>{t('catalogTitle')}</h1>
+      <div className={styles.coverMeta}>
+        <span>
+          <strong>{t('catalogDate')}</strong>{' '}
+          {new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(
+            new Date(),
+          )}
+        </span>
+        <span>
+          <strong>{t('collection')}</strong> {collectionName}
+        </span>
+        <span>
+          <strong>{t('catalogGames')}</strong>{' '}
+          {new Intl.NumberFormat(language).format(count)}
+        </span>
+      </div>
+      <CoverCollage games={games} />
+    </section>
+  );
+}
+
 const indexRowMm = 8;
 const indexHeadingMm = 16;
 
