@@ -31,14 +31,16 @@ test('rate limit pauses before retry and continues with next game', async (t) =>
   });
   const signal = new AbortController().signal;
   for (const id of ['one', 'two']) {
-    const reply = await lookupGame(id, signal, (text) => notices.push(text));
+    const reply = await lookupGame(id, signal, (limited, seconds) =>
+      notices.push({ limited, seconds }),
+    );
     assert.equal(reply.status, 200);
   }
   assert.equal(calls.length, 3);
   assert.equal(calls[0].url, calls[1].url);
   assert.equal(calls[1].now - calls[0].now, 18000);
   assert.ok(calls[2].now - calls[1].now >= 2100);
-  assert.match(notices[0], /begränsar trafiken.*18 sekunder/);
+  assert.deepEqual(notices[0], { limited: true, seconds: 18 });
 });
 
 test('cancel during a cooldown prevents another request', async (t) => {

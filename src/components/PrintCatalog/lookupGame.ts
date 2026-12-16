@@ -25,7 +25,7 @@ export function retryDelay(value: string | null, now = Date.now()) {
 export async function lookupGame(
   id: string,
   signal: AbortSignal,
-  onWait: (reason: string) => void,
+  onWait: (limited: boolean, seconds: number) => void,
 ) {
   const url = '/api/catalog-bgg?game=' + encodeURIComponent(id);
   for (let attempt = 0; ; attempt++) {
@@ -56,8 +56,6 @@ export async function lookupGame(
     const pause = Math.max(delay, (limited ? 10000 : 3000) * 2 ** attempt);
     if (attempt >= (limited ? 3 : 1)) return response;
     nextRequest = Date.now() + pause;
-    onWait(
-      `${limited ? 'BGG begränsar trafiken' : 'Tillfälligt hämtningsfel'}. Nytt försök om ${Math.ceil(pause / 1000)} sekunder.`,
-    );
+    onWait(limited, Math.ceil(pause / 1000));
   }
 }

@@ -10,6 +10,7 @@ import {
   CatalogIndex,
   CatalogStats,
   getPrintFacts,
+  indexPageCount,
   needsBgg,
   PrintCard,
   type BggGame,
@@ -76,10 +77,10 @@ export default function PrintCatalog({
   progress,
   onClose,
 }: PrintCatalogProps) {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [scope, setScope] = useState<
     'owned' | 'visible' | 'all' | 'collection'
-  >(collection ? 'collection' : 'owned');
+  >(collection ? 'collection' : 'all');
   const [bgg, setBgg] = useState<ReadonlyMap<string, BggGame>>(
     () => progress?.bgg ?? new Map(),
   );
@@ -119,10 +120,8 @@ export default function PrintCatalog({
         ? game.bggId
         : undefined,
   }));
-  const detailPages = Array.from(
-    { length: Math.ceil(entries.length / 2) },
-    (_, index) => entries.slice(index * 2, index * 2 + 2),
-  );
+  // Cover and statistics each occupy one page in addition to the index.
+  const firstGamePage = indexPageCount(entries.length) + 3;
   const pending = selected.filter(
     (game) =>
       !imported &&
@@ -137,21 +136,49 @@ export default function PrintCatalog({
     const controller = new AbortController();
     lookup.current = controller;
     setLoading(true);
+    const matchCount = (count: number) =>
+      t(count === 1 ? 'catalogBggMatchesOne' : 'catalogBggMatchesMany', count);
+    const list = new Intl.ListFormat(language);
+    const secondsFormat = new Intl.NumberFormat(language, {
+      style: 'unit',
+      unit: 'second',
+      unitDisplay: 'long',
+    });
     let matched = selected.filter((game) => bgg.has(game.id)).length;
     const unresolved = new Map(unmatched);
     const failed: string[] = [];
     try {
       for (const [index, game] of pending.entries()) {
         if (controller.signal.aborted) return;
-        const progress = `${game.title} (${index + 1} av ${pending.length})`;
+        const progress = t(
+          'catalogBggGameProgress',
+          game.title,
+          index + 1,
+          pending.length,
+        );
         const lastFailure = failed.at(-1);
         setStatus(
-          `Söker på BoardGameGeek – ${progress}. ${matched} träffar.${lastFailure ? ' Kunde inte hämta ' + lastFailure + '.' : ''}`,
+          [
+            t('catalogBggSearching', progress, matchCount(matched)),
+            lastFailure && t('catalogBggGameFailed', lastFailure),
+          ]
+            .filter(Boolean)
+            .join(' '),
         );
         const response = await lookupGame(
           game.id,
           controller.signal,
-          (reason) => setStatus(`${progress}. ${reason} ${matched} träffar.`),
+          (limited, seconds) =>
+            setStatus(
+              [
+                `${progress}.`,
+                t(
+                  limited ? 'catalogBggWaitLimited' : 'catalogBggWaitTemporary',
+                  secondsFormat.format(seconds),
+                ),
+                matchCount(matched),
+              ].join(' '),
+            ),
         );
         if (controller.signal.aborted) return;
         const result: BggResponse | undefined = await response
@@ -159,9 +186,7 @@ export default function PrintCatalog({
           .catch(() => undefined);
         if (controller.signal.aborted) return;
         if (response?.status === 404 || (response?.ok && !result)) {
-          setStatus(
-            'BGG-rutten saknas. Kör npm run dev lokalt eller öppna appen på Netlify.',
-          );
+          setStatus(t('catalogBggRouteMissing'));
           return;
         }
         if (
@@ -170,26 +195,26 @@ export default function PrintCatalog({
         ) {
           setStatus(
             result.error === 'bgg-authorization'
-              ? 'BoardGameGeek avvisade API-token. Kontrollera att token är godkänd och uppdaterad.'
-              : 'BGG saknar inställningar. Ange BGG_API_TOKEN och BGG_BADGE_URL i .env.local eller Netlify.',
+              ? t('bggAuthorization')
+              : t('bggNotConfigured'),
           );
           return;
         }
         if (response?.status === 429) {
           setStatus(
-            `BGG begränsar fortfarande trafiken för ${game.title}. ${matched} träffar finns kvar. Försök igen senare för att fortsätta.`,
+            t('catalogBggStillLimited', game.title, matchCount(matched)),
           );
           return;
         }
         if (!response?.ok || !result) {
           const reason =
             result?.error === 'timeout'
-              ? 'tidsgränsen överskreds'
+              ? t('bggTimeout')
               : result?.error === 'invalid-xml'
-                ? 'ogiltigt XML-svar'
+                ? t('bggInvalidXml')
                 : response
                   ? 'HTTP ' + response.status
-                  : 'nätverksfel';
+                  : t('bggNetwork');
           failed.push(`${game.title} (${reason})`);
 
           continue;
@@ -210,13 +235,18 @@ export default function PrintCatalog({
         (g) => unresolved.get(g.id) === 'missing',
       ).length;
       setStatus(
-        `BGG klart. ${matched} träffar, ${missing} utan träff och ${failed.length} hämtningsfel.${failed.length ? ' Kunde inte hämta ' + failed.join(', ') + '. Försök igen för att hämta dessa spel.' : ''}${ambiguous.length ? ' Flera träffar för ' + ambiguous.join(', ') + '.' : ''}`,
+        [
+          t('catalogBggComplete', matchCount(matched), missing, failed.length),
+          failed.length > 0 && t('catalogBggGameFailed', list.format(failed)),
+          failed.length > 0 && t('catalogBggRetryRemaining'),
+          ambiguous.length > 0 &&
+            t('catalogBggAmbiguous', list.format(ambiguous)),
+        ]
+          .filter(Boolean)
+          .join(' '),
       );
     } catch {
-      if (!controller.signal.aborted)
-        setStatus(
-          'BGG kunde inte svara. Redan hämtade uppgifter finns kvar i katalogen.',
-        );
+      if (!controller.signal.aborted) setStatus(t('catalogBggInterrupted'));
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
@@ -225,15 +255,25 @@ export default function PrintCatalog({
   const print = async () => {
     setPrinting(true);
     try {
-      const images = Array.from(content.current?.querySelectorAll('img') ?? []);
-      await Promise.allSettled([
-        document.fonts.ready,
-        ...images.map((img) => img.decode()),
-      ]);
-      // Let GameImage apply a fallback if a source failed while decoding.
-      await new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      );
+      await document.fonts.ready;
+      while (content.current) {
+        const images = Array.from(content.current.querySelectorAll('img'));
+        await Promise.allSettled(images.map((img) => img.decode()));
+        // A failed source can be replaced by a new fallback image.
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
+        const currentImages = Array.from(
+          content.current?.querySelectorAll('img') ?? [],
+        );
+        if (
+          currentImages.length === images.length &&
+          currentImages.every(
+            (img, index) => img === images[index] && img.complete,
+          )
+        )
+          break;
+      }
       if (content.current) window.print();
     } finally {
       setPrinting(false);
@@ -244,18 +284,18 @@ export default function PrintCatalog({
     <dialog
       {...dialog}
       className={styles.catalog}
-      aria-label="Utskriftskatalog"
+      aria-label={t('catalogDialog')}
     >
       <div className={styles.toolbar}>
         <div className={styles.controls}>
           <button type="button" onClick={close}>
-            Stäng
+            {t('close')}
           </button>
           <label>
-            Spel
+            {t('catalogGames')}
             <select
               value={scope}
-              disabled={loading}
+              disabled={loading || printing}
               onChange={(event) => {
                 setStatus('');
                 const value = event.target.value;
@@ -271,9 +311,11 @@ export default function PrintCatalog({
               {collection && (
                 <option value="collection">{collection.name}</option>
               )}
-              <option value="owned">Ägda spel</option>
-              <option value="visible">Aktuellt urval</option>
-              <option value="all">Alla spel ({games.length})</option>
+              <option value="owned">{t('catalogOwned')}</option>
+              <option value="visible">{t('catalogVisible')}</option>
+              <option value="all">
+                {t('allGames')} ({games.length})
+              </option>
             </select>
           </label>
           <div className={styles.bggAction}>
@@ -282,7 +324,7 @@ export default function PrintCatalog({
               disabled={!pending.length || loading || printing}
               onClick={() => void completeWithBgg()}
             >
-              Fyll i från BGG
+              {t('catalogFillBgg')}
             </button>
             <BggBadge className={styles.bggBadge} />
           </div>
@@ -292,12 +334,10 @@ export default function PrintCatalog({
               onClick={() => {
                 lookup.current?.abort();
                 setLoading(false);
-                setStatus(
-                  'Sökningen avbröts. Redan hämtade uppgifter finns kvar.',
-                );
+                setStatus(t('catalogBggCanceled'));
               }}
             >
-              Avbryt BGG-sökning
+              {t('catalogCancelBgg')}
             </button>
           )}
           <button
@@ -306,7 +346,7 @@ export default function PrintCatalog({
             disabled={!selected.length || loading || printing}
             onClick={() => void print()}
           >
-            {printing ? 'Förbereder…' : 'Skriv ut / spara PDF'}
+            {t(printing ? 'catalogPreparing' : 'catalogSavePdf')}
           </button>
         </div>
         {status && (
@@ -317,37 +357,34 @@ export default function PrintCatalog({
       </div>
       <div ref={content} className={styles.document}>
         <section className={`${styles.sheet} ${styles.cover}`}>
-          <h1 className={styles.pageTitle}>Brädspelskatalog</h1>
+          <h1 className={styles.pageTitle}>{t('catalogTitle')}</h1>
           <div className={styles.coverMeta}>
             <span>
-              <strong>Datum</strong>{' '}
+              <strong>{t('catalogDate')}</strong>{' '}
               {new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(
                 new Date(),
               )}
             </span>
             <span>
-              <strong>Samling</strong>{' '}
+              <strong>{t('collection')}</strong>{' '}
               {collection && (scope === 'collection' || scope === 'visible')
                 ? collection.name
                 : 'Spelhyllan'}
             </span>
             <span>
-              <strong>Spel</strong> {selected.length}
+              <strong>{t('catalogGames')}</strong> {selected.length}
             </span>
           </div>
           <CoverCollage games={selected} />
         </section>
-        <CatalogIndex entries={entries} />
+        <CatalogIndex entries={entries} firstGamePage={firstGamePage} />
         <CatalogStats entries={entries} />
-        {detailPages.map((page) => (
-          <section
-            className={`${styles.sheet} ${styles.detailsSheet}`}
-            key={page[0].game.id}
-          >
-            {page.map((entry) => (
-              <PrintCard key={entry.game.id} {...entry} />
-            ))}
-          </section>
+        {entries.map((entry, index) => (
+          <PrintCard
+            key={entry.game.id}
+            {...entry}
+            page={firstGamePage + index}
+          />
         ))}
       </div>
     </dialog>,

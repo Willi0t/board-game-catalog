@@ -1,14 +1,17 @@
-import { useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { Game } from '../../types/game';
-import getTagColor from '../../utils/getTagColor';
+import { resolveGameColors } from '../../constants/placeholderThemes';
+import BggRating from '../BggRating/BggRating';
+import GameFacts from '../GameFacts/GameFacts';
+import factsStyles from '../GameFacts/GameFacts.module.css';
+import GameStatus from '../GameStatus/GameStatus';
 import {
   getCarouselStill,
   getCoverImage,
   getHeroImage,
 } from '../../utils/gameImages';
 import { useGameDescription } from '../GameDescription/GameDescription';
-import Icon from '../Icon/Icon';
 import GameImage from '../GameImage/GameImage';
 import styles from './PrintCatalog.module.css';
 
@@ -103,6 +106,39 @@ export function Banner({ game, className }: { game: Game; className: string }) {
         loading="eager"
       />
       {hero.src && game.bannerLogo && (
+        <img
+          className={styles.logo}
+          src={game.bannerLogo.src}
+          alt={game.bannerLogo.alt}
+        />
+      )}
+    </div>
+  );
+}
+
+function DetailBanner({ game }: { game: Game }) {
+  const { t } = useLanguage();
+  const cover = getCoverImage(game, t);
+  const hero = getCarouselStill(getHeroImage(game, t));
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
+  // Imported BGG covers can also be stored as the hero for use in the app.
+  const hasBanner =
+    !!hero.src && hero.src !== cover.src && !failed.has(hero.src);
+  const image = hasBanner ? hero : cover;
+  const src = image.src;
+  if (!src || failed.has(src)) return null;
+
+  return (
+    <div className={`${styles.bannerFrame} ${styles.banner}`}>
+      <img
+        key={src}
+        className={styles.detailBannerImage}
+        src={src}
+        alt={image.alt || t('imageFor', image.title, game.title)}
+        loading="eager"
+        onError={() => setFailed((previous) => new Set(previous).add(src))}
+      />
+      {hasBanner && game.bannerLogo && (
         <img
           className={styles.logo}
           src={game.bannerLogo.src}
@@ -212,28 +248,65 @@ export function CoverCollage({ games }: { games: Game[] }) {
   );
 }
 
-export function CatalogIndex({ entries }: { entries: Entry[] }) {
+const indexRowMm = 8;
+const indexHeadingMm = 16;
+
+export function indexPageCount(count: number) {
+  // A4 height less two 16 mm margins. Every page includes the table header.
+  const bodyMm = 297 - 2 * 16;
+  const first = Math.floor((bodyMm - indexHeadingMm - indexRowMm) / indexRowMm);
+  const continuation = Math.floor((bodyMm - indexRowMm) / indexRowMm);
+  return 1 + Math.max(0, Math.ceil((count - first) / continuation));
+}
+
+export function CatalogIndex({
+  entries,
+  firstGamePage,
+}: {
+  entries: Entry[];
+  firstGamePage: number;
+}) {
+  const { t, language } = useLanguage();
+  const format = new Intl.NumberFormat(language);
   return (
-    <section className={styles.sheet}>
-      <h2 className={styles.pageTitle}>Spelregister</h2>
+    <section
+      className={`${styles.sheet} ${styles.indexPage}`}
+      aria-labelledby="print-index-title"
+      style={
+        {
+          '--index-row-height': `${indexRowMm}mm`,
+          '--index-heading-height': `${indexHeadingMm}mm`,
+        } as CSSProperties
+      }
+    >
+      <h2 className={styles.pageTitle} id="print-index-title">
+        {t('catalogIndex')}
+      </h2>
       <table className={styles.index}>
         <thead>
           <tr>
-            <th>Titel</th>
-            <th>Betyg</th>
-            <th>Komplexitet</th>
-            <th>Spelare</th>
-            <th>Tid</th>
+            <th>{t('catalogGameTitle')}</th>
+            <th>{t('catalogRating')}</th>
+            <th>{t('complexity')}</th>
+            <th>{t('players')}</th>
+            <th>{t('catalogTime')}</th>
+            <th>{t('catalogPage')}</th>
           </tr>
         </thead>
         <tbody>
-          {entries.map(({ game, facts }) => (
+          {entries.map(({ game, facts }, index) => (
             <tr key={game.id}>
               <th scope="row">
                 <a href={`#print-game-${game.id}`}>{cardTitle(game)}</a>
               </th>
-              <td>{facts.bggRating ?? missing}</td>
-              <td>{facts.weight ?? missing}</td>
+              <td>
+                {facts.bggRating == null
+                  ? missing
+                  : format.format(facts.bggRating)}
+              </td>
+              <td>
+                {facts.weight == null ? missing : format.format(facts.weight)}
+              </td>
               <td>
                 <span className={styles.srOnly}>{playersLabel(facts)}</span>
                 <span className={styles.playerColumns} aria-hidden="true">
@@ -256,8 +329,11 @@ export function CatalogIndex({ entries }: { entries: Entry[] }) {
                 </span>
               </td>
               <td>
-                {facts.minutes == null ? missing : `${facts.minutes} min`}
+                {facts.minutes == null
+                  ? missing
+                  : `${format.format(facts.minutes)} ${t('minutes')}`}
               </td>
+              <td>{format.format(firstGamePage + index)}</td>
             </tr>
           ))}
         </tbody>
@@ -269,6 +345,7 @@ export function CatalogIndex({ entries }: { entries: Entry[] }) {
 function mostCommon(
   entries: Entry[],
   field: 'designers' | 'artists' | 'publishers',
+  language: string,
 ) {
   const counts = new Map<string, number>();
   for (const { facts } of entries) {
@@ -276,7 +353,7 @@ function mostCommon(
       counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return [...counts]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'sv'))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], language))
     .slice(0, 5);
 }
 
@@ -291,6 +368,8 @@ function Distribution({
   limits: number[];
   labels: string[];
 }) {
+  const { t, language } = useLanguage();
+  const format = new Intl.NumberFormat(language);
   const counts = labels.map(() => 0);
   for (const value of values) {
     if (value == null || value <= 0) continue;
@@ -311,7 +390,12 @@ function Distribution({
               />
             </div>
             <span>{label}</span>
-            <span className={styles.srOnly}>{counts[index]} spel</span>
+            <span className={styles.srOnly}>
+              {t(
+                counts[index] === 1 ? 'catalogGamesOne' : 'catalogGamesMany',
+                format.format(counts[index]),
+              )}
+            </span>
           </li>
         ))}
       </ul>
@@ -320,21 +404,23 @@ function Distribution({
 }
 
 export function CatalogStats({ entries }: { entries: Entry[] }) {
+  const { t, language } = useLanguage();
+  const format = new Intl.NumberFormat(language);
   const lists = [
-    ['designers', 'Vanligaste designers'],
-    ['artists', 'Vanligaste illustratörer'],
-    ['publishers', 'Vanligaste utgivare'],
+    ['designers', t('catalogTopDesigners')],
+    ['artists', t('catalogTopArtists')],
+    ['publishers', t('catalogTopPublishers')],
   ] as const;
   return (
     <section className={styles.sheet}>
-      <h2 className={styles.pageTitle}>Spelstatistik</h2>
+      <h2 className={styles.pageTitle}>{t('catalogStats')}</h2>
       <div className={styles.stats}>
         <div>
-          <h3>Antal spel</h3>
-          <span className={styles.count}>{entries.length}</span>
+          <h3>{t('catalogGameCount')}</h3>
+          <span className={styles.count}>{format.format(entries.length)}</span>
         </div>
         {lists.map(([field, title]) => {
-          const values = mostCommon(entries, field);
+          const values = mostCommon(entries, field, language);
           return (
             <div key={field}>
               <h3>{title}</h3>
@@ -342,7 +428,7 @@ export function CatalogStats({ entries }: { entries: Entry[] }) {
                 <ul>
                   {values.map(([name, count]) => (
                     <li key={name}>
-                      {name} [{count}]
+                      {name} [{format.format(count)}]
                     </li>
                   ))}
                 </ul>
@@ -354,65 +440,115 @@ export function CatalogStats({ entries }: { entries: Entry[] }) {
         })}
       </div>
       <Distribution
-        title="Betygsfördelning"
+        title={t('catalogRatingDistribution')}
         values={entries.map((e) => e.facts.bggRating)}
         limits={[4, 6, 7, 8]}
         labels={['<4', '4–<6', '6–<7', '7–<8', '8–10']}
       />
       <Distribution
-        title="Komplexitetsfördelning"
+        title={t('catalogComplexityDistribution')}
         values={entries.map((e) => e.facts.weight)}
         limits={[1.5, 2.5, 3.5, 4.5]}
-        labels={['Lätt', 'Medellätt', 'Medel', 'Medeltungt', 'Tungt']}
+        labels={(
+          [
+            'complexityLight',
+            'complexityMediumLight',
+            'complexityMedium',
+            'complexityMediumHeavy',
+            'complexityHeavy',
+          ] as const
+        ).map((key) => t(key))}
       />
     </section>
   );
 }
 
-function printCopy(text: string, language: string) {
-  const sentences = new Intl.Segmenter(language, { granularity: 'sentence' });
-  const first = sentences.segment(text)[Symbol.iterator]().next()
-    .value?.segment;
-  const lead = first?.trim();
-  const body = first ? text.slice(first.length).trim() : text;
-  if (!lead || lead.length > 150 || !body) return { body: excerpt(text, 410) };
-  return { lead, body: excerpt(body, 350) };
-}
+function PrintDescription({
+  text,
+  language,
+}: {
+  text: string;
+  language: string;
+}) {
+  const frame = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const box = frame.current;
+    const paragraph = copy.current;
+    if (!box || !paragraph) return;
+    const lead =
+      new Intl.Segmenter(language).segment(text)[Symbol.iterator]().next().value
+        ?.segment ?? '';
+    const dropCap = document.createElement('span');
+    dropCap.className = styles.initial;
+    dropCap.textContent = lead;
+    const remainder = document.createTextNode('');
+    paragraph.replaceChildren(dropCap, remainder);
+    const setCopy = (end: number) => {
+      dropCap.hidden = end === 0;
+      remainder.data = text.slice(lead.length, end).trimEnd();
+    };
+    const boundaries = Array.from(
+      new Intl.Segmenter(language, { granularity: 'sentence' }).segment(text),
+      ({ segment, index }) => index + segment.length,
+    );
 
-function excerpt(text: string, limit: number) {
-  return text.length > limit
-    ? `${text
-        .slice(0, limit + 1)
-        .replace(/\s+\S*$/, '')
-        .trimEnd()}…`
-    : text;
-}
-
-function formatMetadata(values: string[] | undefined, limit: number) {
-  return values
-    ?.map((value) => value.trim())
-    .filter(Boolean)
-    .slice(0, limit)
-    .join(', ');
-}
-
-export function PrintCard({ game, facts, bgg, importedBggId }: Entry) {
-  const { tagLabel, t } = useLanguage();
-  const local = useGameDescription(game, 'summary');
-  const description = local.text.trim()
-    ? {
-        ...printCopy(local.text.trim(), local.language),
-        language: local.language,
+    function fit() {
+      if (!box || !paragraph) return;
+      const available =
+        box.clientHeight - parseFloat(getComputedStyle(box).paddingBlockStart);
+      setCopy(text.length);
+      if (paragraph.getBoundingClientRect().height <= available) return;
+      // The paragraph is balanced across columns. Measure complete sentence
+      // prefixes in place so the same font and column widths determine the cut.
+      let low = 0;
+      let high = boundaries.length;
+      while (low < high) {
+        const middle = Math.ceil((low + high) / 2);
+        setCopy(boundaries[middle - 1]);
+        if (paragraph.getBoundingClientRect().height <= available) low = middle;
+        else high = middle - 1;
       }
-    : {
-        ...printCopy(bgg?.description?.replace(/\s+/g, ' ').trim() ?? '', 'en'),
-        language: 'en',
-      };
-  const body = description.body?.trimStart() ?? '';
-  const initial = new Intl.Segmenter(description.language)
-    .segment(body)
-    [Symbol.iterator]()
-    .next().value?.segment;
+      setCopy(low ? boundaries[low - 1] : 0);
+    }
+
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    observer.observe(paragraph);
+    window.addEventListener('beforeprint', fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('beforeprint', fit);
+    };
+  }, [text, language]);
+
+  return (
+    <div
+      ref={frame}
+      className={`${styles.descriptionFrame} ${factsStyles.divider}`}
+    >
+      <p
+        className={styles.bodyCopy}
+        ref={copy}
+        lang={language}
+        data-columns={text.length >= 650}
+      />
+    </div>
+  );
+}
+
+export function PrintCard({
+  game,
+  facts,
+  bgg,
+  importedBggId,
+  page,
+}: Entry & { page: number }) {
+  const { tagLabel, t, language: locale } = useLanguage();
+  const local = useGameDescription(game, 'full');
+  const text = local.text.trim() || bgg?.description?.trim() || '';
+  const language = local.text.trim() ? local.language : 'en';
   const supplemented =
     bgg &&
     (Object.entries(getPrintFacts(game)).some(
@@ -423,97 +559,73 @@ export function PrintCard({ game, facts, bgg, importedBggId }: Entry) {
   const sourceId =
     importedBggId ??
     (supplemented ? bgg.id : game.bggMetadata ? game.bggId : undefined);
-  const gameType = game.gameTypes[0];
-  const metadata = [
-    ['Utgivet', facts.publishedYear],
-    ['Utgivare', formatMetadata(facts.publishers, 1)],
-    ['Designer', formatMetadata(facts.designers, 2)],
-    ['Illustratör', formatMetadata(facts.artists, 2)],
-    ['Tema', formatMetadata(facts.themes, 1)],
-    [
-      'Mekanik',
-      (game.mechanics.length ? game.mechanics.map(tagLabel) : bgg?.mechanics)
-        ?.slice(0, 3)
-        .join(', '),
-    ],
-  ];
+  const playerCount = playersLabel(facts);
+  const titleFacts = [
+    playerCount !== missing
+      ? t(
+          playerCount === '1' ? 'playerCountSingle' : 'playerCountMany',
+          playerCount,
+        )
+      : undefined,
+    facts.publishedYear ?? undefined,
+  ].filter((value) => value !== undefined);
+  const mechanics = (
+    game.mechanics.length ? game.mechanics.map(tagLabel) : bgg?.mechanics
+  )
+    ?.map((value) => value.trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(', ');
+  const [sourceBefore, sourceAfter] = t('catalogBggSource').split('{0}');
+  const pageLabel = new Intl.NumberFormat(locale).format(page);
   return (
-    <article id={`print-game-${game.id}`} className={styles.card}>
-      <Banner game={game} className={styles.banner} />
-      <header className={styles.cardTitle}>
-        <h2>{cardTitle(game)}</h2>
+    <article
+      id={`print-game-${game.id}`}
+      className={`${styles.sheet} ${styles.card}`}
+      style={{ '--accent': resolveGameColors(game).accent } as CSSProperties}
+    >
+      <DetailBanner game={game} />
+      <header className={styles.cardHeader}>
+        <p className={styles.edition}>{game.edition || t('retailEdition')}</p>
+        <div className={styles.cardTitle}>
+          <h2>{game.title}</h2>
+          <BggRating value={facts.bggRating} inline />
+        </div>
         <div className={styles.quickFacts}>
-          <span>
-            <Icon name="people" size={16} />
-            <span className={styles.srOnly}>Spelare </span>
-            {playersLabel(facts)}
-          </span>
-          {facts.minutes != null && (
-            <span>
-              <Icon name="clock" size={16} />
-              <span className={styles.srOnly}>Speltid </span>
-              {facts.minutes} min
+          <GameStatus game={game} />
+          {titleFacts.map((value, index) => (
+            <span className={styles.headerFact} key={index}>
+              {(game.upcoming !== undefined || index > 0) && (
+                <span aria-hidden="true">·</span>
+              )}
+              {value}
             </span>
-          )}
+          ))}
         </div>
       </header>
-      {description.lead && (
-        <p className={styles.lead} lang={description.language}>
-          {description.lead}
-        </p>
-      )}
-      <div className={styles.cardBody}>
-        <dl className={styles.metadata}>
-          {metadata.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value || missing}</dd>
-            </div>
-          ))}
+      <GameFacts game={{ ...game, ...facts }} printLayout />
+      <PrintDescription text={text} language={language} />
+      {mechanics && (
+        <dl className={styles.mechanics}>
+          <dt>{t('mechanic')}</dt>
+          <dd>{mechanics}</dd>
         </dl>
-        <div className={styles.description}>
-          {initial && (
-            <p className={styles.bodyCopy} lang={description.language}>
-              <span className={styles.initial}>{initial}</span>
-              {body.slice(initial.length)}
-            </p>
-          )}
-          {game.descriptionStatus === 'draft' && (
-            <p className={styles.source}>{t('draftDescription')}</p>
-          )}
+      )}
+      <footer className={styles.cardFooter}>
+        <div className={styles.source}>
+          {game.descriptionStatus === 'draft' && <p>{t('draftDescription')}</p>}
           {sourceId && (
-            <p className={styles.source}>
-              Kompletterande uppgifter från{' '}
+            <p>
+              {sourceBefore}
               <a href={`https://boardgamegeek.com/boardgame/${sourceId}`}>
                 BoardGameGeek
               </a>
+              {sourceAfter}
             </p>
           )}
         </div>
-        <aside className={styles.scorePanel} aria-label="Typ och betyg">
-          {gameType && (
-            <div>
-              <span className={styles.scoreLabel}>Typ</span>
-              <div
-                className={styles.typeBadge}
-                style={{ backgroundColor: getTagColor(gameType) }}
-              >
-                {tagLabel(gameType)}
-              </div>
-            </div>
-          )}
-          <dl className={styles.scorePair}>
-            <div>
-              <dt>Betyg</dt>
-              <dd>{facts.bggRating ?? missing}</dd>
-            </div>
-            <div>
-              <dt>Komplexitet</dt>
-              <dd>{facts.weight ?? missing}</dd>
-            </div>
-          </dl>
-        </aside>
-      </div>
+        <span aria-label={t('catalogPageNumber', pageLabel)}>{pageLabel}</span>
+      </footer>
     </article>
   );
 }
