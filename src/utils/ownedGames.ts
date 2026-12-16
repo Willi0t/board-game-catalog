@@ -1,6 +1,7 @@
 import type { MessageSpec } from '../i18n/translations';
 import type { Game } from '../types/game';
 import type { Collection } from './collections';
+import { deriveBggTags } from '../constants/bggTagMap';
 
 export type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
     Pick<
@@ -47,6 +48,16 @@ function resolveGame(remote: OwnedGame, local?: Game): Game {
   const ownHero = text(local?.hero, remote.hero);
   const hero = ownHero || text(remote.cover);
   const ownDescription = !!local?.description.trim();
+  // BGG names its own mechanics and categories; map them to catalog tags.
+  // Local tags take precedence, as for every other fact.
+  const bggTags = deriveBggTags(
+    remote.mechanics,
+    remote.themes,
+    remote.playersMax,
+  );
+  const mechanics = list(local?.mechanics, bggTags.mechanics) ?? [];
+  const otherMechanics =
+    mechanics === local?.mechanics ? [] : bggTags.otherMechanics;
   return {
     accent: '#725e65',
     tint: '#eeeae6',
@@ -83,8 +94,10 @@ function resolveGame(remote: OwnedGame, local?: Game): Game {
     designers: list(local?.designers, remote.designers),
     artists: list(local?.artists, remote.artists),
     publishers: list(local?.publishers, remote.publishers),
-    mechanics: list(local?.mechanics, remote.mechanics) ?? [],
-    gameTypes: list(local?.gameTypes, remote.gameTypes) ?? [],
+    mechanics,
+    ...(otherMechanics.length ? { otherMechanics } : {}),
+    gameTypes:
+      list(local?.gameTypes, list(remote.gameTypes, bggTags.gameTypes)) ?? [],
     themes: list(local?.themes, remote.themes),
     expansions: list(local?.expansions, remote.expansions),
     bggRating: local?.bggRating ?? remote.bggRating ?? null,

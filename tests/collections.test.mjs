@@ -1,12 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
+import { buildSync } from 'esbuild';
+
+// Bundle the modules, since their own imports omit the .ts extension.
+const load = (entry) =>
+  import(
+    `data:text/javascript;base64,${Buffer.from(
+      buildSync({
+        entryPoints: [entry],
+        bundle: true,
+        format: 'esm',
+        platform: 'node',
+        write: false,
+      }).outputFiles[0].text,
+    ).toString('base64')}`
+  );
+const {
   parseFragment,
   readSaved,
   shareFragment,
   resolveCollection,
   storageKey,
-} from '../src/utils/collections.ts';
+} = await load('src/utils/collections.ts');
 
 test('collection links preserve Unicode and include only snapshot fields', () => {
   const data = {
@@ -80,8 +95,10 @@ test('collections saved or shared with a BGG badge still open', (t) => {
   });
 });
 
-import { prepareOwnedCollection } from '../src/utils/ownedGames.ts';
-import games from '../src/games.json' with { type: 'json' };
+const { prepareOwnedCollection } = await load('src/utils/ownedGames.ts');
+const { default: games } = await import('../src/games.json', {
+  with: { type: 'json' },
+});
 
 test('owned game adapter matches confirmed IDs, preserves artwork and supports external games', () => {
   const local = games.find((game) => game.id === 'burgundy');
@@ -230,4 +247,53 @@ test('local best player count wins over the BGG poll and fills in when missing',
   );
   assert.equal(kept.bestWith, '2–3');
   assert.equal(filled.bestWith, '3');
+});
+
+test('BGG tags fill only what the local game lacks, or everything with BGG data only', () => {
+  const local = games.find((game) => game.id === 'spirit-island');
+  const remote = {
+    bggId: local.bggId,
+    title: local.title,
+    playersMax: 4,
+    mechanics: ['Cooperative Game', 'Dice Rolling', 'Modular Board'],
+    themes: ['Party Game'],
+  };
+  const [kept] = prepareOwnedCollection('Test', [remote], games).games;
+  assert.deepEqual(kept.gameTypes, local.gameTypes);
+  assert.deepEqual(kept.mechanics, local.mechanics);
+  assert.equal(kept.otherMechanics, undefined);
+
+  const bare = { ...local, gameTypes: [], mechanics: [] };
+  const [filled] = prepareOwnedCollection('Test', [remote], [bare]).games;
+  assert.deepEqual(filled.gameTypes, ['Cooperative', 'Party']);
+  assert.deepEqual(filled.mechanics, ['Dice rolling']);
+  assert.deepEqual(filled.otherMechanics, ['Modular Board']);
+
+  const [bggOnly] = prepareOwnedCollection('Test', [remote], games, true).games;
+  assert.deepEqual(bggOnly.gameTypes, ['Cooperative', 'Party']);
+  assert.deepEqual(bggOnly.mechanics, ['Dice rolling']);
+});
+
+test('saved imports with BGG mechanic names get catalog tags when opened', () => {
+  const view = resolveCollection(
+    {
+      name: 'Old import',
+      gameIds: ['bgg-1', 'kept'],
+      importedGames: [
+        {
+          id: 'bgg-1',
+          mechanics: ['Hand Management', 'Take That'],
+          gameTypes: [],
+          themes: ['Party Game'],
+        },
+        { id: 'kept', mechanics: ['Drafting'], gameTypes: ['Cooperative'] },
+      ],
+    },
+    [],
+  );
+  assert.deepEqual(view.games[0].mechanics, ['Hand management']);
+  assert.deepEqual(view.games[0].otherMechanics, ['Take That']);
+  assert.deepEqual(view.games[0].gameTypes, ['Competitive', 'Party']);
+  assert.deepEqual(view.games[1].mechanics, ['Drafting']);
+  assert.deepEqual(view.games[1].gameTypes, ['Cooperative']);
 });

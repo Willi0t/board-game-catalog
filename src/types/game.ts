@@ -45,6 +45,11 @@ export interface Game {
   coverVariants?: CoverVariant[];
   hero?: string;
   heroAlt?: string;
+  /**
+   * BGG mechanics of an imported game with no catalog mechanic. They appear in
+   * the game's details, never as filter tags.
+   */
+  otherMechanics?: string[];
   /** Set for imported games whose banner is the cover, because BGG has no banner. */
   heroFromCover?: boolean;
   bannerVideo?: { youtubeId: string };

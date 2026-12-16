@@ -1,4 +1,6 @@
 import type { Game, GameSummary } from '../types/game';
+import { deriveBggTags } from '../constants/bggTagMap';
+import { tags } from '../i18n/tags/sv';
 
 export type Collection = {
   name: string;
@@ -78,6 +80,31 @@ function markCoverHero(game: Game): Game {
     : game;
 }
 
+// Imports saved before BGG tags were mapped stored BGG's own mechanic names,
+// and no game types for games that are not in the catalog.
+function mapBggTags(game: Game): Game {
+  // Saved imports are only checked loosely; leave other shapes as they are.
+  if (!Array.isArray(game.mechanics) || !Array.isArray(game.gameTypes))
+    return game;
+  const rawMechanics = game.mechanics.some(
+    (mechanic) => !Object.hasOwn(tags, mechanic),
+  );
+  if (!rawMechanics && game.gameTypes.length) return game;
+  const bggTags = deriveBggTags(
+    rawMechanics ? game.mechanics : [],
+    game.themes,
+    game.playersMax,
+  );
+  return {
+    ...game,
+    ...(rawMechanics && {
+      mechanics: bggTags.mechanics,
+      otherMechanics: bggTags.otherMechanics,
+    }),
+    gameTypes: game.gameTypes.length ? game.gameTypes : bggTags.gameTypes,
+  };
+}
+
 // Saved imports have their own snapshot. Shared links carry only references.
 export function resolveCollection(
   collection: Collection,
@@ -85,7 +112,7 @@ export function resolveCollection(
 ) {
   const ids = new Set(collection.gameIds);
   const source: GameSummary[] =
-    collection.importedGames?.map(markCoverHero) ??
+    collection.importedGames?.map((game) => mapBggTags(markCoverHero(game))) ??
     (collection.bggOnly ? [] : catalog);
   const games = source.filter((game) => ids.has(game.id));
   return {

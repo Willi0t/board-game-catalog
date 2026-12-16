@@ -58,7 +58,7 @@ export function getPrintFacts(game: Game, bgg?: BggGame): CatalogFacts {
 export function needsBgg(game: Game) {
   return (
     !game.description.trim() ||
-    !game.mechanics.length ||
+    !(game.mechanics.length || game.otherMechanics?.length) ||
     game.publishedYear === undefined ||
     [
       game.playersMin,
@@ -552,12 +552,16 @@ export function PrintCard({
   const local = useGameDescription(game, 'full');
   const text = local.text.trim() || bgg?.description?.trim() || '';
   const language = local.text.trim() ? local.language : 'en';
+  const ownMechanics = [
+    ...game.mechanics.map(tagLabel),
+    ...(game.otherMechanics ?? []),
+  ];
   const supplemented =
     bgg &&
     (Object.entries(getPrintFacts(game)).some(
       ([key, value]) => value !== facts[key as keyof CatalogFacts],
     ) ||
-      (!game.mechanics.length && !!bgg.mechanics?.length) ||
+      (!ownMechanics.length && !!bgg.mechanics?.length) ||
       (!local.text.trim() && !!bgg.description?.trim()));
   const sourceId =
     importedBggId ??
@@ -572,9 +576,7 @@ export function PrintCard({
       : undefined,
     facts.publishedYear ?? undefined,
   ].filter((value) => value !== undefined);
-  const mechanics = (
-    game.mechanics.length ? game.mechanics.map(tagLabel) : bgg?.mechanics
-  )
+  const mechanics = (ownMechanics.length ? ownMechanics : bgg?.mechanics)
     ?.map((value) => value.trim())
     .filter(Boolean)
     .slice(0, 3)
