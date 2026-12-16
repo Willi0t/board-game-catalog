@@ -456,9 +456,15 @@ those materials. If you publish your own catalog, use images you own or
 have permission to use.
  
 ## Acknowledgments
- 
-The README structure is inspired by
-[Best README Template](https://github.com/othneildrew/Best-README-Template).
+
+- The print catalog and BGG collection import are inspired by Jordi Hoedt's
+  [catalog creator on myBoardGameCollection](https://www.myboardgamecollection.com/create-catalog),
+  which I used as a reference for my own catalog.
+- Thanks to [BoardGameGeek](https://boardgamegeek.com/) for the
+  [XML API2](https://boardgamegeek.com/wiki/page/BGG_XML_API2), which provides
+  the metadata for imported collections and the print catalog.
+- The README structure is inspired by
+  [Best README Template](https://github.com/othneildrew/Best-README-Template).
  
 [Back to top](#spelhyllan)
  
