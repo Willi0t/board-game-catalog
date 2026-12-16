@@ -84,7 +84,8 @@ test('collections saved or shared with a BGG badge still open', (t) => {
   assert.deepEqual(resolveCollection(saved, []), {
     bggOnly: true,
     name: legacy.name,
-    games: [{ id: 'a' }],
+    // Every game in a BGG collection is owned.
+    games: [{ id: 'a', upcoming: false }],
     missing: 0,
   });
   const link = '#samling=' + encodeURIComponent(JSON.stringify(legacy));
@@ -296,4 +297,126 @@ test('saved imports with BGG mechanic names get catalog tags when opened', () =>
   assert.deepEqual(view.games[0].gameTypes, ['Competitive', 'Party']);
   assert.deepEqual(view.games[1].mechanics, ['Drafting']);
   assert.deepEqual(view.games[1].gameTypes, ['Cooperative']);
+});
+
+const { matchPickerGames, defaultPickerCriteria, suggestPickerChanges } =
+  await load('src/utils/gamePicker.ts');
+
+test('every game in a BGG import is owned, whatever the local game says', () => {
+  const gangWars = games.find((game) => game.id === 'gang-wars');
+  assert.equal(gangWars.upcoming, true);
+  for (const bggOnly of [false, true]) {
+    const { games: imported, collection } = prepareOwnedCollection(
+      'Test',
+      [
+        { bggId: gangWars.bggId, title: gangWars.title },
+        { bggId: 999994, title: 'Only on BGG', playersMin: 2, playersMax: 4 },
+      ],
+      games,
+      bggOnly,
+    );
+    assert.deepEqual(
+      imported.map((game) => game.upcoming),
+      [false, false],
+    );
+    assert.ok(collection.importedGames.every((game) => !game.upcoming));
+  }
+  assert.equal(gangWars.upcoming, true, 'the catalog itself is unchanged');
+});
+
+test('saved and shared BGG collections open as owned; manual ones keep their status', () => {
+  const imported = resolveCollection(
+    {
+      name: 'Saved before',
+      gameIds: ['old', 'unset'],
+      bggOnly: false,
+      importedGames: [
+        { id: 'old', upcoming: true, mechanics: [], gameTypes: ['Party'] },
+        { id: 'unset', mechanics: [], gameTypes: ['Party'] },
+      ],
+    },
+    [],
+  );
+  assert.deepEqual(
+    imported.games.map((game) => game.upcoming),
+    [false, false],
+  );
+  const catalog = [
+    { id: 'a', upcoming: true },
+    { id: 'b', upcoming: false },
+  ];
+  // A BGG link whose games are all in the catalog resolves against it.
+  const sharedBgg = resolveCollection(
+    { name: 'Shared', gameIds: ['a', 'b'], bggOnly: false },
+    catalog,
+  );
+  assert.deepEqual(
+    sharedBgg.games.map((game) => game.upcoming),
+    [false, false],
+  );
+  const manual = resolveCollection(
+    { name: 'Manual', gameIds: ['a', 'b'] },
+    catalog,
+  );
+  assert.deepEqual(
+    manual.games.map((game) => game.upcoming),
+    [true, false],
+  );
+  assert.equal(catalog[0].upcoming, true);
+});
+
+test('the picker finds every imported game for its player count without upcoming games', () => {
+  const sample = [
+    ...games.filter((game) => game.upcoming === true).slice(0, 6),
+    ...games.filter((game) => game.upcoming === false).slice(0, 14),
+  ];
+  const owned = sample.map((game) => ({
+    bggId: game.bggId,
+    title: game.title,
+  }));
+  owned.push({
+    bggId: 999995,
+    title: 'Only on BGG',
+    playersMin: 1,
+    playersMax: 6,
+  });
+  const { games: imported } = prepareOwnedCollection('Test', owned, games);
+  assert.ok(
+    sample.some((game) => game.upcoming === true),
+    'the sample includes games that are not owned in the catalog',
+  );
+  for (const players of [1, 2, 3, 4, 5, 6]) {
+    const criteria = { ...defaultPickerCriteria(), players };
+    assert.equal(criteria.includeUpcoming, false);
+    const fits = imported.filter(
+      (game) =>
+        game.playersMin != null &&
+        game.playersMax != null &&
+        game.playersMin <= players &&
+        players <= game.playersMax,
+    );
+    assert.deepEqual(
+      matchPickerGames(imported, criteria).map((game) => game.id),
+      fits.map((game) => game.id),
+    );
+  }
+});
+
+test('suggestions never include upcoming games when they do not apply', () => {
+  const pool = [
+    { ...games[0], id: 'later', playersMin: 2, playersMax: 4, upcoming: true },
+    { ...games[0], id: 'six', playersMin: 6, playersMax: 6, upcoming: false },
+  ];
+  const criteria = { ...defaultPickerCriteria(), players: 2 };
+  assert.ok(
+    suggestPickerChanges(pool, criteria).some(
+      ({ changes }) => changes.includeUpcoming,
+    ),
+  );
+  for (const mode of ['simple', 'advanced'])
+    assert.ok(
+      suggestPickerChanges(pool, criteria, undefined, mode, false).every(
+        ({ changes }) => !changes.includeUpcoming,
+      ),
+    );
 });

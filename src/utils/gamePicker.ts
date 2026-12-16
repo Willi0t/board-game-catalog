@@ -135,9 +135,12 @@ export function suggestPickerChanges(
   criteria: PickerCriteria,
   t: Translate = swedish.t,
   mode: PickerMode = 'advanced',
+  offerUpcoming = true,
 ): PickerSuggestion[] {
-  // Simple mode offers only changes to the fields it shows.
+  // Simple mode offers only changes to the fields it shows, and upcoming
+  // games only where some games are not owned.
   const advanced = mode === 'advanced';
+  const upcoming = advanced && offerUpcoming;
   const suggestions: PickerSuggestion[] = [];
   const add = (label: string, changes: Partial<PickerCriteria>) => {
     const count = matchPickerGames(games, { ...criteria, ...changes }).length;
@@ -151,13 +154,13 @@ export function suggestPickerChanges(
   if (criteria.gameTypes.length) add(t('removeType'), { gameTypes: [] });
   if (advanced && criteria.interactionLevels.length)
     add(t('removeInteraction'), { interactionLevels: [] });
-  if (advanced && !criteria.includeUpcoming)
+  if (upcoming && !criteria.includeUpcoming)
     add(t('includeUnknown'), {
       includeUpcoming: true,
     });
   if (!suggestions.length) {
     const relaxed = { ...defaultPickerCriteria(), players: criteria.players };
-    if (!add(t('keepPlayersReset', criteria.players), relaxed) && advanced) {
+    if (!add(t('keepPlayersReset', criteria.players), relaxed) && upcoming) {
       add(t('keepPlayersIncludeUpcoming', criteria.players), {
         ...relaxed,
         includeUpcoming: true,
@@ -190,7 +193,7 @@ export function suggestPickerChanges(
     add(t('changePlayersReset', ordered[0]), {
       ...defaultPickerCriteria(),
       players: ordered[0],
-      includeUpcoming: advanced,
+      includeUpcoming: upcoming,
     });
   return suggestions;
 }

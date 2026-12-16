@@ -19,6 +19,7 @@ import useFavorites from './hooks/useFavorites';
 import type { LibraryView } from './utils/filterGames';
 import useCatalog from './hooks/useCatalog';
 import useGamePicker from './hooks/useGamePicker';
+import { OwnedCollectionContext } from './hooks/useOwnedCollection';
 import useGamePanels from './hooks/useGamePanels';
 import useMediaQuery from './hooks/useMediaQuery';
 import GameInfoPanel from './components/GameInfoPanel/GameInfoPanel';
@@ -48,7 +49,14 @@ const GamePickerResult = lazy(
 
 export default function App() {
   const collections = useCollections(games, fetchOwned);
-  return <Library key={collections.revision} collections={collections} />;
+  // In a BGG collection every game is owned, so availability is hidden.
+  return (
+    <OwnedCollectionContext
+      value={collections.collection?.bggOnly !== undefined}
+    >
+      <Library key={collections.revision} collections={collections} />
+    </OwnedCollectionContext>
+  );
 }
 
 function Library({

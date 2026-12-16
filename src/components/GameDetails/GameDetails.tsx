@@ -11,6 +11,7 @@ import GameGallery from '../GameGallery/GameGallery';
 import { getDetailGalleryImages } from '../../utils/gameImages';
 
 import type { Game, GalleryImage, DetailTab } from '../../types/game';
+import { useShowsStatus } from '../../hooks/useOwnedCollection';
 import styles from './GameDetails.module.css';
 
 interface GameDetailsProps {
@@ -38,6 +39,7 @@ export default function GameDetails({
   onShowMore,
 }: GameDetailsProps) {
   const { t } = useLanguage();
+  const showsStatus = useShowsStatus(game);
   const { playersMin, playersMax, publishedYear } = game;
   const playerCount =
     playersMin != null && playersMax != null
@@ -82,9 +84,7 @@ export default function GameDetails({
           <GameStatus game={game} />
           {headerFacts.map((value, index) => (
             <span className={styles.headerFact} key={index}>
-              {(game.upcoming !== undefined || index > 0) && (
-                <span aria-hidden="true">·</span>
-              )}
+              {(showsStatus || index > 0) && <span aria-hidden="true">·</span>}
               {value}
             </span>
           ))}

@@ -33,6 +33,7 @@ import PickerLevelChoices from '../PickerLevelChoices/PickerLevelChoices';
 import PickerSummary from '../PickerSummary/PickerSummary';
 import Icon from '../Icon/Icon';
 import OptionCount from '../OptionCount/OptionCount';
+import useOwnedCollection from '../../hooks/useOwnedCollection';
 import styles from './GamePicker.module.css';
 
 interface GamePickerProps {
@@ -60,6 +61,8 @@ export default function GamePicker({
   fallbackRef,
 }: GamePickerProps) {
   const { t, tagLabel } = useLanguage();
+  // Every game in a BGG collection is owned, so upcoming games do not apply.
+  const ownedCollection = useOwnedCollection();
   const steps = [t('group'), t('playStyle'), t('preferences')];
   const dialogProps = useModalDialog({ onClose, openerRef, fallbackRef });
   const titleId = useId();
@@ -350,17 +353,23 @@ export default function GamePicker({
                     <>
                       {playerField}
                       {difficultyField}
-                      <label className={styles.checkbox}>
-                        <input
-                          type="checkbox"
-                          checked={criteria.includeUpcoming}
-                          onChange={(event) =>
-                            update({ includeUpcoming: event.target.checked })
-                          }
-                        />
-                        {t('includeUpcoming')}
-                      </label>
-                      <p className={styles.help}>{t('upcomingHelp')}</p>
+                      {!ownedCollection && (
+                        <>
+                          <label className={styles.checkbox}>
+                            <input
+                              type="checkbox"
+                              checked={criteria.includeUpcoming}
+                              onChange={(event) =>
+                                update({
+                                  includeUpcoming: event.target.checked,
+                                })
+                              }
+                            />
+                            {t('includeUpcoming')}
+                          </label>
+                          <p className={styles.help}>{t('upcomingHelp')}</p>
+                        </>
+                      )}
                     </>
                   )}
                   {step === 1 && (

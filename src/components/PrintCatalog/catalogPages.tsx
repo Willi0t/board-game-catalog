@@ -6,6 +6,7 @@ import BggRating from '../BggRating/BggRating';
 import GameFacts from '../GameFacts/GameFacts';
 import factsStyles from '../GameFacts/GameFacts.module.css';
 import GameStatus from '../GameStatus/GameStatus';
+import { useShowsStatus } from '../../hooks/useOwnedCollection';
 import {
   getCarouselStill,
   getCoverImage,
@@ -549,6 +550,7 @@ export function PrintCard({
   page,
 }: Entry & { page: number }) {
   const { tagLabel, t, language: locale } = useLanguage();
+  const showsStatus = useShowsStatus(game);
   const local = useGameDescription(game, 'full');
   const text = local.text.trim() || bgg?.description?.trim() || '';
   const language = local.text.trim() ? local.language : 'en';
@@ -600,9 +602,7 @@ export function PrintCard({
           <GameStatus game={game} />
           {titleFacts.map((value, index) => (
             <span className={styles.headerFact} key={index}>
-              {(game.upcoming !== undefined || index > 0) && (
-                <span aria-hidden="true">·</span>
-              )}
+              {(showsStatus || index > 0) && <span aria-hidden="true">·</span>}
               {value}
             </span>
           ))}

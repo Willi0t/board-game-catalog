@@ -6,6 +6,7 @@ import {
   type PickerMode,
 } from '../../utils/gamePicker';
 import PickerSummary from '../PickerSummary/PickerSummary';
+import useOwnedCollection from '../../hooks/useOwnedCollection';
 import styles from './GamePickerResult.module.css';
 
 interface GamePickerResultProps {
@@ -31,8 +32,11 @@ export default function GamePickerResult({
   onClear,
 }: GamePickerResultProps) {
   const { t } = useLanguage();
+  const ownedCollection = useOwnedCollection();
   const suggestions =
-    count === 0 ? suggestPickerChanges(games, criteria, t, mode) : [];
+    count === 0
+      ? suggestPickerChanges(games, criteria, t, mode, !ownedCollection)
+      : [];
   return (
     <section className={styles.results} aria-label={t('guideResults')}>
       <p className={styles.count} role="status">

@@ -105,6 +105,12 @@ function mapBggTags(game: Game): Game {
   };
 }
 
+// Every game in a BGG collection is owned, including in imports saved before
+// that was set.
+function markOwned<T extends GameSummary>(game: T): T {
+  return game.upcoming === false ? game : { ...game, upcoming: false };
+}
+
 // Saved imports have their own snapshot. Shared links carry only references.
 export function resolveCollection(
   collection: Collection,
@@ -114,7 +120,9 @@ export function resolveCollection(
   const source: GameSummary[] =
     collection.importedGames?.map((game) => mapBggTags(markCoverHero(game))) ??
     (collection.bggOnly ? [] : catalog);
-  const games = source.filter((game) => ids.has(game.id));
+  const games = source
+    .filter((game) => ids.has(game.id))
+    .map((game) => (collection.bggOnly === undefined ? game : markOwned(game)));
   return {
     ...(collection.bggOnly === undefined
       ? {}

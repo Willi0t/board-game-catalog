@@ -102,6 +102,9 @@ function resolveGame(remote: OwnedGame, local?: Game): Game {
     expansions: list(local?.expansions, remote.expansions),
     bggRating: local?.bggRating ?? remote.bggRating ?? null,
     weight: local?.weight ?? remote.weight ?? null,
+    // A BGG collection lists games its owner has, even ones the catalog has
+    // not received yet, so it overrides the local value.
+    upcoming: false,
   };
 }
 
