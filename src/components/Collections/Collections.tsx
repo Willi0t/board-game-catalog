@@ -8,7 +8,7 @@ import games from '../../data/games';
 import filterGames from '../../utils/filterGames';
 import Icon from '../Icon/Icon';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { tagSearchText } from '../../i18n/translations';
+import { tagSearchText, type MessageSpec } from '../../i18n/translations';
 
 import { prepareOwnedCollection } from '../../utils/ownedGames';
 import { shareFragment } from '../../utils/collections';
@@ -55,7 +55,8 @@ export function CreateCollection({
 }
 
 export default function Collections({ model }: { model: Model }) {
-  const ownerTitle = 'William’s collection';
+  const { t } = useLanguage();
+  const ownerTitle = t('ownerCollection');
   const { collection, shared, active, saved, warning, open } = model;
   const [mode, setMode] = useState<Mode | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
@@ -68,7 +69,7 @@ export default function Collections({ model }: { model: Model }) {
     setMode(next);
   }
   return (
-    <section className={styles.panel} aria-label="Samlingar">
+    <section className={styles.panel} aria-label={t('collections')}>
       <div className={styles.row}>
         <span className={styles.avatar} aria-hidden="true">
           {collection ? Array.from(collection.name)[0]?.toUpperCase() : 'W'}
@@ -77,7 +78,7 @@ export default function Collections({ model }: { model: Model }) {
           <strong aria-hidden="true">{collection?.name ?? ownerTitle}</strong>
           <select
             ref={fallback}
-            aria-label="Öppna samling"
+            aria-label={t('openCollection')}
             value={active}
             onChange={(e) => open(e.target.value)}
           >
@@ -95,32 +96,39 @@ export default function Collections({ model }: { model: Model }) {
         <>
           {collection.badge && (
             <a href="https://boardgamegeek.com/" className={styles.credit}>
-              <img src={collection.badge} alt="Powered by BoardGameGeek" />
+              <img src={collection.badge} alt={t('poweredByBgg')} />
             </a>
           )}
-          {shared && <strong>Delad samling</strong>}
+          {model.importedCount !== undefined && (
+            <p role="status">
+              {t(
+                model.importedCount === 1
+                  ? 'importedGameOne'
+                  : 'importedGameMany',
+                model.importedCount,
+              )}
+            </p>
+          )}
+          {shared && <strong>{t('sharedCollection')}</strong>}
           <div className={styles.actions}>
             <button
               onClick={(e) => show(e.currentTarget, shared ? 'copy' : 'edit')}
             >
-              {shared ? 'Spara egen kopia' : 'Redigera samling'}
+              {shared ? t('copyCollection') : t('editCollection')}
             </button>
             {!!collection.games.length && (
               <button onClick={(e) => show(e.currentTarget, 'share')}>
-                Dela samling
+                {t('shareCollection')}
               </button>
             )}
           </div>
           {!!collection.missing && (
-            <p role="status">
-              Antal spel som saknas i katalogen och utelämnas:{' '}
-              {collection.missing}.
-            </p>
+            <p role="status">{t('sharedMissing', collection.missing)}</p>
           )}
         </>
       )}
       {warning && (
-        <p role={model.loadingShared ? 'status' : 'alert'}>{warning}</p>
+        <p role={model.loadingShared ? 'status' : 'alert'}>{t(...warning)}</p>
       )}
       {mode &&
         createPortal(
@@ -157,7 +165,7 @@ function Editor({
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
-    setMessage('');
+    setMessage(undefined);
     try {
       const { games: owned, badge } = await model.fetchOwned(
         username.trim(),
@@ -172,20 +180,20 @@ function Editor({
         bggOnly,
       );
       if (!result.games.length) {
-        setMessage(
-          'Inga publika ägda spel hittades. Kontrollera BGG-användarnamnet.',
-        );
+        setMessage(['bggCollectionEmpty']);
         return;
       }
-      model.save({ ...result.collection, badge });
+      model.save(
+        { ...result.collection, badge },
+        undefined,
+        result.games.length,
+      );
       options.onClose();
     } catch (error) {
       if (!controller.signal.aborted)
-        setMessage(
-          error instanceof ImportError
-            ? error.message
-            : 'Samlingen kunde inte importeras eller sparas.',
-        );
+        setMessage([
+          error instanceof ImportError ? error.code : 'importCollectionFailed',
+        ]);
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
@@ -198,7 +206,12 @@ function Editor({
   );
   const [query, setQuery] = useState('');
   const [importing, setImporting] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<MessageSpec>();
+  const matches = filterGames(
+    source?.bggOnly !== undefined ? source.games : games,
+    { query: query.trim(), sort: 'name' },
+    tagSearchText,
+  );
   const url =
     location.origin +
     location.pathname +
@@ -211,28 +224,24 @@ function Editor({
       bggOnly: source?.bggOnly,
     });
   const titles = {
-    new: 'Skapa samling',
-    edit: 'Redigera samling',
-    copy: 'Spara egen kopia',
-    share: 'Dela samling',
+    new: t('createCollection'),
+    edit: t('editCollection'),
+    copy: t('copyCollection'),
+    share: t('shareCollection'),
   };
   return (
     <dialog {...dialog} className={styles.dialog} aria-label={titles[mode]}>
       <div className={styles.content}>
         <header>
           <h2>{titles[mode]}</h2>
-          <button onClick={options.onClose}>Stäng</button>
+          <button onClick={options.onClose}>{t('close')}</button>
         </header>
         {mode === 'share' ? (
           <>
             <strong>{name}</strong>
-            <p>
-              Länken är en ögonblicksbild av samlingen när den delades. Alla med
-              länken kan se namnet och spelen. Senare ändringar kräver en ny
-              länk.
-            </p>
+            <p>{t('shareHelp')}</p>
             <label>
-              Delningslänk
+              {t('shareLink')}
               <input readOnly value={url} onFocus={(e) => e.target.select()} />
             </label>
             <button
@@ -240,13 +249,13 @@ function Editor({
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(url);
-                  setMessage('Länken är kopierad.');
+                  setMessage(['linkCopied']);
                 } catch {
-                  setMessage('Markera och kopiera länken i fältet ovan.');
+                  setMessage(['copyLinkHelp']);
                 }
               }}
             >
-              Kopiera länk
+              {t('copyLink')}
             </button>
           </>
         ) : (
@@ -258,20 +267,20 @@ function Editor({
                   aria-pressed={!importing}
                   onClick={() => setImporting(false)}
                 >
-                  Välj spel manuellt
+                  {t('chooseGames')}
                 </button>
                 <button
                   aria-pressed={importing}
                   onClick={() => setImporting(true)}
                 >
-                  Importera från BoardGameGeek
+                  {t('importFromBgg')}
                 </button>
               </div>
             )}
             {importing ? (
               <>
                 <label>
-                  BGG-användarnamn
+                  {t('bggUsername')}
                   <input
                     placeholder="acheaphigh"
                     autoComplete="off"
@@ -295,7 +304,7 @@ function Editor({
                   disabled={busy || !username.trim()}
                   onClick={() => void importOwned()}
                 >
-                  {busy ? 'Importerar…' : 'Importera samling'}
+                  {t(busy ? 'importingCollection' : 'importCollection')}
                 </button>
               </>
             ) : (
@@ -319,14 +328,12 @@ function Editor({
                     );
                     options.onClose();
                   } catch {
-                    setMessage(
-                      'Kunde inte spara. Kontrollera webbläsarens lagringsutrymme och inställningar.',
-                    );
+                    setMessage(['saveCollectionFailed']);
                   }
                 }}
               >
                 <label>
-                  Samlingens namn
+                  {t('collectionName')}
                   <input
                     required
                     maxLength={60}
@@ -335,20 +342,19 @@ function Editor({
                   />
                 </label>
                 <label>
-                  Sök spel
+                  {t('search')}
                   <input
                     type="search"
                     value={query}
-                    placeholder="Titel, kategori eller mekanik"
+                    placeholder={t('collectionSearchPlaceholder')}
                     onChange={(e) => setQuery(e.target.value)}
                   />
                 </label>
                 <div className={styles.list}>
-                  {filterGames(
-                    source?.bggOnly !== undefined ? source.games : games,
-                    { query: query.trim(), sort: 'name' },
-                    tagSearchText,
-                  ).map((game) => (
+                  {matches.length === 0 && (
+                    <p role="status">{t('noGamesFound')}</p>
+                  )}
+                  {matches.map((game) => (
                     <label key={game.id}>
                       <input
                         type="checkbox"
@@ -366,20 +372,27 @@ function Editor({
                   ))}
                 </div>
                 <footer>
-                  <span aria-live="polite">{gameIds.length} valda spel</span>
+                  <span aria-live="polite">
+                    {t(
+                      gameIds.length === 1
+                        ? 'selectedGameOne'
+                        : 'selectedGameMany',
+                      gameIds.length,
+                    )}
+                  </span>
                   <button
                     className={styles.primary}
                     disabled={!name.trim() || !gameIds.length}
                   >
-                    Spara samling
+                    {t('saveCollection')}
                   </button>
                 </footer>
-                <small>Samlingen sparas bara i den här webbläsaren.</small>
+                <small>{t('collectionLocalOnly')}</small>
               </form>
             )}
           </>
         )}
-        {message && <p role="status">{message}</p>}
+        {message && <p role="status">{t(...message)}</p>}
         {mode === 'new' && (
           <footer className={styles.dialogCredit}>
             <BggBadge />

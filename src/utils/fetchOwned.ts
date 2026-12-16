@@ -1,6 +1,12 @@
 import type { FetchOwnedGames, OwnedGame } from './ownedGames';
 
-export class ImportError extends Error {}
+import type { Message, MessageSpec } from '../i18n/translations';
+
+export class ImportError extends Error {
+  constructor(readonly code: Message) {
+    super(code);
+  }
+}
 
 function pause(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -20,7 +26,7 @@ function pause(ms: number, signal: AbortSignal) {
 async function request(
   params: Record<string, string>,
   signal: AbortSignal,
-  status: (message: string) => void,
+  status: (message: MessageSpec) => void,
 ): Promise<{ games: OwnedGame[]; badge?: string }> {
   const url = '/api/catalog-bgg?' + new URLSearchParams(params);
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -28,28 +34,26 @@ async function request(
     signal.throwIfAborted();
     const data = await response?.json().catch(() => null);
     if (response?.ok && Array.isArray(data?.games)) return data;
-    if (data?.error === 'no-collection' || data?.error === 'invalid-username')
-      throw new ImportError(
-        'Ingen publik samling hittades. Kontrollera BGG-användarnamnet.',
-      );
-    if (data?.error === 'not-configured' || data?.error === 'bgg-authorization')
-      throw new ImportError('Spelhyllan saknar giltig BGG-konfiguration.');
+    if (data?.error === 'invalid-username')
+      throw new ImportError('bggUsernameInvalid');
+    if (data?.error === 'no-collection')
+      throw new ImportError('bggCollectionMissing');
+    if (data?.error === 'not-configured')
+      throw new ImportError('bggNotConfigured');
+    if (data?.error === 'bgg-authorization')
+      throw new ImportError('bggAuthorization');
     if (attempt < 4) {
-      status(
-        params.username
-          ? 'BGG förbereder samlingen. Försöker igen…'
-          : 'BGG behöver mer tid. Försöker hämta speluppgifterna igen…',
-      );
+      status([params.username ? 'bggCollectionQueued' : 'bggDetailsRetry']);
       await pause(Math.min(3000 * 2 ** attempt, 12000), signal);
     }
   }
-  throw new ImportError('BGG kunde inte svara just nu. Försök igen senare.');
+  throw new ImportError('bggUnavailable');
 }
 
 export const fetchOwned: FetchOwnedGames = async (username, signal, status) => {
-  status('Hämtar ägda spel från BoardGameGeek…');
+  status(['bggOwnedLoading']);
   const { games, badge } = await request({ username }, signal, status);
-  if (!badge) throw new ImportError('BGG-märket saknas i serverns svar.');
+  if (!badge) throw new ImportError('bggBadgeMissing');
   const result = await fetchDetails(
     games.map((game) => game.bggId),
     signal,
@@ -62,16 +66,14 @@ export const fetchOwned: FetchOwnedGames = async (username, signal, status) => {
 export async function fetchDetails(
   ids: number[],
   signal: AbortSignal,
-  status: (message: string) => void,
+  status: (message: MessageSpec) => void,
   games: OwnedGame[] = [],
   badge?: string,
 ) {
   const owned = new Map(games.map((game) => [game.bggId, game]));
   for (let start = 0; start < ids.length; start += 20) {
     const batch = ids.slice(start, start + 20);
-    status(
-      `Hämtar speluppgifter från BGG (${start + 1}–${start + batch.length} av ${ids.length})…`,
-    );
+    status(['bggDetailsProgress', start + 1, start + batch.length, ids.length]);
     await pause(2000, signal);
     const details = await request({ ids: batch.join(',') }, signal, status);
     badge ??= details.badge;

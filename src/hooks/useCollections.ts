@@ -12,24 +12,32 @@ import {
   prepareOwnedCollection,
   type FetchOwnedGames,
 } from '../utils/ownedGames';
+import type { MessageSpec } from '../i18n/translations';
 import type { Game } from '../types/game';
 
 function initial() {
   let saved: SavedCollection[] = [];
   let active = '';
-  let warning = '';
+  let warning: MessageSpec | undefined;
   try {
     saved = readSaved();
     active = sessionStorage.getItem(storageKey) ?? '';
   } catch {
-    warning = 'Kunde inte läsa sparade samlingar i webbläsaren.';
+    warning = ['collectionReadFailed'];
   }
   const shared = parseFragment(location.hash);
   if (location.hash.startsWith('#samling')) {
     active = '';
-    if (!shared) warning = 'Länken till samlingen är trasig. Be om en ny länk.';
+    if (!shared) warning = ['collectionLinkInvalid'];
   }
-  return { saved, active, shared, warning };
+  return {
+    saved,
+    active,
+    shared,
+    warning,
+    importedCount: undefined as number | undefined,
+    sharedFailed: false,
+  };
 }
 export default function useCollections(
   games: Game[],
@@ -53,7 +61,7 @@ export default function useCollections(
       .map((id) => Number(id.slice(4)));
     if (!ids.length) return;
     const controller = new AbortController();
-    const status = (warning: string) => {
+    const status = (warning: MessageSpec) => {
       if (!controller.signal.aborted)
         setState((prev) =>
           prev.shared === shared ? { ...prev, warning } : prev,
@@ -74,41 +82,56 @@ export default function useCollections(
             ? {
                 ...prev,
                 shared: { ...collection, badge: result.badge },
-                warning: missing
-                  ? `${missing} spel kunde inte hämtas från BGG.`
-                  : '',
+                warning: missing ? ['sharedBggMissing', missing] : undefined,
               }
             : prev,
         );
       })
-      .catch((error) =>
-        status(
-          error instanceof ImportError
-            ? error.message
-            : 'Kunde inte öppna den delade samlingen.',
-        ),
-      );
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setState((prev) =>
+            prev.shared === shared
+              ? {
+                  ...prev,
+                  sharedFailed: true,
+                  warning: [
+                    error instanceof ImportError
+                      ? error.code
+                      : 'sharedOpenFailed',
+                  ],
+                }
+              : prev,
+          );
+      });
     return () => controller.abort();
   }, [shared, games]);
   const current = shared ?? saved.find((item) => item.id === active);
   const collection = current ? resolveCollection(current, games) : null;
   const loadingShared =
+    !state.sharedFailed &&
     shared?.bggOnly !== undefined &&
     !shared.importedGames &&
     shared.gameIds.some((id) => /^bgg-[1-9]\d{0,9}$/.test(id));
-  function open(id: string, items = saved) {
+  function open(id: string, items = saved, importedCount?: number) {
     if (location.hash.startsWith('#samling'))
       history.replaceState(null, '', location.pathname + location.search);
-    let message = '';
+    let message: MessageSpec | undefined;
     try {
       sessionStorage.setItem(storageKey, id);
     } catch {
-      message = 'Ditt samlingsval kan inte sparas i den här fliken.';
+      message = ['collectionSelectionFailed'];
     }
     refresh((n) => n + 1);
-    setState({ saved: items, active: id, shared: null, warning: message });
+    setState({
+      saved: items,
+      active: id,
+      shared: null,
+      warning: message,
+      importedCount,
+      sharedFailed: false,
+    });
   }
-  function save(data: Collection, id?: string) {
+  function save(data: Collection, id?: string, importedCount?: number) {
     const item = {
       ...data,
       id: id ?? crypto.getRandomValues(new Uint32Array(4)).join('-'),
@@ -116,7 +139,7 @@ export default function useCollections(
     const items = readSaved().filter((entry) => entry.id !== item.id);
     items.push(item);
     localStorage.setItem(storageKey, JSON.stringify(items));
-    open(item.id, items);
+    open(item.id, items, importedCount);
   }
   return {
     saved,
@@ -127,6 +150,7 @@ export default function useCollections(
     collection,
     loadingShared,
     warning,
+    importedCount: state.importedCount,
     open,
     save,
   };

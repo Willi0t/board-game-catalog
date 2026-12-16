@@ -196,6 +196,65 @@ export const messages = {
   designer: 'Auteur',
   illustrator: 'Illustration',
   theme: 'Thème',
+  collections: 'Collections',
+  openCollection: 'Ouvrir une collection',
+  sharedCollection: 'Collection partagée',
+  copyCollection: 'Enregistrer votre copie',
+  editCollection: 'Modifier la collection',
+  shareCollection: 'Partager la collection',
+  createCollection: 'Créer une collection',
+  close: 'Fermer',
+  sharedMissing: 'Jeux absents du catalogue et non affichés ({0}).',
+  shareHelp:
+    'Le lien montre la collection telle qu’elle était au moment du partage. Toute personne disposant du lien peut voir son nom et ses jeux. Créez un nouveau lien après toute modification.',
+  shareLink: 'Lien de partage',
+  linkCopied: 'Lien copié.',
+  copyLinkHelp: 'Sélectionnez et copiez le lien dans le champ ci-dessus.',
+  copyLink: 'Copier le lien',
+  chooseGames: 'Choisir les jeux manuellement',
+  importFromBgg: 'Importer depuis BoardGameGeek',
+  bggUsername: 'Nom d’utilisateur BGG',
+  importingCollection: 'Importation…',
+  importCollection: 'Importer la collection',
+  collectionName: 'Nom de la collection',
+  collectionSearchPlaceholder: 'Titre, catégorie ou mécanique',
+  selectedGameOne: '{0} jeu sélectionné',
+  selectedGameMany: '{0} jeux sélectionnés',
+  saveCollection: 'Enregistrer la collection',
+  collectionLocalOnly:
+    'La collection est enregistrée uniquement dans ce navigateur.',
+  saveCollectionFailed:
+    'Impossible d’enregistrer la collection. Vérifiez le stockage et les paramètres du navigateur.',
+  importCollectionFailed:
+    'Impossible d’importer ou d’enregistrer la collection.',
+  collectionReadFailed:
+    'Impossible de lire les collections enregistrées dans ce navigateur.',
+  collectionLinkInvalid:
+    'Le lien de la collection est invalide. Demandez un nouveau lien.',
+  sharedBggMissing:
+    'Certains jeux n’ont pas pu être récupérés depuis BGG ({0}).',
+  sharedOpenFailed: 'Impossible d’ouvrir la collection partagée.',
+  collectionSelectionFailed:
+    'La collection sélectionnée ne peut pas être mémorisée dans cet onglet.',
+  importedGameOne: '{0} jeu importé.',
+  importedGameMany: '{0} jeux importés.',
+  poweredByBgg: 'Avec le soutien de BoardGameGeek',
+  bggUsernameInvalid: 'Saisissez un nom d’utilisateur BGG valide.',
+  bggCollectionMissing:
+    'Aucune collection publique trouvée. Vérifiez le nom d’utilisateur BGG.',
+  bggCollectionEmpty:
+    'La collection ne contient aucun jeu possédé et visible publiquement.',
+  bggNotConfigured:
+    'BGG n’est pas configuré. Renseignez BGG_API_TOKEN et BGG_BADGE_URL dans .env.local ou Netlify.',
+  bggAuthorization:
+    'BoardGameGeek a refusé le jeton API. Vérifiez qu’il est approuvé et à jour.',
+  bggCollectionQueued: 'BGG prépare la collection. Nouvelle tentative…',
+  bggDetailsRetry:
+    'BGG a besoin de plus de temps. Nouvelle tentative de récupération des jeux…',
+  bggUnavailable: 'BGG n’a pas répondu. Réessayez plus tard.',
+  bggOwnedLoading: 'Chargement des jeux possédés depuis BoardGameGeek…',
+  bggBadgeMissing: 'Le badge BGG est absent de la réponse du serveur.',
+  bggDetailsProgress: 'Chargement des données BGG ({0}–{1} sur {2})…',
   printCatalog: 'Imprimer le catalogue',
   addCollection: 'Ajouter votre propre collection',
   ownerCollection: 'La collection de William',

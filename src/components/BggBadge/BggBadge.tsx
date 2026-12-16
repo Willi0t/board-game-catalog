@@ -1,6 +1,8 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { useEffect, useState } from 'react';
 
 export default function BggBadge({ className }: { className?: string }) {
+  const { t } = useLanguage();
   const [badge, setBadge] = useState<string>();
   useEffect(() => {
     const controller = new AbortController();
@@ -22,11 +24,11 @@ export default function BggBadge({ className }: { className?: string }) {
       {badge ? (
         <img
           src={badge}
-          alt="Powered by BoardGameGeek"
+          alt={t('poweredByBgg')}
           onError={() => setBadge(undefined)}
         />
       ) : (
-        'Powered by BoardGameGeek'
+        t('poweredByBgg')
       )}
     </a>
   );

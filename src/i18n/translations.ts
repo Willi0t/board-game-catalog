@@ -21,6 +21,8 @@ export function isLanguage(value: string | null): value is Language {
   return value !== null && Object.hasOwn(languageNames, value);
 }
 
+export type MessageSpec = [Message, ...(string | number | null)[]];
+
 export type Translate = (
   key: Message,
   ...values: (string | number | null)[]

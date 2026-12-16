@@ -1,3 +1,4 @@
+import type { MessageSpec } from '../i18n/translations';
 import type { Game } from '../types/game';
 import type { Collection } from './collections';
 
@@ -31,7 +32,7 @@ export type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
 export type FetchOwnedGames = (
   username: string,
   signal: AbortSignal,
-  status: (message: string) => void,
+  status: (message: MessageSpec) => void,
 ) => Promise<{ games: OwnedGame[]; badge: string }>;
 
 function text(local?: string, remote?: string) {
