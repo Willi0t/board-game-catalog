@@ -69,11 +69,21 @@ export function parseFragment(hash: string): Collection | null {
   return null;
 }
 
+// Imports saved before heroFromCover existed stored the cover as the hero.
+function markCoverHero(game: Game): Game {
+  return game.heroFromCover === undefined &&
+    !!game.hero &&
+    game.hero === game.cover
+    ? { ...game, heroFromCover: true }
+    : game;
+}
+
 // Saved imports have their own snapshot. Shared links carry only references.
 export function resolveCollection(collection: Collection, catalog: Game[]) {
   const ids = new Set(collection.gameIds);
   const source =
-    collection.importedGames ?? (collection.bggOnly ? [] : catalog);
+    collection.importedGames?.map(markCoverHero) ??
+    (collection.bggOnly ? [] : catalog);
   const games = source.filter((game) => ids.has(game.id));
   return {
     ...(collection.bggOnly === undefined

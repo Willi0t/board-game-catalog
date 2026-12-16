@@ -174,3 +174,43 @@ test('conflicting edition IDs never pick a local match', () => {
   assert.equal(game.cover, undefined);
   assert.equal(game.description, '');
 });
+
+test('imported games mark a cover-filled banner only when BGG has no banner', () => {
+  const local = games.find((game) => game.id === 'burgundy');
+  const {
+    games: [matched, coverOnly, withHero, noImage],
+  } = prepareOwnedCollection(
+    'Test',
+    [
+      { bggId: local.bggId, title: local.title, cover: 'bgg-cover' },
+      { bggId: 999991, title: 'Cover only', cover: 'bgg-cover' },
+      { bggId: 999992, title: 'Banner', cover: 'bgg-cover', hero: 'banner' },
+      { bggId: 999993, title: 'No image' },
+    ],
+    games,
+  );
+  assert.equal(matched.hero, local.hero);
+  assert.equal(matched.heroFromCover, undefined);
+  assert.equal(coverOnly.hero, 'bgg-cover');
+  assert.equal(coverOnly.heroFromCover, true);
+  assert.equal(withHero.heroFromCover, undefined);
+  assert.equal(noImage.heroFromCover, undefined);
+  assert.ok(games.every((game) => game.heroFromCover === undefined));
+});
+
+test('imports saved before heroFromCover existed still fill the banner', () => {
+  const view = resolveCollection(
+    {
+      name: 'Old',
+      gameIds: ['bgg-1', 'bgg-2'],
+      bggOnly: true,
+      importedGames: [
+        { id: 'bgg-1', cover: 'cover', hero: 'cover' },
+        { id: 'bgg-2', cover: 'cover', hero: 'banner' },
+      ],
+    },
+    [],
+  );
+  assert.equal(view.games[0].heroFromCover, true);
+  assert.equal(view.games[1].heroFromCover, undefined);
+});

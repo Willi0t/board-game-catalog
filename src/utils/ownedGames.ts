@@ -44,7 +44,8 @@ function list(local?: string[], remote?: string[]) {
 
 function resolveGame(remote: OwnedGame, local?: Game): Game {
   const cover = text(local?.cover, remote.cover) || text(remote.hero);
-  const hero = text(local?.hero, remote.hero) || text(remote.cover);
+  const ownHero = text(local?.hero, remote.hero);
+  const hero = ownHero || text(remote.cover);
   const ownDescription = !!local?.description.trim();
   return {
     accent: '#725e65',
@@ -58,6 +59,7 @@ function resolveGame(remote: OwnedGame, local?: Game): Game {
     category: text(local?.category, remote.category) ?? '',
     cover,
     hero,
+    ...(hero && !ownHero ? { heroFromCover: true } : {}),
     coverVariants: local?.cover?.trim() ? local.coverVariants : undefined,
     coverAlt: local?.cover?.trim() ? local.coverAlt : undefined,
     heroAlt: local?.hero?.trim() ? local.heroAlt : undefined,

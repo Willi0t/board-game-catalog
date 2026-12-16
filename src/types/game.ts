@@ -45,6 +45,8 @@ export interface Game {
   coverVariants?: CoverVariant[];
   hero?: string;
   heroAlt?: string;
+  /** Set for imported games whose banner is the cover, because BGG has no banner. */
+  heroFromCover?: boolean;
   bannerVideo?: { youtubeId: string };
   bannerLogo?: { src: string; alt: string };
   gallery?: (string | GameGalleryEntry)[];
