@@ -1,3 +1,6 @@
+import type { PrintProgress } from './components/PrintCatalog/PrintCatalog';
+import { fetchOwned } from './utils/fetchOwned';
+import useCollections from './hooks/useCollections';
 import { useLanguage } from './i18n/LanguageContext';
 import { lazy, Suspense, useState, useRef, type CSSProperties } from 'react';
 import games from './data/games';
@@ -19,21 +22,35 @@ import GameCollection from './components/GameCollection/GameCollection';
 import GameDetails from './components/GameDetails/GameDetails';
 import ImageModal from './components/ImageModal/ImageModal';
 import GameDetailDrawer from './components/GameDetailDrawer/GameDetailDrawer';
+const PrintCatalog = lazy(
+  () => import('./components/PrintCatalog/PrintCatalog'),
+);
 const GamePicker = lazy(() => import('./components/GamePicker/GamePicker'));
 const GamePickerResult = lazy(
   () => import('./components/GamePickerResult/GamePickerResult'),
 );
 
 export default function App() {
+  const collections = useCollections(games, fetchOwned);
+  return <Library key={collections.revision} collections={collections} />;
+}
+
+function Library({
+  collections,
+}: {
+  collections: ReturnType<typeof useCollections>;
+}) {
   const { t } = useLanguage();
   const { favorites, toggleFavorite } = useFavorites();
   const picker = useGamePicker();
   const [aiIds, setAiIds] = useState<string[] | null>(null);
-  const catalog = useCatalog(games, favorites, picker.matchedGames, aiIds);
+
+  const library = collections.collection?.games ?? games;
+  const catalog = useCatalog(library, favorites, picker.matchedGames, aiIds);
   const clearAi = () => setAiIds(null);
   const recommend = (ids: string[]) => {
     const valid = [...new Set(ids)].filter((id) =>
-      games.some((g) => g.id === id),
+      library.some((g) => g.id === id),
     );
     if (!valid.length) return;
     picker.clearResults();
@@ -44,6 +61,9 @@ export default function App() {
   const { mobilePanel, detailDrawer, imageModal, tab, setTab, showGameInfo } =
     useGamePanels(catalog.selectedGame?.id ?? null, isMobile);
   const libraryRef = useRef<HTMLElement>(null);
+  const printOpener = useRef<HTMLButtonElement>(null);
+  const [printProgress, setPrintProgress] = useState<PrintProgress>();
+  const [printOpen, setPrintOpen] = useState(false);
   const selectedGame = catalog.selectedGame;
   const view = aiIds
     ? 'aiResults'
@@ -99,8 +119,13 @@ export default function App() {
       style={themeStyle}
     >
       <Sidebar
-        games={games}
-        favorites={favorites}
+        collections={collections}
+        printOpener={printOpener}
+        onOpenPrint={() => setPrintOpen(true)}
+        games={library}
+        favorites={favorites.filter((id) =>
+          library.some((game) => game.id === id),
+        )}
         libraryView={
           aiIds || picker.appliedCriteria ? null : catalog.filters.libraryView
         }
@@ -134,7 +159,7 @@ export default function App() {
               ) : picker.appliedCriteria ? (
                 <Suspense fallback={null}>
                   <GamePickerResult
-                    games={games}
+                    games={library}
                     criteria={picker.appliedCriteria}
                     count={catalog.visibleGames.length}
                     onEdit={picker.open}
@@ -197,17 +222,33 @@ export default function App() {
                   onTabChange={setTab}
                   onOpenImage={imageModal.open}
                   onShowMore={isMobile ? undefined : openDetails}
-                  collectionIndex={games.indexOf(selectedGame) + 1}
+                  collectionIndex={library.indexOf(selectedGame) + 1}
                 />
               )}
             </GameInfoPanel>
           </div>
         </Header>
       </main>
+      {printOpen && (
+        <Suspense fallback={null}>
+          <PrintCatalog
+            collection={collections.collection}
+            games={games}
+            visibleGames={catalog.visibleGames}
+            openerRef={printOpener}
+            fallbackRef={libraryRef}
+            progress={printProgress}
+            onClose={(progress) => {
+              setPrintProgress(progress);
+              setPrintOpen(false);
+            }}
+          />
+        </Suspense>
+      )}
       {picker.isOpen && (
         <Suspense fallback={null}>
           <GamePicker
-            games={games}
+            games={library}
             onClose={picker.close}
             criteria={picker.criteria}
             onCriteriaChange={picker.setCriteria}

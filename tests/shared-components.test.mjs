@@ -294,6 +294,24 @@ test('desktop and mobile game details show the edition only once and retain expa
   }
 });
 
+test('banners built from an imported cover fill the frame without a blurred backdrop', () => {
+  const base = { ...games[0], hero: 'cover.jpg', cover: 'cover.jpg' };
+  const backdrops = (html) =>
+    html.match(/<img[^>]*alt=""[^>]*aria-hidden="true"[^>]*>/g) ?? [];
+  for (const view of [GameDetails, GameDetailDrawer]) {
+    const props = { tab: 'about', collectionIndex: 1 };
+    const filled = render(view, {
+      ...props,
+      game: { ...base, heroFromCover: true },
+    });
+    const regular = render(view, { ...props, game: base });
+    assert(filled.includes('data-banner-fit="cover"'));
+    assert(!regular.includes('data-banner-fit'));
+    assert(backdrops(regular).some((img) => img.includes('src="cover.jpg"')));
+    assert(!backdrops(filled).some((img) => img.includes('src="cover.jpg"')));
+  }
+});
+
 test('counted checkbox disables only unselected zero options and keeps selected zeros removable', () => {
   for (const [count, checked, disabled] of [
     [0, false, true],

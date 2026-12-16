@@ -222,3 +222,35 @@ The README structure is inspired by
 [typescript-badge]: https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white
 [vite-badge]: https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white
 [netlify-badge]: https://img.shields.io/badge/Netlify-004D4D?style=flat&logo=netlify&logoColor=white
+
+### Utskriftskatalog
+
+Öppna **Skriv ut katalog** i Spelhyllan och välj vilka spel som ska ingå.
+Katalogen har ett banneromslag, spelregister, statistik och en detaljdel med
+två spel per sida. Utskriften använder spelets ordinarie banner, med omslaget
+som reserv.
+**Skriv ut / spara PDF** öppnar webbläsarens utskriftsdialog med A4-format.
+
+Katalogen fungerar med lokal speldata. För komplettering via BoardGameGeek
+XML API2 behöver projektet en registrerad BGG-applikation. Ange
+`BGG_API_TOKEN` och `BGG_BADGE_URL` för Netlify Functions. Använd en HTTPS-adress
+till det officiella Powered by BGG-märket för den senare variabeln.
+Token används på servern. Vid lokal utveckling kan samma variabler anges i
+`.env.local` före `npm run dev`. För Netlify Functions används Netlifys miljövariabler.
+
+BGG hämtas när du väljer **Fyll i från BGG** och dess uppgifter visas där
+motsvarande katalogfält saknas. Ett bekräftat `bggId` kan anges i `src/games.json`
+för spel där en exakt titelsökning inte räcker för en entydig matchning.
+
+### Importera en publik BGG-samling
+
+Välj **Lägg till egen samling**, **Importera från BoardGameGeek** och ange
+användarnamnet. Servern använder samma inställningar som utskriftskatalogen.
+Den hämtar ägda spel och slår upp metadata i grupper om högst 20 BGG-ID:n.
+Appen försöker igen om BGG förbereder samlingen.
+
+Spelhyllans uppgifter prioriteras vid en entydig ID-matchning. Välj
+**Använd bara BGG-data** för att använda BGG även för dessa spel.
+Samlingen sparas lokalt med användarnamnet som namn och kan döpas om.
+Delningslänken innehåller samlingsnamn, källval och spelens ID:n.
+Mottagaren hämtar aktuella speluppgifter för samma urval från BGG.

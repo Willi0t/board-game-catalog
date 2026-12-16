@@ -17,6 +17,13 @@ export interface Game {
   playersMax: number | null;
   minutes: number | null;
   weight: number | null;
+  bggId?: number;
+  bggMetadata?: boolean;
+  publishedYear?: number | null;
+  publishers?: string[];
+  designers?: string[];
+  artists?: string[];
+  themes?: string[];
   bggRating?: number | null;
   bestWith: string | null;
   playerInteraction: InteractionScore | null;
@@ -38,6 +45,8 @@ export interface Game {
   coverVariants?: CoverVariant[];
   hero?: string;
   heroAlt?: string;
+  /** Set for imported games whose banner is the cover, because BGG has no banner. */
+  heroFromCover?: boolean;
   bannerVideo?: { youtubeId: string };
   bannerLogo?: { src: string; alt: string };
   gallery?: (string | GameGalleryEntry)[];

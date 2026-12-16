@@ -8,7 +8,13 @@ function ratingColor(value: number) {
   return styles.red;
 }
 
-export default function BggRating({ value }: { value?: number | null }) {
+export default function BggRating({
+  value,
+  inline = false,
+}: {
+  value?: number | null;
+  inline?: boolean;
+}) {
   const { language } = useLanguage();
   if (
     typeof value !== 'number' ||
@@ -19,18 +25,25 @@ export default function BggRating({ value }: { value?: number | null }) {
     return null;
   }
 
-  return (
+  const score = value.toLocaleString(language, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const badge = (
+    <span
+      className={`${styles.badge} ${ratingColor(value)} ${inline ? styles.inline : ''}`}
+    >
+      {inline && 'BGG '}
+      {score} / 10
+    </span>
+  );
+
+  return inline ? (
+    badge
+  ) : (
     <div>
       <dt>BGG</dt>
-      <dd>
-        <span className={`${styles.badge} ${ratingColor(value)}`}>
-          {value.toLocaleString(language, {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 1,
-          })}{' '}
-          / 10
-        </span>
-      </dd>
+      <dd>{badge}</dd>
     </div>
   );
 }

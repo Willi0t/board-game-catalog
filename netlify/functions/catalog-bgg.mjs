@@ -1,0 +1,325 @@
+import { XMLParser, XMLValidator } from 'fast-xml-parser';
+import games from '../../src/games.json' with { type: 'json' };
+
+export const config = {
+  path: '/api/catalog-bgg',
+  rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};
+
+const parser = new XMLParser({
+  ignoreAttributes: false,
+  parseTagValue: false,
+  processEntities: true,
+  // Repeated elements stay arrays even when BGG returns only one of them.
+  isArray: (name) =>
+    ['item', 'name', 'link', 'poll', 'results', 'result'].includes(name),
+});
+// Fewer community votes than this leave "best with" unknown.
+export const MIN_BEST_WITH_VOTES = 10;
+const catalog = new Map(games.map((game) => [game.id, game]));
+
+class BggResponseError extends Error {
+  constructor(status, retryAfter) {
+    super(`BGG HTTP ${status}`);
+    this.status = status;
+    this.retryAfter = retryAfter;
+  }
+}
+
+async function bggRequest(endpoint, params, token, gameId) {
+  const started = Date.now();
+  let response;
+  let failure = null;
+  let retryAfter = null;
+  try {
+    const url = new URL(endpoint, 'https://boardgamegeek.com/xmlapi2/');
+    url.search = new URLSearchParams(params);
+    response = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/xml' },
+      signal: AbortSignal.timeout(15000),
+    });
+    const header = response.headers.get('retry-after');
+    if (
+      header &&
+      (/^\d{1,10}$/.test(header) || Number.isFinite(Date.parse(header)))
+    )
+      retryAfter = header;
+    if (!response.ok || response.status === 202)
+      throw new BggResponseError(response.status, retryAfter);
+    const xml = await response.text();
+    failure = 'invalid-xml';
+    if (xml.includes('<!DOCTYPE') || XMLValidator.validate(xml) !== true) {
+      throw new Error('Invalid BGG response');
+    }
+    const parsed = parser.parse(xml);
+    if (endpoint === 'collection' && (parsed.errors || parsed.error))
+      throw new BggResponseError(404);
+    const items = parsed.items;
+    if (items === undefined) throw new Error('Invalid BGG items');
+    failure = null;
+    return items?.item ?? [];
+  } catch (error) {
+    failure =
+      error instanceof BggResponseError
+        ? 'http'
+        : error.name === 'TimeoutError'
+          ? 'timeout'
+          : (failure ?? 'network');
+    if (gameId && !(error instanceof BggResponseError))
+      throw new Error(failure, { cause: error });
+    throw error;
+  } finally {
+    if (gameId)
+      console.info(
+        JSON.stringify({
+          gameId,
+          endpoint,
+          status: response?.status ?? null,
+          ms: Date.now() - started,
+          retryAfter,
+          failure,
+        }),
+      );
+  }
+}
+
+function positive(value) {
+  const number = Number(value?.['@_value']);
+  return Number.isFinite(number) && number > 0 ? number : undefined;
+}
+
+function normalize(title) {
+  return title
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+function linkedNames(item, type) {
+  const names = item.link
+    ?.filter((link) => link['@_type'] === type)
+    .map((link) => link['@_value'])
+    .filter(Boolean);
+  return names?.length ? names : undefined;
+}
+
+// Player counts where "Best" outvotes both "Recommended" and "Not Recommended",
+// formatted like the catalog: "4", "2–3" or "1, 3".
+export function bestWith(item, playersMin, playersMax) {
+  const poll = item.poll?.find(
+    (entry) => entry['@_name'] === 'suggested_numplayers',
+  );
+  if (!poll) return undefined;
+  let voters = Number(poll['@_totalvotes']) || 0;
+  const best = [];
+  for (const results of poll.results ?? []) {
+    const votes = Object.fromEntries(
+      (results.result ?? []).map((result) => [
+        result['@_value'],
+        Number(result['@_numvotes']) || 0,
+      ]),
+    );
+    const { Best = 0, Recommended = 0, 'Not Recommended': not = 0 } = votes;
+    voters = Math.max(voters, Best + Recommended + not);
+    // "N+" means more players than the box lists, so it is never a count to show.
+    const count = results['@_numplayers'];
+    if (!/^[1-9]\d*$/.test(count ?? '')) continue;
+    const players = Number(count);
+    if (playersMin && players < playersMin) continue;
+    if (playersMax && players > playersMax) continue;
+    if (Best > Recommended && Best > not) best.push(players);
+  }
+  if (voters < MIN_BEST_WITH_VOTES || !best.length) return undefined;
+  const ranges = [];
+  for (const players of best.sort((a, b) => a - b)) {
+    const last = ranges.at(-1);
+    if (last && players === last[1] + 1) last[1] = players;
+    else ranges.push([players, players]);
+  }
+  return ranges
+    .map(([first, last]) => (first === last ? `${first}` : `${first}–${last}`))
+    .join(', ');
+}
+
+function metadata(item) {
+  const rating = item.statistics?.ratings;
+  const playersMin = positive(item.minplayers);
+  const playersMax = positive(item.maxplayers);
+  return {
+    publishedYear: positive(item.yearpublished),
+    publishers: linkedNames(item, 'boardgamepublisher'),
+    designers: linkedNames(item, 'boardgamedesigner'),
+    artists: linkedNames(item, 'boardgameartist'),
+    themes: linkedNames(item, 'boardgamecategory'),
+    mechanics: linkedNames(item, 'boardgamemechanic'),
+    playersMin,
+    playersMax,
+    bestWith: bestWith(item, playersMin, playersMax),
+    minutes: positive(item.playingtime),
+    weight: positive(rating?.averageweight),
+    bggRating: positive(rating?.average),
+    minimumAge: positive(item.minage),
+  };
+}
+
+function imageUrl(value) {
+  return typeof value === 'string' && value.startsWith('https://')
+    ? value
+    : undefined;
+}
+
+async function ownedGames(username, token, badge) {
+  if (!username || username.length > 60 || /\p{Cc}/u.test(username))
+    return Response.json({ error: 'invalid-username' }, { status: 400 });
+  const items = await bggRequest(
+    'collection',
+    { username, own: '1', brief: '0' },
+    token,
+  );
+  const owned = new Map();
+  for (const item of items) {
+    const bggId = Number(item['@_objectid']);
+    if (
+      !Number.isSafeInteger(bggId) ||
+      bggId <= 0 ||
+      item.status?.['@_own'] !== '1'
+    )
+      continue;
+    const name = item.name?.[0];
+    owned.set(bggId, {
+      bggId,
+      title: typeof name === 'string' ? name : (name?.['#text'] ?? ''),
+      cover: imageUrl(item.image) ?? imageUrl(item.thumbnail),
+    });
+  }
+  return Response.json(
+    { badge, games: [...owned.values()] },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
+async function gameDetails(ids, token, badge) {
+  if (!/^[1-9]\d{0,9}(,[1-9]\d{0,9}){0,19}$/.test(ids))
+    return Response.json({ error: 'invalid-ids' }, { status: 400 });
+  const items = await bggRequest('thing', { id: ids, stats: '1' }, token);
+  return Response.json(
+    {
+      badge,
+      games: items.map((item) => ({
+        bggId: Number(item['@_id']),
+        title: item.name?.find((name) => name['@_type'] === 'primary')?.[
+          '@_value'
+        ],
+        cover: imageUrl(item.image) ?? imageUrl(item.thumbnail),
+        description:
+          typeof item.description === 'string'
+            ? item.description.replaceAll('&#10;', '\n')
+            : undefined,
+        ...metadata(item),
+      })),
+    },
+    { headers: { 'Cache-Control': 'public, max-age=3600' } },
+  );
+}
+
+export default function handler(request) {
+  return handleCatalogBgg(request, process.env);
+}
+
+export async function handleCatalogBgg(request, env) {
+  if (request.method !== 'GET') return new Response(null, { status: 405 });
+  const params = new URL(request.url).searchParams;
+  const badge = env.BGG_BADGE_URL?.trim();
+  if (params.get('badge') === '1')
+    return Response.json({
+      badge: badge?.startsWith('https://') ? badge : null,
+    });
+
+  const username = params.get('username')?.trim();
+  const ids = params.get('ids');
+  const game = catalog.get(params.get('game'));
+  if (username === undefined && ids === null && !game)
+    return Response.json({ error: 'unknown-game' }, { status: 404 });
+
+  const token = env.BGG_API_TOKEN?.trim();
+  if (!token || !badge?.startsWith('https://')) {
+    return Response.json({ error: 'not-configured' }, { status: 503 });
+  }
+
+  try {
+    if (username !== undefined) return await ownedGames(username, token, badge);
+    if (ids !== null) return await gameDetails(ids, token, badge);
+    // A single print lookup may need multiple searches and a thing request.
+    let first = true;
+    async function lookup(endpoint, query) {
+      if (!first) await new Promise((resolve) => setTimeout(resolve, 2100));
+      first = false;
+      return bggRequest(endpoint, query, token, game.id);
+    }
+    let id = game.bggId;
+    if (!Number.isSafeInteger(id) || id < 1) {
+      const titles = new Set(
+        [game.title, game.catalogMetadata?.sourceTitle].filter(Boolean),
+      );
+      for (const title of titles) {
+        const results = await lookup('search', {
+          query: title,
+          type: 'boardgame,boardgameexpansion',
+          exact: '1',
+        });
+        const matches = results.filter((item) =>
+          item.name?.some(
+            (name) => normalize(name['@_value'] ?? '') === normalize(title),
+          ),
+        );
+        if (matches.length > 1)
+          return Response.json({ game: null, reason: 'ambiguous' });
+        if (matches.length === 1) {
+          id = Number(matches[0]['@_id']);
+          break;
+        }
+      }
+      if (!Number.isSafeInteger(id) || id < 1)
+        return Response.json({ game: null });
+    }
+
+    const results = await lookup('thing', { id: String(id), stats: '1' });
+    const item = results.find((result) => Number(result['@_id']) === id);
+    if (!item) return Response.json({ game: null });
+
+    return Response.json(
+      {
+        badge,
+        game: {
+          id,
+          ...metadata(item),
+          ...(game.description?.trim() || typeof item.description !== 'string'
+            ? {}
+            : { description: item.description }),
+        },
+      },
+      { headers: { 'Cache-Control': 'public, max-age=3600' } },
+    );
+  } catch (error) {
+    if (error instanceof BggResponseError) {
+      if (username !== undefined && error.status === 404)
+        return Response.json({ error: 'no-collection' }, { status: 404 });
+      if (error.status === 401 || error.status === 403)
+        return Response.json({ error: 'bgg-authorization' }, { status: 503 });
+      if ([202, 429, 503].includes(error.status)) {
+        const headers = error.retryAfter
+          ? { 'Retry-After': error.retryAfter }
+          : {};
+        return Response.json(
+          { error: 'bgg-try-again' },
+          { status: game && error.status !== 429 ? 503 : 429, headers },
+        );
+      }
+    }
+    const reason = ['timeout', 'invalid-xml', 'network'].includes(error.message)
+      ? error.message
+      : 'unavailable';
+    return Response.json({ error: reason }, { status: 502 });
+  }
+}

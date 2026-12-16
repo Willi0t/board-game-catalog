@@ -1,5 +1,7 @@
+import Collections, { CreateCollection } from '../Collections/Collections';
+import type useCollections from '../../hooks/useCollections';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import Icon, { type IconName } from '../Icon/Icon';
 import { gameTypeTags, mechanicTags } from '../../constants/catalogOptions';
 import useMediaQuery from '../../hooks/useMediaQuery';
@@ -10,6 +12,9 @@ import type { Game } from '../../types/game';
 import styles from './Sidebar.module.css';
 
 interface SidebarProps {
+  collections: ReturnType<typeof useCollections>;
+  printOpener: RefObject<HTMLButtonElement | null>;
+  onOpenPrint: () => void;
   games: Game[];
   favorites: string[];
   libraryView: LibraryView | null;
@@ -21,6 +26,9 @@ interface SidebarProps {
   onReset: () => void;
 }
 export default function Sidebar({
+  collections,
+  printOpener,
+  onOpenPrint,
   games,
   favorites,
   libraryView,
@@ -64,12 +72,7 @@ export default function Sidebar({
           spelhyllan<span className={styles['brand-dot']}>.</span>
         </span>
       </a>
-      <div className={styles['owner']}>
-        <span className={styles['avatar']}>W</span>
-        <div>
-          <strong>{t('ownerCollection')}</strong>
-        </div>
-      </div>
+      <Collections model={collections} />
       <p className={`${styles['nav-caption']} ${styles['library-caption']}`}>
         {t('libraryCaption')}
       </p>
@@ -83,10 +86,21 @@ export default function Sidebar({
             aria-current={libraryView === view ? 'page' : undefined}
           >
             <Icon name={icon} />
-            <span className={styles['library-label']}>{label}</span>
+            <span>{label}</span>
             <span className={styles['count']}>{count}</span>
           </button>
         ))}
+        <CreateCollection model={collections} className={styles['nav-item']} />
+        <button
+          type="button"
+          className={styles['nav-item']}
+          ref={printOpener}
+          aria-haspopup="dialog"
+          onClick={onOpenPrint}
+        >
+          <Icon name="printer" />
+          <span>{t('printCatalog')}</span>
+        </button>
       </nav>
       <details ref={exploreRef} className={styles.explore} open={!isCompact}>
         <summary>{t('explore')}</summary>

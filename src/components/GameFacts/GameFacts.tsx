@@ -12,27 +12,54 @@ function difficultyColor(weight: number) {
   return `color-mix(in srgb, ${from}, ${to} ${progress * 100}%)`;
 }
 
-export default function GameFacts({ game }: { game: Game }) {
+export default function GameFacts({
+  game,
+  showCardHeaderFacts = false,
+  printLayout = false,
+}: {
+  game: Game;
+  showCardHeaderFacts?: boolean;
+  printLayout?: boolean;
+}) {
   const { t, language } = useLanguage();
+  const headerHasFacts = showCardHeaderFacts || printLayout;
   const players =
     game.playersMin == null || game.playersMax == null
       ? t('unknown')
       : game.playersMin === game.playersMax
         ? String(game.playersMin)
         : `${game.playersMin}–${game.playersMax}`;
+  const formatCredits = (values?: string[]) =>
+    values
+      ?.map((value) => value.trim())
+      .filter(Boolean)
+      .slice(0, headerHasFacts ? 2 : undefined)
+      .join(', ');
+  const info = [
+    [t('publicationYear'), headerHasFacts ? undefined : game.publishedYear],
+    [t('publisher'), formatCredits(game.publishers)],
+    [t('designer'), formatCredits(game.designers)],
+    [t('illustrator'), formatCredits(game.artists)],
+  ].filter(([, value]) => value);
+  const themes = game.themes
+    ?.map((value) => value.trim())
+    .filter(Boolean)
+    .join(', ');
   return (
-    <div>
+    <div className={printLayout ? styles.printFacts : styles.panel}>
       <dl className={styles.facts}>
-        <div>
-          <dt>{t('players')}</dt>
-          <dd>{players}</dd>
-        </div>
+        {!headerHasFacts && (
+          <div>
+            <dt>{t('players')}</dt>
+            <dd>{players}</dd>
+          </div>
+        )}
         <div>
           <dt>{t('bestWith')}</dt>
           <dd>{game.bestWith ?? t('unknown')}</dd>
         </div>
         <div>
-          <dt>{t('difficulty')}</dt>
+          <dt>{t(printLayout ? 'complexity' : 'difficulty')}</dt>
           <dd>
             {game.weight == null ? (
               t('unknown')
@@ -74,22 +101,43 @@ export default function GameFacts({ game }: { game: Game }) {
             )}
           </dd>
         </div>
-        <BggRating value={game.bggRating} />
-        {game.minutes != null && (
+        {!headerHasFacts && <BggRating value={game.bggRating} />}
+        {!printLayout && game.minutes != null && (
           <div>
             <dt>{t('playTime')}</dt>
             <dd>
-              {game.minutes} {t('minutes')}
+              {t(
+                'minutesValue',
+                new Intl.NumberFormat(language).format(game.minutes),
+              )}
             </dd>
           </div>
         )}
-        {game.minimumAge != null && (
+        {!printLayout && game.minimumAge != null && (
           <div>
             <dt>{t('age')}</dt>
             <dd>{t('minimumAge', game.minimumAge)}</dd>
           </div>
         )}
       </dl>
+      {(info.length > 0 || themes) && (
+        <div className={styles.publication}>
+          <dl className={styles.facts} aria-label={t('publicationInfo')}>
+            {info.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+            {themes && (
+              <div className={headerHasFacts ? styles.themes : undefined}>
+                <dt>{t('theme')}</dt>
+                <dd>{themes}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+      )}
     </div>
   );
 }

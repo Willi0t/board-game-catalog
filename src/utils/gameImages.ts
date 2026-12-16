@@ -23,7 +23,10 @@ export function getGameImage(
   return {
     src: src?.trim() || undefined,
     alt,
-    placeholderSrc: theme[kind],
+    placeholderSrc:
+      game.metadataStatus === 'bgg'
+        ? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%23eeeae6'/%3E%3C/svg%3E"
+        : theme[kind],
     placeholderTint: theme.tint ?? game.tint,
     kind,
     gameId: game.id,

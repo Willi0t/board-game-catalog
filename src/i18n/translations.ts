@@ -21,6 +21,10 @@ export function isLanguage(value: string | null): value is Language {
   return value !== null && Object.hasOwn(languageNames, value);
 }
 
+export type MessageSpec = [Message, ...(string | number | null)[]];
+/** Complete sentences that are shown together, translated where they appear. */
+export type Notice = readonly MessageSpec[];
+
 export type Translate = (
   key: Message,
   ...values: (string | number | null)[]
@@ -52,3 +56,17 @@ const searchLabels = new Map(
 );
 export const tagSearchText = (tag: string) =>
   searchLabels.get(tag as Tag) ?? '';
+
+export function formatNotice(t: Translate, language: string, notice: Notice) {
+  const numbers = new Intl.NumberFormat(language);
+  return notice
+    .map(([key, ...values]) =>
+      t(
+        key,
+        ...values.map((value) =>
+          typeof value === 'number' ? numbers.format(value) : value,
+        ),
+      ),
+    )
+    .join(' ');
+}

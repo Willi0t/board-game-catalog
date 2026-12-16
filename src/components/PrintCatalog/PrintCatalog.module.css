@@ -1,0 +1,615 @@
+.catalog {
+  width: min(94vw, 840px);
+  max-height: 94dvh;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  color: #2e2925;
+  background: #e9e3da;
+}
+
+.catalog::backdrop {
+  background: #28211cb3;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+  border-bottom: 1px solid #dcd3c6;
+  padding: 12px 16px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.controls label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.controls :is(button, select) {
+  border: 1px solid #d8cdbf;
+  border-radius: 5px;
+  background: #fff;
+  color: #322923;
+  padding: 6px 9px;
+}
+
+.controls .primary {
+  margin-inline-start: auto;
+  background: #57432e;
+  color: #fff;
+}
+
+.controls button:disabled {
+  opacity: 0.55;
+}
+
+.status {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+
+.document {
+  container-type: inline-size;
+  width: min(100% - 24px, 190mm);
+  margin: 12px auto;
+  color: #242424;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.sheet {
+  background: white;
+  padding: clamp(12px, 4vw, 36px);
+  margin-block-end: 12px;
+}
+
+.pageTitle {
+  margin: 0 0 12px;
+  color: #303030;
+  font:
+    400 clamp(1.45rem, 5vw, 2.4rem) / 1.15 Manrope,
+    sans-serif;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.cover {
+  aspect-ratio: 174 / 265;
+  --row-height: 25.862cqw;
+  --mosaic-gap: 1.437cqw;
+  background: white;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.coverMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-block-end: 14px;
+}
+
+.mosaicSpace {
+  flex: 1;
+  min-block-size: 0;
+  container-type: size;
+}
+
+.mosaic {
+  /* The final visible row has no gap after it. */
+  --row-step: calc(var(--row-height) + var(--mosaic-gap));
+  --visible-rows: round(
+    down,
+    (100cqh + var(--mosaic-gap)) / var(--row-step),
+    1
+  );
+  max-block-size: max(
+    0px,
+    calc(
+      round(down, 100cqh + var(--mosaic-gap), var(--row-step)) -
+        var(--mosaic-gap)
+    )
+  );
+  overflow: clip;
+  display: grid;
+  align-content: start;
+  grid-auto-rows: var(--row-height);
+  gap: var(--mosaic-gap);
+}
+
+.mosaicRow {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.mosaicRow .mosaicTile {
+  --tile-ratio: 0.78;
+  flex: var(--tile-ratio) 1 0px;
+  min-inline-size: 0;
+  overflow: hidden;
+  border-radius: 1.4mm;
+  --image-box-height: 100%;
+  --image-height: 100%;
+  --image-fit: cover;
+  --image-corner-radius: 0;
+}
+
+.mosaicRow .mosaicBanner {
+  --tile-ratio: 2.85;
+}
+
+.mosaicRow > .mosaicTile + .mosaicTile {
+  margin-inline-start: var(--mosaic-gap);
+}
+
+.mosaicEdge {
+  /* Use covers from the first row that cannot fit on this page. */
+  --edge-fraction: 0.2;
+  --show-edge: max(0, calc(1 - abs(var(--visible-rows) - var(--source-row))));
+  position: relative;
+  flex: 0 1 0px;
+  flex: calc(0.78 * var(--edge-fraction) * var(--show-edge)) 1 0px;
+  margin-inline-start: calc(var(--mosaic-gap) * var(--show-edge));
+  overflow: hidden;
+}
+
+.mosaicEdge[data-side='left'] {
+  order: -1;
+  margin-inline: 0 calc(var(--mosaic-gap) * var(--show-edge));
+}
+
+.mosaicEdge > .mosaicTile {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(100% / var(--edge-fraction));
+}
+
+.mosaicEdge[data-side='left'] > .mosaicTile {
+  inset-inline: auto 0;
+}
+
+.mosaicTile > [data-image-kind] {
+  block-size: 100%;
+}
+
+.bannerFrame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  --image-fit: cover;
+  --image-corner-radius: 12px;
+  background: #f3f1ed;
+}
+
+.bannerFrame[data-cover-fallback='true'] {
+  --image-fit: contain;
+}
+
+.logo {
+  position: absolute;
+  inset: auto 4% 8% auto;
+  width: 28%;
+  height: 70%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+
+.banner {
+  --image-aspect: 2.9;
+}
+
+.detailBannerImage {
+  display: block;
+  width: 100%;
+  height: var(--image-height, auto);
+  aspect-ratio: var(--image-aspect, auto);
+  object-fit: cover;
+  object-position: center;
+}
+
+.index {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.index th,
+.index td {
+  padding: 3px 4px;
+  text-align: center;
+}
+
+.index th:first-child {
+  width: 35%;
+  text-align: left;
+}
+
+.index thead th:nth-child(4) {
+  width: 24%;
+}
+
+.index tbody th {
+  font-weight: 400;
+}
+
+.index a {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit;
+  text-decoration: none;
+}
+
+.playerColumns {
+  display: flex;
+  justify-content: center;
+  gap: clamp(2px, 1vw, 9px);
+  white-space: nowrap;
+  color: #757575;
+}
+
+.playerColumns span[data-available='true'] {
+  color: #191919;
+  font-weight: 650;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-block-start: 23px;
+}
+
+.stats h3,
+.distribution h3 {
+  margin: 0 0 5px;
+  font-size: 1em;
+}
+
+.stats ul,
+.distribution ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.count {
+  font:
+    400 2.5rem / 1.1 Manrope,
+    sans-serif;
+}
+
+.distribution {
+  width: min(100%, 350px);
+  margin-block: 24px;
+}
+
+.distribution ul {
+  display: flex;
+  text-align: center;
+  gap: 4px;
+}
+
+.distribution li {
+  min-width: 0;
+  flex: 1;
+  font-size: 0.72rem;
+}
+
+.barSlot {
+  display: flex;
+  height: 110px;
+  align-items: flex-end;
+  border-bottom: 1px solid #c9d0cc;
+  padding-inline: 8%;
+}
+
+.bar {
+  width: 100%;
+  border: 1px solid #aeb9b2;
+  background: #e6ebe8;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  block-size: max(670px, 152.3cqw);
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+.card > :not(.descriptionFrame) {
+  flex: none;
+}
+
+.indexPage {
+  min-block-size: 152.3cqw;
+}
+
+.card h2 {
+  flex: 1 1 min(100%, 12rem);
+  min-inline-size: 0;
+  margin: 0;
+  font:
+    650 clamp(1.05rem, 3.2vw, 1.9rem) / 1.2 Manrope,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.cardHeader {
+  display: grid;
+  gap: 5px;
+  print-color-adjust: exact;
+}
+
+.edition {
+  margin: 0;
+  color: var(--accent);
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.cardTitle,
+.quickFacts,
+.headerFact {
+  display: flex;
+  align-items: center;
+  gap: 5px 8px;
+}
+
+.cardTitle,
+.quickFacts {
+  flex-wrap: wrap;
+}
+
+.headerFact {
+  color: #5c494e;
+  font-size: 12px;
+}
+
+.mechanics {
+  margin: 0;
+  color: #5c494e;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.mechanics dt {
+  color: #74665f;
+}
+
+.mechanics dd {
+  margin: 3px 0 0;
+}
+
+.descriptionFrame {
+  flex: 1;
+  padding-block-start: 8px;
+  print-color-adjust: exact;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.bodyCopy {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: 1.12em;
+  line-height: 1.6;
+  column-gap: 6mm;
+}
+
+.bodyCopy[data-columns='true'] {
+  column-width: 62mm;
+}
+
+.initial {
+  float: left;
+  margin: 2px 6px 0 0;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: #84958b;
+  color: #fff;
+  font-size: 2.8em;
+  line-height: 1;
+  print-color-adjust: exact;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 10px;
+  color: #595959;
+}
+
+.source {
+  font-size: 0.8em;
+}
+
+.source p {
+  margin: 0;
+}
+
+@media screen and (max-width: 600px) {
+  .index {
+    font-size: 0.75em;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@page {
+  size: A4;
+  margin: 16mm 18mm;
+}
+
+@media print {
+  html:has(body > .catalog[open]),
+  body:has(> .catalog[open]) {
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  body:has(> .catalog[open]) {
+    position: static !important;
+    width: auto !important;
+    padding: 0 !important;
+  }
+
+  body:has(> .catalog[open]) > :not(.catalog),
+  .toolbar,
+  .catalog::backdrop {
+    display: none !important;
+  }
+
+  .catalog {
+    position: static;
+    inset: auto;
+    display: block;
+    overflow: visible;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    background: white;
+    color: #211d18;
+  }
+
+  .document {
+    width: 100%;
+    margin: 0;
+    font-size: 8.5pt;
+    line-height: 1.38;
+    background: white;
+  }
+
+  .sheet {
+    margin: 0;
+    padding: 0;
+  }
+
+  .sheet:not(:last-child) {
+    break-after: page;
+  }
+
+  .pageTitle {
+    font-size: 29pt;
+    margin-block-end: 4mm;
+  }
+
+  .cover {
+    /* A4 height less the top and bottom @page margins. */
+    block-size: calc(297mm - 2 * 16mm - 1px);
+    break-inside: avoid;
+  }
+
+  .mosaicSpace {
+    --row-height: 45mm;
+    /* Use whole CSS pixels so PDF export snaps both directions equally. */
+    --mosaic-gap: 9px; /* About 2.4 mm on A4. */
+  }
+
+  .index thead {
+    display: table-header-group;
+  }
+
+  .index tr {
+    break-inside: avoid;
+  }
+
+  .indexPage {
+    min-block-size: 0;
+  }
+
+  .indexPage .pageTitle {
+    block-size: var(--index-heading-height);
+    margin-block-end: 0;
+    break-after: avoid;
+  }
+
+  .index th,
+  .index td {
+    height: var(--index-row-height);
+    padding-block: 0;
+    white-space: nowrap;
+  }
+
+  .distribution ul {
+    max-width: 96mm;
+  }
+
+  .card {
+    block-size: calc(297mm - 2 * 16mm - 1px);
+    break-inside: avoid;
+    gap: 5mm;
+  }
+
+  .banner {
+    --image-height: 74mm;
+    --image-aspect: auto;
+  }
+
+  .card h2 {
+    font-size: 26pt;
+  }
+
+  .bodyCopy {
+    font-size: 11pt;
+  }
+}
+.coverMeta,
+.controls select {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.bggAction {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bggBadge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  padding: 3px;
+  border-radius: 4px;
+}
+
+.bggBadge img {
+  display: block;
+  max-width: 104px;
+  max-height: 29px;
+}

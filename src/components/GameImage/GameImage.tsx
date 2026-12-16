@@ -22,6 +22,8 @@ interface GameImageProps {
   srcSet?: string;
   sizes?: string;
   blurredBackdrop?: boolean;
+  /** Fill the banner with a cover image instead of centering it on a blurred backdrop. */
+  coverFill?: boolean;
   bannerControls?: ReactNode;
   placeholderLabel?: string;
   label?: string;
@@ -39,6 +41,7 @@ function ResolvedGameImage({
   srcSet,
   sizes,
   blurredBackdrop = false,
+  coverFill = false,
   bannerControls,
   placeholderLabel,
   label,
@@ -52,6 +55,7 @@ function ResolvedGameImage({
   );
   const [useOriginal, setUseOriginal] = useState(false);
   const isPlaceholder = stage !== 'image';
+  const fillsBanner = blurredBackdrop && coverFill && !isPlaceholder;
   const responsiveSources = !isPlaceholder && !useOriginal ? srcSet : undefined;
   const visualRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -63,7 +67,8 @@ function ResolvedGameImage({
   const updateMask = useCallback(() => {
     const visual = visualRef.current;
     const img = imageRef.current;
-    if (!blurredBackdrop || stage !== 'image' || !visual || !img) return;
+    if (!blurredBackdrop || coverFill || stage !== 'image' || !visual || !img)
+      return;
     setMask(
       getBannerMask(
         visual.clientWidth,
@@ -72,7 +77,7 @@ function ResolvedGameImage({
         img.naturalHeight,
       ),
     );
-  }, [blurredBackdrop, stage]);
+  }, [blurredBackdrop, coverFill, stage]);
   const markReady = useCallback(
     (img: HTMLImageElement) => {
       if (img !== imageRef.current || !img.naturalWidth) return;
@@ -113,8 +118,9 @@ function ResolvedGameImage({
       style={placeholderStyle}
       data-placeholder={isPlaceholder}
       data-image-kind={image.kind}
+      data-banner-fit={fillsBanner ? 'cover' : undefined}
     >
-      {blurredBackdrop && !isPlaceholder && (
+      {blurredBackdrop && !isPlaceholder && !fillsBanner && (
         <img
           className={styles.backdrop}
           src={image.src}
@@ -144,9 +150,13 @@ function ResolvedGameImage({
               key={sourceKey}
               ref={attachImage}
               data-image-ready={ready}
-              className={blurredBackdrop ? styles.foreground : undefined}
+              className={
+                blurredBackdrop
+                  ? `${styles.foreground} ${fillsBanner ? styles.coverFill : ''}`
+                  : undefined
+              }
               style={
-                blurredBackdrop && !isPlaceholder
+                blurredBackdrop && !isPlaceholder && !fillsBanner
                   ? { maskImage: mask, WebkitMaskImage: mask }
                   : undefined
               }
