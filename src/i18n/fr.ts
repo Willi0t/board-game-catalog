@@ -252,7 +252,8 @@ export const messages = {
   bggCollectionQueued: 'BGG prépare la collection. Nouvelle tentative…',
   bggDetailsRetry:
     'BGG a besoin de plus de temps. Nouvelle tentative de récupération des jeux…',
-  bggUnavailable: 'BGG n’a pas répondu. Réessayez plus tard.',
+  bggUnavailable: 'BGG n’a pas répondu.',
+  tryAgainLater: 'Réessayez plus tard.',
   bggOwnedLoading: 'Chargement des jeux possédés depuis BoardGameGeek…',
   bggBadgeMissing: 'Le badge BGG est absent de la réponse du serveur.',
   bggDetailsProgress: 'Chargement des données BGG ({0}–{1} sur {2})…',

@@ -1,10 +1,12 @@
 import type { FetchOwnedGames, OwnedGame } from './ownedGames';
 
-import type { Message, MessageSpec } from '../i18n/translations';
+import type { Message, MessageSpec, Notice } from '../i18n/translations';
 
 export class ImportError extends Error {
-  constructor(readonly code: Message) {
-    super(code);
+  readonly notice: Notice;
+  constructor(...messages: [Message, ...Message[]]) {
+    super(messages.join(' '));
+    this.notice = messages.map((message) => [message]);
   }
 }
 
@@ -47,7 +49,7 @@ async function request(
       await pause(Math.min(3000 * 2 ** attempt, 12000), signal);
     }
   }
-  throw new ImportError('bggUnavailable');
+  throw new ImportError('bggUnavailable', 'tryAgainLater');
 }
 
 export const fetchOwned: FetchOwnedGames = async (username, signal, status) => {

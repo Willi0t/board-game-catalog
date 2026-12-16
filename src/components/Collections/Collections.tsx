@@ -8,7 +8,11 @@ import games from '../../data/games';
 import filterGames from '../../utils/filterGames';
 import Icon from '../Icon/Icon';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { tagSearchText, type MessageSpec } from '../../i18n/translations';
+import {
+  formatNotice,
+  tagSearchText,
+  type Notice,
+} from '../../i18n/translations';
 
 import { prepareOwnedCollection } from '../../utils/ownedGames';
 import { shareFragment } from '../../utils/collections';
@@ -55,7 +59,7 @@ export function CreateCollection({
 }
 
 export default function Collections({ model }: { model: Model }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const ownerTitle = t('ownerCollection');
   const { collection, shared, active, saved, warning, open } = model;
   const [mode, setMode] = useState<Mode | null>(null);
@@ -101,12 +105,14 @@ export default function Collections({ model }: { model: Model }) {
           )}
           {model.importedCount !== undefined && (
             <p role="status">
-              {t(
-                model.importedCount === 1
-                  ? 'importedGameOne'
-                  : 'importedGameMany',
-                model.importedCount,
-              )}
+              {formatNotice(t, language, [
+                [
+                  model.importedCount === 1
+                    ? 'importedGameOne'
+                    : 'importedGameMany',
+                  model.importedCount,
+                ],
+              ])}
             </p>
           )}
           {shared && <strong>{t('sharedCollection')}</strong>}
@@ -123,12 +129,18 @@ export default function Collections({ model }: { model: Model }) {
             )}
           </div>
           {!!collection.missing && (
-            <p role="status">{t('sharedMissing', collection.missing)}</p>
+            <p role="status">
+              {formatNotice(t, language, [
+                ['sharedMissing', collection.missing],
+              ])}
+            </p>
           )}
         </>
       )}
       {warning && (
-        <p role={model.loadingShared ? 'status' : 'alert'}>{t(...warning)}</p>
+        <p role={model.loadingShared ? 'status' : 'alert'}>
+          {formatNotice(t, language, warning)}
+        </p>
       )}
       {mode &&
         createPortal(
@@ -154,7 +166,7 @@ function Editor({
   onClose: () => void;
 }) {
   const dialog = useModalDialog(options);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [bggOnly, setBggOnly] = useState(false);
   const [username, setUsername] = useState('');
   const [busy, setBusy] = useState(false);
@@ -170,7 +182,7 @@ function Editor({
       const { games: owned, badge } = await model.fetchOwned(
         username.trim(),
         controller.signal,
-        setMessage,
+        (status) => setMessage([status]),
       );
       if (controller.signal.aborted) return;
       const result = prepareOwnedCollection(
@@ -180,7 +192,7 @@ function Editor({
         bggOnly,
       );
       if (!result.games.length) {
-        setMessage(['bggCollectionEmpty']);
+        setMessage([['bggCollectionEmpty']]);
         return;
       }
       model.save(
@@ -191,9 +203,11 @@ function Editor({
       options.onClose();
     } catch (error) {
       if (!controller.signal.aborted)
-        setMessage([
-          error instanceof ImportError ? error.code : 'importCollectionFailed',
-        ]);
+        setMessage(
+          error instanceof ImportError
+            ? error.notice
+            : [['importCollectionFailed']],
+        );
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
@@ -206,7 +220,7 @@ function Editor({
   );
   const [query, setQuery] = useState('');
   const [importing, setImporting] = useState(false);
-  const [message, setMessage] = useState<MessageSpec>();
+  const [message, setMessage] = useState<Notice>();
   const matches = filterGames(
     source?.bggOnly !== undefined ? source.games : games,
     { query: query.trim(), sort: 'name' },
@@ -249,9 +263,9 @@ function Editor({
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(url);
-                  setMessage(['linkCopied']);
+                  setMessage([['linkCopied']]);
                 } catch {
-                  setMessage(['copyLinkHelp']);
+                  setMessage([['copyLinkHelp']]);
                 }
               }}
             >
@@ -328,7 +342,7 @@ function Editor({
                     );
                     options.onClose();
                   } catch {
-                    setMessage(['saveCollectionFailed']);
+                    setMessage([['saveCollectionFailed']]);
                   }
                 }}
               >
@@ -373,12 +387,14 @@ function Editor({
                 </div>
                 <footer>
                   <span aria-live="polite">
-                    {t(
-                      gameIds.length === 1
-                        ? 'selectedGameOne'
-                        : 'selectedGameMany',
-                      gameIds.length,
-                    )}
+                    {formatNotice(t, language, [
+                      [
+                        gameIds.length === 1
+                          ? 'selectedGameOne'
+                          : 'selectedGameMany',
+                        gameIds.length,
+                      ],
+                    ])}
                   </span>
                   <button
                     className={styles.primary}
@@ -392,7 +408,7 @@ function Editor({
             )}
           </>
         )}
-        {message && <p role="status">{t(...message)}</p>}
+        {message && <p role="status">{formatNotice(t, language, message)}</p>}
         {mode === 'new' && (
           <footer className={styles.dialogCredit}>
             <BggBadge />

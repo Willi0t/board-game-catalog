@@ -12,23 +12,23 @@ import {
   prepareOwnedCollection,
   type FetchOwnedGames,
 } from '../utils/ownedGames';
-import type { MessageSpec } from '../i18n/translations';
+import type { MessageSpec, Notice } from '../i18n/translations';
 import type { Game } from '../types/game';
 
 function initial() {
   let saved: SavedCollection[] = [];
   let active = '';
-  let warning: MessageSpec | undefined;
+  let warning: Notice | undefined;
   try {
     saved = readSaved();
     active = sessionStorage.getItem(storageKey) ?? '';
   } catch {
-    warning = ['collectionReadFailed'];
+    warning = [['collectionReadFailed']];
   }
   const shared = parseFragment(location.hash);
   if (location.hash.startsWith('#samling')) {
     active = '';
-    if (!shared) warning = ['collectionLinkInvalid'];
+    if (!shared) warning = [['collectionLinkInvalid']];
   }
   return {
     saved,
@@ -61,10 +61,10 @@ export default function useCollections(
       .map((id) => Number(id.slice(4)));
     if (!ids.length) return;
     const controller = new AbortController();
-    const status = (warning: MessageSpec) => {
+    const status = (message: MessageSpec) => {
       if (!controller.signal.aborted)
         setState((prev) =>
-          prev.shared === shared ? { ...prev, warning } : prev,
+          prev.shared === shared ? { ...prev, warning: [message] } : prev,
         );
     };
     fetchDetails(ids, controller.signal, status)
@@ -82,7 +82,7 @@ export default function useCollections(
             ? {
                 ...prev,
                 shared: { ...collection, badge: result.badge },
-                warning: missing ? ['sharedBggMissing', missing] : undefined,
+                warning: missing ? [['sharedBggMissing', missing]] : undefined,
               }
             : prev,
         );
@@ -94,11 +94,10 @@ export default function useCollections(
               ? {
                   ...prev,
                   sharedFailed: true,
-                  warning: [
+                  warning:
                     error instanceof ImportError
-                      ? error.code
-                      : 'sharedOpenFailed',
-                  ],
+                      ? error.notice
+                      : [['sharedOpenFailed']],
                 }
               : prev,
           );
@@ -115,11 +114,11 @@ export default function useCollections(
   function open(id: string, items = saved, importedCount?: number) {
     if (location.hash.startsWith('#samling'))
       history.replaceState(null, '', location.pathname + location.search);
-    let message: MessageSpec | undefined;
+    let message: Notice | undefined;
     try {
       sessionStorage.setItem(storageKey, id);
     } catch {
-      message = ['collectionSelectionFailed'];
+      message = [['collectionSelectionFailed']];
     }
     refresh((n) => n + 1);
     setState({
