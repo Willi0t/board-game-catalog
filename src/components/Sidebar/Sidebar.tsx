@@ -72,7 +72,10 @@ export default function Sidebar({
           spelhyllan<span className={styles['brand-dot']}>.</span>
         </span>
       </a>
-      <Collections model={collections} />
+      <Collections
+        model={collections}
+        itemClassName={`${styles['nav-item']} ${styles['collection-item']}`}
+      />
       <p className={`${styles['nav-caption']} ${styles['library-caption']}`}>
         {t('libraryCaption')}
       </p>

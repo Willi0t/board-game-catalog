@@ -60,7 +60,13 @@ export function CreateCollection({
   );
 }
 
-export default function Collections({ model }: { model: Model }) {
+export default function Collections({
+  model,
+  itemClassName,
+}: {
+  model: Model;
+  itemClassName: string;
+}) {
   const { t, language } = useLanguage();
   const ownerTitle = t('ownerCollection');
   const { collection, shared, active, saved, warning, open } = model;
@@ -101,7 +107,7 @@ export default function Collections({ model }: { model: Model }) {
       {collection && !model.loadingShared && (
         <>
           {model.importedCount !== undefined && (
-            <p role="status">
+            <p role="status" className={styles.note}>
               {formatNotice(t, language, [
                 [
                   model.importedCount === 1
@@ -112,21 +118,9 @@ export default function Collections({ model }: { model: Model }) {
               ])}
             </p>
           )}
-          {shared && <strong>{t('sharedCollection')}</strong>}
-          <div className={styles.actions}>
-            <button
-              onClick={(e) => show(e.currentTarget, shared ? 'copy' : 'edit')}
-            >
-              {shared ? t('copyCollection') : t('editCollection')}
-            </button>
-            {!!collection.games.length && (
-              <button onClick={(e) => show(e.currentTarget, 'share')}>
-                {t('shareCollection')}
-              </button>
-            )}
-          </div>
+          {shared && <p className={styles.note}>{t('sharedCollection')}</p>}
           {!!collection.missing && (
-            <p role="status">
+            <p role="status" className={styles.note}>
               {formatNotice(t, language, [
                 ['sharedMissing', collection.missing],
               ])}
@@ -135,9 +129,42 @@ export default function Collections({ model }: { model: Model }) {
         </>
       )}
       {warning && (
-        <p role={model.loadingShared ? 'status' : 'alert'}>
+        <p
+          role={model.loadingShared ? 'status' : 'alert'}
+          className={model.loadingShared ? styles.note : styles.alert}
+        >
           {formatNotice(t, language, warning)}
         </p>
+      )}
+      {collection && (
+        <div className={styles.actions}>
+          {!model.loadingShared && (
+            <>
+              <button
+                type="button"
+                className={itemClassName}
+                aria-haspopup="dialog"
+                onClick={(e) => show(e.currentTarget, shared ? 'copy' : 'edit')}
+              >
+                <Icon name={shared ? 'plus' : 'pencil'} />
+                <span>
+                  {shared ? t('copyCollection') : t('editCollection')}
+                </span>
+              </button>
+              {!!collection.games.length && (
+                <button
+                  type="button"
+                  className={itemClassName}
+                  aria-haspopup="dialog"
+                  onClick={(e) => show(e.currentTarget, 'share')}
+                >
+                  <Icon name="share" />
+                  <span>{t('shareCollection')}</span>
+                </button>
+              )}
+            </>
+          )}
+        </div>
       )}
       {mode &&
         createPortal(

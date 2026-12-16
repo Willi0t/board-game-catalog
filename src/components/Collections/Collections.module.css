@@ -12,7 +12,6 @@
   font-size: 13px;
 }
 
-.actions,
 .content header,
 .content footer {
   display: flex;
@@ -21,8 +20,8 @@
   justify-content: space-between;
 }
 .actions {
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  display: grid;
+  margin-top: 8px;
 }
 
 .row {
@@ -72,7 +71,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.panel .actions button,
 .content button {
   border: 0;
   border-radius: 9px;
@@ -82,26 +80,36 @@
   font-weight: 600;
   cursor: pointer;
 }
-.panel .actions button {
-  font-size: 12px;
-}
 
 .content .primary,
 .content button[aria-pressed='true'] {
   background: #735366;
   color: white;
 }
-.panel > strong,
-.panel > p,
-.panel > .actions {
-  margin: 4px 8px;
+.panel > p {
+  margin: 8px 14px 0;
+}
+/* Status lines stay quiet next to the menu items. */
+.note {
+  font-size: 10px;
+  line-height: 1.5;
+  color: #746c66;
+}
+.panel > .alert {
+  margin-inline: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #f8e8e3;
+  color: #8a3426;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
 }
 .content button:disabled {
   opacity: 0.55;
   cursor: default;
 }
-.content button:enabled:hover,
-.panel .actions button:hover {
+.content button:enabled:hover {
   filter: brightness(0.93);
 }
 .dialog {
@@ -124,8 +132,7 @@
   line-height: 1.5;
 }
 .content h2,
-.content p,
-.panel p {
+.content p {
   margin: 0;
 }
 .content form > label,
@@ -184,6 +191,9 @@
   }
   .row {
     padding: 6px 0;
+  }
+  .actions {
+    margin-top: 4px;
   }
 }
 .content > .sourceChoice {
