@@ -34,6 +34,17 @@ export const messages = {
   chatIntro:
     'Erzähl uns von deiner Runde und dem Spieleabend, damit wir etwas in Spelhyllan finden.',
   aiFeature: 'Beschreibe, worauf ihr Lust habt, und erhalte KI-Vorschläge.',
+  simpleMode: 'Einfach',
+  advancedMode: 'Erweitert',
+  recommended: 'Empfohlen',
+  pickerModes: 'Modus',
+  simpleFeature: 'Wähle Spielerzahl, Komplexität und Spieltyp.',
+  advancedFeature: 'Ergänze Interaktion, Mechanismen und kommende Spiele.',
+  simpleIntro:
+    'Drei kurze Fragen, nur die Spielerzahl ist Pflicht. Die Treffer erscheinen in der Bibliothek.',
+  simpleModeCleared:
+    'Der einfache Modus nutzt keine Interaktion, Mechanismen oder kommenden Spiele, daher wurden diese Auswahlen entfernt.',
+  moreOptionsAdvanced: 'Mehr Optionen im erweiterten Modus',
   draftDescription: 'Diese Beschreibung ist ein Entwurf.',
   libraryCaption: 'BIBLIOTHEK',
   imageMissing: 'Bild nicht verfügbar',
@@ -96,7 +107,6 @@ export const messages = {
   removeInteraction: 'Jede Interaktionsstufe zulassen',
   addFavorite: 'Zu Favoriten hinzufügen',
   chatPassword: 'Passwort für den KI-Chat',
-  manual: 'Manuell',
   weightMedium: 'Mittel (2 ≤ Gewicht < 3)',
   interactionMedium: 'Mittel (2–3/5)',
   minutesValue: '{0} Min.',
@@ -127,7 +137,6 @@ export const messages = {
   sortBggRating: 'Höchste BGG-Bewertung',
   sortDefault: 'Sammlungsreihenfolge',
   choiceSummary: 'Zusammenfassung deiner Auswahl',
-  catalogFeature: 'Sieh passende Spiele direkt im Katalog.',
   conflictHelp:
     'Prüfe die folgenden Optionen. Nach den vorherigen Entscheidungen haben sie keine Treffer. Sie bleiben ausgewählt, bis du sie änderst oder abwählst.',
   quickPlayers: 'Schnellauswahl der Spielerzahl',
@@ -188,7 +197,6 @@ export const messages = {
   weightHelp:
     'Wähle eine oder mehrere Stufen. Ohne Auswahl gilt „Beliebig“. Spiele mit unbekannter Komplexität passen nur ohne Komplexitätsfilter.',
   playerError: 'Wähle die Spielerzahl über die Schnellauswahl.',
-  manualFeature: 'Wähle Spielerzahl, Komplexität und Mechanismen selbst.',
   pickForMe: 'Für mich auswählen',
   pleaseWait: 'Bitte warten …',
   bggOnly: 'Nur BoardGameGeek-Daten verwenden',

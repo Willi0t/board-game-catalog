@@ -31,6 +31,17 @@ export const messages = {
   chatIntro:
     'Berätta om sällskapet och spelkvällen så hittar vi något i Spelhyllan.',
   aiFeature: 'Beskriv vad ni är sugna på och få förslag med AI.',
+  simpleMode: 'Enkel',
+  advancedMode: 'Avancerad',
+  recommended: 'Rekommenderas',
+  pickerModes: 'Läge',
+  simpleFeature: 'Välj antal spelare, svårighetsgrad och speltyp.',
+  advancedFeature: 'Lägg till spelarinteraktion, mekaniker och kommande spel.',
+  simpleIntro:
+    'Tre snabba frågor, och bara antal spelare krävs. Träffarna visas i biblioteket.',
+  simpleModeCleared:
+    'Enkelt läge använder inte spelarinteraktion, mekaniker eller kommande spel, så de valen har tagits bort.',
+  moreOptionsAdvanced: 'Fler alternativ i avancerat läge',
   draftDescription: 'Beskrivningen är ett utkast.',
   libraryCaption: 'BIBLIOTEK',
   imageMissing: 'Bild saknas',
@@ -91,7 +102,6 @@ export const messages = {
   removeInteraction: 'Ta bort filtret för spelarinteraktion',
   addFavorite: 'Lägg till i favoriter',
   chatPassword: 'Lösenord för AI-chatten',
-  manual: 'Manuellt',
   weightMedium: 'Medel (2 till under 3)',
   interactionMedium: 'Medel (2–3/5)',
   minutesValue: '{0} min',
@@ -121,7 +131,6 @@ export const messages = {
   sortBggRating: 'Högsta BGG-betyg',
   sortDefault: 'Samlingens ordning',
   choiceSummary: 'Sammanfattning av dina val',
-  catalogFeature: 'Se spelen som matchar direkt i katalogen.',
   conflictHelp:
     'Valen nedan ger inga träffar tillsammans med dina tidigare val. Du kan ändra eller avmarkera dem.',
   quickPlayers: 'Snabbval för spelarantal',
@@ -182,7 +191,6 @@ export const messages = {
   weightHelp:
     'Välj en eller flera nivåer. Inga val betyder ”Spelar ingen roll”. Spel med okänd svårighetsgrad visas när ingen nivå är vald.',
   playerError: 'Använd snabbvalen för att ange hur många som ska spela.',
-  manualFeature: 'Välj antal spelare, svårighetsgrad och spelmekanik.',
   pickForMe: 'Välj åt mig',
   pleaseWait: 'Vänta …',
   bggOnly: 'Använd bara BGG-data',

@@ -31,6 +31,17 @@ export const messages = {
   chatIntro:
     'Tell us about your group and game night to find something in Spelhyllan.',
   aiFeature: 'Describe what you’re in the mood for and get AI suggestions.',
+  simpleMode: 'Simple',
+  advancedMode: 'Advanced',
+  recommended: 'Recommended',
+  pickerModes: 'Mode',
+  simpleFeature: 'Choose the player count, complexity and game type.',
+  advancedFeature: 'Add player interaction, mechanics and upcoming games.',
+  simpleIntro:
+    'Three quick questions, and only the player count is required. Matches appear in the library.',
+  simpleModeCleared:
+    'Simple mode doesn’t use player interaction, mechanics or upcoming games, so those choices were cleared.',
+  moreOptionsAdvanced: 'More options in advanced mode',
   draftDescription: 'This description is a draft.',
   libraryCaption: 'LIBRARY',
   imageMissing: 'Image unavailable',
@@ -91,7 +102,6 @@ export const messages = {
   removeInteraction: 'Allow any interaction level',
   addFavorite: 'Add to favorites',
   chatPassword: 'AI chat password',
-  manual: 'Manual',
   weightMedium: 'Medium (2 ≤ weight < 3)',
   interactionMedium: 'Medium (2–3/5)',
   minutesValue: '{0} min',
@@ -120,7 +130,6 @@ export const messages = {
   sortBggRating: 'Highest BGG rating',
   sortDefault: 'Collection order',
   choiceSummary: 'Summary of your choices',
-  catalogFeature: 'See matching games directly in the catalog.',
   conflictHelp:
     'Review the choices below. Earlier choices leave these with zero matches. They stay selected until you change or deselect them.',
   quickPlayers: 'Quick player count choices',
@@ -181,7 +190,6 @@ export const messages = {
   weightHelp:
     'Select one or more levels. Leave all unchecked for “Any”. Games with unknown complexity only match when no complexity filter is applied.',
   playerError: 'Choose the number of players using the quick choices.',
-  manualFeature: 'Choose the player count, complexity and mechanics yourself.',
   pickForMe: 'Pick for me',
   pleaseWait: 'Please wait…',
   bggOnly: 'Use only BoardGameGeek data',

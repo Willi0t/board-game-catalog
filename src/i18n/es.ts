@@ -34,6 +34,19 @@ export const messages = {
   chatIntro:
     'Cuéntanos cómo es el grupo y la noche de juegos para encontrar algo en Spelhyllan.',
   aiFeature: 'Describe qué os apetece y recibe sugerencias de la IA.',
+  simpleMode: 'Sencillo',
+  advancedMode: 'Avanzado',
+  recommended: 'Recomendado',
+  pickerModes: 'Modo',
+  simpleFeature:
+    'Elige el número de jugadores, la dificultad y el tipo de juego.',
+  advancedFeature:
+    'Añade la interacción entre jugadores, las mecánicas y los próximos juegos.',
+  simpleIntro:
+    'Tres preguntas rápidas, y solo el número de jugadores es obligatorio. Los resultados aparecen en la biblioteca.',
+  simpleModeCleared:
+    'El modo sencillo no usa la interacción entre jugadores, las mecánicas ni los próximos juegos, así que se han quitado esas opciones.',
+  moreOptionsAdvanced: 'Más opciones en el modo avanzado',
   draftDescription: 'Esta descripción es un borrador.',
   libraryCaption: 'BIBLIOTECA',
   imageMissing: 'Imagen no disponible',
@@ -94,7 +107,6 @@ export const messages = {
   removeInteraction: 'Permitir cualquier nivel de interacción',
   addFavorite: 'Añadir a favoritos',
   chatPassword: 'Contraseña del chat con IA',
-  manual: 'Manual',
   weightMedium: 'Media (2 ≤ peso < 3)',
   interactionMedium: 'Media (2–3/5)',
   minutesValue: '{0} min',
@@ -124,8 +136,6 @@ export const messages = {
   sortBggRating: 'Mayor puntuación en BGG',
   sortDefault: 'Orden de la colección',
   choiceSummary: 'Resumen de tus elecciones',
-  catalogFeature:
-    'Consulta los juegos que coinciden directamente en el catálogo.',
   conflictHelp:
     'Revisa las siguientes opciones. Las elecciones anteriores las dejan sin coincidencias. Seguirán seleccionadas hasta que las cambies o desmarques.',
   quickPlayers: 'Selección rápida del número de jugadores',
@@ -186,7 +196,6 @@ export const messages = {
   weightHelp:
     'Elige uno o más niveles. Sin selección, vale cualquiera. Los juegos de dificultad desconocida solo coinciden sin filtro de dificultad.',
   playerError: 'Elige el número de jugadores con la selección rápida.',
-  manualFeature: 'Elige el número de jugadores, la dificultad y las mecánicas.',
   pickForMe: 'Elige por mí',
   pleaseWait: 'Espera…',
   bggOnly: 'Usar solo datos de BoardGameGeek',

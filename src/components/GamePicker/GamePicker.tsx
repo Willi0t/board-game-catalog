@@ -22,7 +22,9 @@ import {
   interactionOptions,
   pickerPlayerOptions,
   getWeightLabels,
+  toSimplePickerCriteria,
   type PickerCriteria,
+  type PickerMode,
 } from '../../utils/gamePicker';
 import GamePickerChat from '../GamePickerChat/GamePickerChat';
 import PickerChoices from '../PickerChoices/PickerChoices';
@@ -37,8 +39,13 @@ interface GamePickerProps {
   onClose: () => void;
   criteria: PickerCriteria;
   onCriteriaChange: (criteria: PickerCriteria) => void;
-  onApply: (games: GameSummary[]) => void;
+  onApply: (games: GameSummary[], mode: PickerMode) => void;
   onRecommend: (ids: string[]) => void;
+  /** The mode to open in; null shows the choice of modes. */
+  initialMode: PickerMode | null;
+  /** Whether opening in simple mode cleared choices it does not show. */
+  clearedOnOpen: boolean;
+  onModeChange: (mode: PickerMode) => void;
   openerRef: RefObject<HTMLElement | null>;
   fallbackRef: RefObject<HTMLElement | null>;
 }
@@ -50,6 +57,9 @@ export default function GamePicker({
   onCriteriaChange,
   onApply,
   onRecommend,
+  initialMode,
+  clearedOnOpen,
+  onModeChange,
   openerRef,
   fallbackRef,
 }: GamePickerProps) {
@@ -59,9 +69,11 @@ export default function GamePicker({
   const titleId = useId();
   const errorId = useId();
   const descriptionId = useId();
-  const [mode, setMode] = useState<'ai' | 'manual' | null>(null);
-  const manual = mode === 'manual';
+  const [mode, setMode] = useState<PickerMode | 'ai' | null>(initialMode);
+  const simple = mode === 'simple';
+  const advanced = mode === 'advanced';
   const [step, setStep] = useState(0);
+  const [cleared, setCleared] = useState(clearedOnOpen);
   const [playerError, setPlayerError] = useState(false);
   const playerOptionsRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -74,6 +86,21 @@ export default function GamePicker({
     contentRef.current?.scrollTo({ top: 0, behavior: 'instant' });
   }, [mode, step]);
 
+  const selectMode = (next: PickerMode | 'ai') => {
+    if (next === mode) return;
+    setCleared(false);
+    if (next === 'simple') {
+      // Simple mode shows only players, difficulty and type; its result must too.
+      const result = toSimplePickerCriteria(criteria);
+      if (result.cleared) {
+        onCriteriaChange(result.criteria);
+        setCleared(true);
+      }
+    }
+    if (next === 'advanced') setStep(0);
+    if (next !== 'ai') onModeChange(next);
+    setMode(next);
+  };
   const update = (changes: Partial<PickerCriteria>) => {
     onCriteriaChange({ ...criteria, ...changes });
     if (changes.players !== undefined) {
@@ -91,14 +118,105 @@ export default function GamePicker({
       target?.focus();
       return;
     }
-    if (step < 2) setStep((previous) => previous + 1);
-    else onApply(matchPickerGames(games, criteria));
+    if (simple) onApply(matchPickerGames(games, criteria), 'simple');
+    else if (step < 2) setStep((previous) => previous + 1);
+    else onApply(matchPickerGames(games, criteria), 'advanced');
   };
+  const playerField = (
+    <fieldset className={styles.fieldset}>
+      <legend>{t('playerQuestion')}</legend>
+      <p>{t('requiredPlayers')}</p>
+      <div
+        ref={playerOptionsRef}
+        tabIndex={-1}
+        role="group"
+        className={styles.quick}
+        aria-label={t('quickPlayers')}
+        aria-describedby={playerError ? errorId : undefined}
+      >
+        {pickerPlayerOptions.map((count) => (
+          <button
+            key={count}
+            type="button"
+            aria-pressed={criteria.players === count}
+            data-empty={counts.players[count] === 0}
+            disabled={criteria.players !== count && counts.players[count] === 0}
+            onClick={() =>
+              update({
+                players: criteria.players === count ? null : count,
+              })
+            }
+          >
+            {criteria.players === count && <span aria-hidden="true">✓ </span>}
+            {t('playerCount', count)}
+            <OptionCount
+              count={counts.players[count] ?? 0}
+              selected={criteria.players === count}
+            />
+          </button>
+        ))}
+      </div>
+      {playerError && (
+        <p id={errorId} role="alert" className={styles.error}>
+          {t('playerError')}
+        </p>
+      )}
+    </fieldset>
+  );
+  const difficultyField = (
+    <PickerLevelChoices
+      legend={t('difficultyQuestion')}
+      description={t('weightHelp')}
+      options={weightOptions}
+      labels={getWeightLabels(t)}
+      selected={criteria.weightLevels}
+      counts={counts.weightLevels}
+      onChange={(weightLevels) => update({ weightLevels })}
+    />
+  );
+  const typeField = (
+    <PickerChoices
+      legend={t('typeQuestion')}
+      options={gameTypeOptions}
+      selected={criteria.gameTypes}
+      counts={counts.gameTypes}
+      onChange={(gameTypes) => update({ gameTypes })}
+    />
+  );
+  const matchCount = (
+    <p className={styles.count} aria-live="polite" aria-atomic="true">
+      {criteria.players == null
+        ? t('enterPlayers')
+        : t('matchCount', counts.total)}
+    </p>
+  );
+  const conflictList = conflicts.length > 0 && (
+    <section className={styles.conflicts} aria-label={t('reviewChoices')}>
+      <h4>
+        {counts.total === 0 ? t('noGuideMatches') : t('conflictingChoices')}
+      </h4>
+      <p>{t('conflictHelp')}</p>
+      <ul>
+        {conflicts.map((conflict) => (
+          <li key={conflict.label}>
+            {simple ? (
+              // Every simple question is on this page.
+              t('reviewChoice', conflict.label)
+            ) : (
+              <button type="button" onClick={() => setStep(conflict.step)}>
+                {t('reviewChoice', conflict.label)}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 
   return (
     <dialog
       {...dialogProps}
-      className={`${styles.dialog} ${mode === null ? styles.compact : ''} ${manual ? styles.manual : ''}`}
+      className={`${styles.dialog} ${mode === null ? styles.compact : ''} ${simple || advanced ? styles.manual : ''}`}
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={mode === null ? descriptionId : undefined}
@@ -119,24 +237,35 @@ export default function GamePicker({
             <h2 id={titleId}>{t('pickForMe')}</h2>
             <p id={descriptionId}>{t('pickerIntro')}</p>
             <ul className={styles.features}>
-              <li>
-                <span aria-hidden="true">✓</span>
-                {t('aiFeature')}
-              </li>
-              <li>
-                <span aria-hidden="true">✓</span>
-                {t('manualFeature')}
-              </li>
-              <li>
-                <span aria-hidden="true">✓</span>
-                {t('catalogFeature')}
-              </li>
+              {(
+                [
+                  [t('simpleMode'), t('simpleFeature')],
+                  [t('advancedMode'), t('advancedFeature')],
+                  ['AI', t('aiFeature')],
+                ] as const
+              ).map(([label, feature]) => (
+                <li key={label}>
+                  <span aria-hidden="true">✓</span>
+                  <span>
+                    <strong>{label}</strong>
+                    {feature}
+                  </span>
+                </li>
+              ))}
             </ul>
             <div className={styles.welcomeActions}>
-              <button type="button" onClick={() => setMode('manual')}>
-                {t('manual')}
+              <button
+                type="button"
+                className={styles.recommended}
+                onClick={() => selectMode('simple')}
+              >
+                {t('simpleMode')}
+                <span className={styles.badge}>{t('recommended')}</span>
               </button>
-              <button type="button" onClick={() => setMode('ai')}>
+              <button type="button" onClick={() => selectMode('advanced')}>
+                {t('advancedMode')}
+              </button>
+              <button type="button" onClick={() => selectMode('ai')}>
                 AI
               </button>
             </div>
@@ -147,8 +276,8 @@ export default function GamePicker({
           <header className={styles.header}>
             <h2
               id={titleId}
-              ref={mode === 'ai' ? headingRef : undefined}
-              tabIndex={mode === 'ai' ? -1 : undefined}
+              ref={advanced ? undefined : headingRef}
+              tabIndex={advanced ? undefined : -1}
             >
               {t('pickForMe')}
             </h2>
@@ -157,24 +286,52 @@ export default function GamePicker({
             </button>
           </header>
           <div ref={contentRef} className={styles.content}>
-            <div className={styles.mode}>
-              <button
-                type="button"
-                aria-pressed={mode === 'ai'}
-                onClick={() => setMode('ai')}
-              >
-                AI
-              </button>
-              <button
-                type="button"
-                aria-pressed={manual}
-                onClick={() => setMode('manual')}
-              >
-                {t('manual')}
-              </button>
+            <div
+              className={styles.mode}
+              role="group"
+              aria-label={t('pickerModes')}
+            >
+              {(
+                [
+                  ['simple', t('simpleMode')],
+                  ['advanced', t('advancedMode')],
+                  ['ai', 'AI'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={mode === value}
+                  onClick={() => selectMode(value)}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
             {mode === 'ai' && <GamePickerChat onRecommend={onRecommend} />}
-            {manual && (
+            {simple && (
+              <>
+                <p className={styles.intro}>{t('simpleIntro')}</p>
+                {cleared && (
+                  <p role="status" className={styles.notice}>
+                    {t('simpleModeCleared')}
+                  </p>
+                )}
+                {matchCount}
+                {conflictList}
+                <form noValidate onSubmit={submit}>
+                  {playerField}
+                  {difficultyField}
+                  {typeField}
+                  <footer className={styles.navigation}>
+                    <button className={styles.primary} type="submit">
+                      {t('showGames', counts.total)}
+                    </button>
+                  </footer>
+                </form>
+              </>
+            )}
+            {advanced && (
               <>
                 <p className={styles.intro}>{t('guideIntro')}</p>
                 <ol className={styles.steps} aria-label={t('guideSteps')}>
@@ -191,97 +348,13 @@ export default function GamePicker({
                 <h3 ref={headingRef} tabIndex={-1} className={styles.heading}>
                   {steps[step]}
                 </h3>
-                <p
-                  className={styles.count}
-                  aria-live="polite"
-                  aria-atomic="true"
-                >
-                  {criteria.players == null
-                    ? t('enterPlayers')
-                    : t('matchCount', counts.total)}
-                </p>
-                {conflicts.length > 0 && (
-                  <section
-                    className={styles.conflicts}
-                    aria-label={t('reviewChoices')}
-                  >
-                    <h4>
-                      {counts.total === 0
-                        ? t('noGuideMatches')
-                        : t('conflictingChoices')}
-                    </h4>
-                    <p>{t('conflictHelp')}</p>
-                    <ul>
-                      {conflicts.map((conflict) => (
-                        <li key={conflict.label}>
-                          <button
-                            type="button"
-                            onClick={() => setStep(conflict.step)}
-                          >
-                            {t('reviewChoice', conflict.label)}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
+                {matchCount}
+                {conflictList}
                 <form noValidate onSubmit={submit}>
                   {step === 0 && (
                     <>
-                      <fieldset className={styles.fieldset}>
-                        <legend>{t('playerQuestion')}</legend>
-                        <p>{t('requiredPlayers')}</p>
-                        <div
-                          ref={playerOptionsRef}
-                          tabIndex={-1}
-                          role="group"
-                          className={styles.quick}
-                          aria-label={t('quickPlayers')}
-                          aria-describedby={playerError ? errorId : undefined}
-                        >
-                          {pickerPlayerOptions.map((count) => (
-                            <button
-                              key={count}
-                              type="button"
-                              aria-pressed={criteria.players === count}
-                              data-empty={counts.players[count] === 0}
-                              disabled={
-                                criteria.players !== count &&
-                                counts.players[count] === 0
-                              }
-                              onClick={() =>
-                                update({
-                                  players:
-                                    criteria.players === count ? null : count,
-                                })
-                              }
-                            >
-                              {criteria.players === count && (
-                                <span aria-hidden="true">✓ </span>
-                              )}
-                              {t('playerCount', count)}
-                              <OptionCount
-                                count={counts.players[count] ?? 0}
-                                selected={criteria.players === count}
-                              />
-                            </button>
-                          ))}
-                        </div>
-                        {playerError && (
-                          <p id={errorId} role="alert" className={styles.error}>
-                            {t('playerError')}
-                          </p>
-                        )}
-                      </fieldset>
-                      <PickerLevelChoices
-                        legend={t('difficultyQuestion')}
-                        description={t('weightHelp')}
-                        options={weightOptions}
-                        labels={getWeightLabels(t)}
-                        selected={criteria.weightLevels}
-                        counts={counts.weightLevels}
-                        onChange={(weightLevels) => update({ weightLevels })}
-                      />
+                      {playerField}
+                      {difficultyField}
                       <label className={styles.checkbox}>
                         <input
                           type="checkbox"
@@ -297,13 +370,7 @@ export default function GamePicker({
                   )}
                   {step === 1 && (
                     <>
-                      <PickerChoices
-                        legend={t('typeQuestion')}
-                        options={gameTypeOptions}
-                        selected={criteria.gameTypes}
-                        counts={counts.gameTypes}
-                        onChange={(gameTypes) => update({ gameTypes })}
-                      />
+                      {typeField}
                       <PickerLevelChoices
                         legend={t('interactionQuestion')}
                         description={t('interactionHelp')}

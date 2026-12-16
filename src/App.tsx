@@ -187,6 +187,7 @@ function Library({
                   <GamePickerResult
                     games={library}
                     criteria={picker.appliedCriteria}
+                    mode={picker.appliedMode ?? 'advanced'}
                     count={catalog.visibleGames.length}
                     onEdit={picker.open}
                     onClear={picker.clearResults}
@@ -280,10 +281,13 @@ function Library({
             onClose={picker.close}
             criteria={picker.criteria}
             onCriteriaChange={picker.setCriteria}
-            onApply={(matches) => {
+            onApply={(matches, mode) => {
               clearAi();
-              picker.apply(matches);
+              picker.apply(matches, mode);
             }}
+            initialMode={picker.initialMode}
+            clearedOnOpen={picker.clearedOnOpen}
+            onModeChange={picker.chooseMode}
             onRecommend={recommend}
             openerRef={picker.openerRef}
             fallbackRef={libraryRef}
