@@ -38,7 +38,11 @@ export function getPrintFacts(game: Game, bgg?: BggGame): CatalogFacts {
     minutes: game.minutes ?? bgg?.minutes ?? null,
     weight: game.weight ?? bgg?.weight ?? null,
     bggRating: game.bggRating ?? bgg?.bggRating,
-    publishedYear: game.publishedYear ?? bgg?.publishedYear,
+    // An explicit null leaves the edition's year blank even when BGG lists a year for the base game.
+    publishedYear:
+      game.publishedYear === undefined
+        ? bgg?.publishedYear
+        : game.publishedYear,
     publishers: game.publishers?.length ? game.publishers : bgg?.publishers,
     designers: game.designers?.length ? game.designers : bgg?.designers,
     artists: game.artists?.length ? game.artists : bgg?.artists,
@@ -50,13 +54,13 @@ export function needsBgg(game: Game) {
   return (
     !game.description.trim() ||
     !game.mechanics.length ||
+    game.publishedYear === undefined ||
     [
       game.playersMin,
       game.playersMax,
       game.minutes,
       game.weight,
       game.bggRating,
-      game.publishedYear,
     ].some((value) => value == null) ||
     [game.publishers, game.designers, game.artists, game.themes].some(
       (values) => !values?.length,
@@ -416,7 +420,9 @@ export function PrintCard({ game, facts, bgg, importedBggId }: Entry) {
     ) ||
       (!game.mechanics.length && !!bgg.mechanics?.length) ||
       (!local.text.trim() && !!bgg.description?.trim()));
-  const sourceId = importedBggId ?? (supplemented ? bgg.id : undefined);
+  const sourceId =
+    importedBggId ??
+    (supplemented ? bgg.id : game.bggMetadata ? game.bggId : undefined);
   const gameType = game.gameTypes[0];
   const metadata = [
     ['Utgivet', facts.publishedYear],

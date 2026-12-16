@@ -73,7 +73,10 @@ function resolveGame(remote: OwnedGame, local?: Game): Game {
     playersMin: local?.playersMin ?? remote.playersMin ?? null,
     playersMax: local?.playersMax ?? remote.playersMax ?? null,
     minutes: local?.minutes ?? remote.minutes ?? null,
-    publishedYear: local?.publishedYear ?? remote.publishedYear,
+    publishedYear:
+      local?.publishedYear === undefined
+        ? remote.publishedYear
+        : local.publishedYear,
     designers: list(local?.designers, remote.designers),
     artists: list(local?.artists, remote.artists),
     publishers: list(local?.publishers, remote.publishers),

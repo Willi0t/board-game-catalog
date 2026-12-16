@@ -18,7 +18,8 @@ export interface Game {
   minutes: number | null;
   weight: number | null;
   bggId?: number;
-  publishedYear?: number;
+  bggMetadata?: boolean;
+  publishedYear?: number | null;
   publishers?: string[];
   designers?: string[];
   artists?: string[];

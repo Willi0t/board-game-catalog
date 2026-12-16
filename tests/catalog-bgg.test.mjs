@@ -2,8 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import handler from '../netlify/functions/catalog-bgg.mjs';
 
+import games from '../src/games.json' with { type: 'json' };
+
 test('catalog BGG lookup requires configuration and accepts only a unique title match', async (t) => {
-  const request = new Request('http://localhost/api/catalog-bgg?game=cosmic');
+  // Simulate an existing catalog entry whose BGG ID has not been confirmed yet.
+  const game = games.find((item) => item.id === 'wonders');
+  const confirmedId = game.bggId;
+  delete game.bggId;
+  t.after(() => {
+    game.bggId = confirmedId;
+  });
+  const request = new Request('http://localhost/api/catalog-bgg?game=wonders');
   delete process.env.BGG_API_TOKEN;
   assert.equal((await handler(request)).status, 503);
   assert.equal(
@@ -23,7 +32,7 @@ test('catalog BGG lookup requires configuration and accepts only a unique title 
     calls.push(url.pathname);
     return new Response(
       url.pathname.endsWith('/search')
-        ? '<items><item id="1"><name value="Cosmic Encounter" /></item></items>'
+        ? '<items><item id="1"><name value="7 Wonders" /></item></items>'
         : '<items><item id="1"><yearpublished value="1977"/><link type="boardgamedesigner" id="4" value="Peter Olotka"/><minplayers value="3"/><maxplayers value="5"/><playingtime value="60"/><statistics><ratings><average value="7.5"/><averageweight value="2.58"/></ratings></statistics></item></items>',
     );
   });
@@ -43,7 +52,7 @@ test('catalog BGG lookup requires configuration and accepts only a unique title 
   fetchMock.mock.mockImplementation(
     async () =>
       new Response(
-        '<items><item id="1"><name value="Cosmic Encounter"/></item><item id="2"><name value="Cosmic Encounter"/></item></items>',
+        '<items><item id="1"><name value="7 Wonders"/></item><item id="2"><name value="7 Wonders"/></item></items>',
       ),
   );
   assert.deepEqual(await (await handler(request)).json(), {

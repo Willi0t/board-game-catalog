@@ -79,7 +79,27 @@
       { "src": "/images/games/burgundy/castle-thumb-256.webp", "width": 256 },
       { "src": "/images/games/burgundy/castle-thumb-384.webp", "width": 384 },
       { "src": "/images/games/burgundy/castle-thumb.png", "width": 768 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2023,
+    "publishers": [
+      "alea",
+      "Awaken Realms",
+      "Delta Vision Publishing",
+      "GoKids 玩樂小子",
+      "Ravensburger AG",
+      "YOKA Games"
+    ],
+    "designers": ["Stefan Feld"],
+    "artists": [
+      "Jakub Dzikowski",
+      "Piotr Foksowicz",
+      "Patryk Jędraszek",
+      "Ewa Labak",
+      "Pamela Łuniewska",
+      "Piotr Orleański"
+    ],
+    "themes": ["Dice", "Medieval", "Territory Building"]
   },
   {
     "id": "terraforming",
@@ -143,10 +163,52 @@
       { "src": "/images/games/terraforming/mars-thumb-768.webp", "width": 768 },
       { "src": "/images/games/terraforming/mars-thumb-896.webp", "width": 896 },
       { "src": "/images/games/terraforming/mars-thumb.png", "width": 1122 }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2016,
+    "publishers": [
+      "FryxGames",
+      "Arclight Games",
+      "Brädspel.se",
+      "Fantasmagoria",
+      "Ghenos Games",
+      "Golden Egg Games",
+      "Green Elephant Games",
+      "Intrafin Games",
+      "Kaissa Chess & Games",
+      "Kilogames",
+      "Korea Boardgames",
+      "Lautapelit.fi",
+      "Lavka Games",
+      "Lex Games",
+      "Maldito Games",
+      "MeepleBR",
+      "MINDOK",
+      "MIPL",
+      "MYBG Co., Ltd.",
+      "NeoTroy Games",
+      "Rebel Sp. z o.o.",
+      "Reflexshop",
+      "Schwerkraft-Verlag",
+      "Siam Board Games",
+      "Stronghold Games",
+      "Surfin' Meeple China"
+    ],
+    "designers": ["Jacob Fryxelius"],
+    "artists": ["Isaac Fryxelius", "Daniel Fryxelius"],
+    "themes": [
+      "Civilization",
+      "Economic",
+      "Environmental",
+      "Industry / Manufacturing",
+      "Science Fiction",
+      "Space Exploration",
+      "Territory Building"
     ]
   },
   {
     "id": "cosmic",
+    "bggId": 39463,
     "bggRating": 7.5,
     "title": "Cosmic Encounter",
     "edition": "",
@@ -207,10 +269,43 @@
       { "src": "/images/games/cosmic/cosmic-thumb-768.webp", "width": 768 },
       { "src": "/images/games/cosmic/cosmic-thumb-896.webp", "width": 896 },
       { "src": "/images/games/cosmic/cosmic-thumb.png", "width": 1122 }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2008,
+    "publishers": [
+      "Fantasy Flight Games",
+      "Arclight Games",
+      "Asterion Press",
+      "Edge Entertainment",
+      "Galakta",
+      "Heidelberger Spieleverlag",
+      "House of Monks"
+    ],
+    "designers": [
+      "Bill Eberle",
+      "Jack Kittredge",
+      "Bill Norton",
+      "Peter Olotka",
+      "Kevin Wilson"
+    ],
+    "artists": [
+      "Andrew Navaro",
+      "Ryan Barger",
+      "Felicia Cano",
+      "Sabe Lewellyn",
+      "Brian Schomburg",
+      "WiL Springer"
+    ],
+    "themes": [
+      "Bluffing",
+      "Negotiation",
+      "Science Fiction",
+      "Space Exploration"
     ]
   },
   {
     "id": "clank",
+    "bggId": 365717,
     "bggRating": 8.2,
     "title": "Clank! Catacombs",
     "edition": "",
@@ -271,10 +366,39 @@
       { "src": "/images/games/clank/catacombs-thumb-768.webp", "width": 768 },
       { "src": "/images/games/clank/catacombs-thumb-896.webp", "width": 896 },
       { "src": "/images/games/clank/catacombs-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2022,
+    "publishers": [
+      "Dire Wolf",
+      "Arclight Games",
+      "Broadway Toys LTD",
+      "Devir",
+      "Galápagos Jogos",
+      "Geekach LLC",
+      "Korea Boardgames",
+      "Lucrum Games",
+      "Origames",
+      "Reflexshop",
+      "Rexhry",
+      "Schwerkraft-Verlag",
+      "Tabletop KZ"
+    ],
+    "designers": ["Paul Dennen"],
+    "artists": [
+      "Clay Brooks",
+      "Anika Burrell",
+      "Derek Herring",
+      "Rastislav Le",
+      "Raul Ramos",
+      "Nate Storm",
+      "Dan Taylor (II)"
+    ],
+    "themes": ["Adventure", "Exploration", "Fantasy"]
   },
   {
     "id": "wonders",
+    "bggId": 316377,
     "bggRating": 7.7,
     "title": "7 Wonders",
     "edition": "",
@@ -335,10 +459,37 @@
       { "src": "/images/games/wonders/wonders-thumb-768.webp", "width": 768 },
       { "src": "/images/games/wonders/wonders-thumb-896.webp", "width": 896 },
       { "src": "/images/games/wonders/wonders-thumb.png", "width": 1122 }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2022,
+    "publishers": [
+      "Repos Production",
+      "ADC Blackfire Entertainment",
+      "Galápagos Jogos",
+      "Gémklub",
+      "Goblin Gaming",
+      "HaKubia",
+      "Hobby Japan",
+      "KADABRA",
+      "Kaissa Chess & Games",
+      "Korea Boardgames",
+      "Lifestyle Boardgames Ltd",
+      "Rebel Sp. z o.o.",
+      "Ігромаг"
+    ],
+    "designers": ["Antoine Bauza"],
+    "artists": ["Miguel Coimbra"],
+    "themes": [
+      "Ancient",
+      "Card Game",
+      "City Building",
+      "Civilization",
+      "Economic"
     ]
   },
   {
     "id": "salad",
+    "bggId": 274960,
     "bggRating": 7.1,
     "title": "Point Salad",
     "edition": "",
@@ -398,10 +549,39 @@
       { "src": "/images/games/salad/sallad-thumb-768.webp", "width": 768 },
       { "src": "/images/games/salad/sallad-thumb-896.webp", "width": 896 },
       { "src": "/images/games/salad/sallad-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2019,
+    "publishers": [
+      "Alderac Entertainment Group",
+      "Arclight Games",
+      "Bard Centrum Gier",
+      "Black Sea Games",
+      "Broadway Toys LTD",
+      "Devir",
+      "Gigamic",
+      "HaKubia",
+      "Hobby World",
+      "IGAMES",
+      "Kaissa Chess & Games",
+      "Lautapelit.fi",
+      "Mandoo Games",
+      "Meanbook Games",
+      "MINDOK",
+      "MIPL",
+      "Pegasus Spiele",
+      "Reflexshop",
+      "Siam Board Games",
+      "White Goblin Games",
+      "Yes Papa Games"
+    ],
+    "designers": ["Molly Johnson", "Robert Melvin", "Shawn Stankewich"],
+    "artists": ["Dylan Mangini"],
+    "themes": ["Card Game"]
   },
   {
     "id": "burgle",
+    "bggId": 172081,
     "bggRating": 7.4,
     "title": "Burgle Bros.",
     "edition": "",
@@ -462,10 +642,23 @@
       { "src": "/images/games/burgle/burgle-thumb-768.webp", "width": 768 },
       { "src": "/images/games/burgle/burgle-thumb-896.webp", "width": 896 },
       { "src": "/images/games/burgle/burgle-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2015,
+    "publishers": [
+      "Fowers Games",
+      "2Tomatoes Games",
+      "Choo Choo Games",
+      "Niza Gams",
+      "Reflexshop"
+    ],
+    "designers": ["Tim Fowers"],
+    "artists": ["Virginia Critchfield", "Ryan Goldsberry", "Heiko Günther"],
+    "themes": ["Exploration", "Maze", "Print & Play"]
   },
   {
     "id": "duel",
+    "bggId": 173346,
     "bggRating": 8.1,
     "title": "7 Wonders Duel",
     "edition": "",
@@ -525,10 +718,45 @@
         "title": "Byggnadskort",
         "alt": "Färgade byggnadskort med antika byggnader utlagda i solfjädersform."
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2015,
+    "publishers": [
+      "Repos Production",
+      "ADC Blackfire Entertainment",
+      "asmodee",
+      "Asterion Press",
+      "Boardgame Space",
+      "CoolPlay",
+      "Galápagos Jogos",
+      "Gémklub",
+      "Hobby Japan",
+      "KADABRA",
+      "Kaissa Chess & Games",
+      "Korea Boardgames",
+      "Lautapelit.fi",
+      "Lifestyle Boardgames Ltd",
+      "Ludicus Games",
+      "Ponva d.o.o.",
+      "Pridemage Games",
+      "Rebel Sp. z o.o.",
+      "Siam Board Games",
+      "Sombreros Production",
+      "Ігромаг"
+    ],
+    "designers": ["Antoine Bauza", "Bruno Cathala"],
+    "artists": ["Miguel Coimbra"],
+    "themes": [
+      "Ancient",
+      "Card Game",
+      "City Building",
+      "Civilization",
+      "Economic"
     ]
   },
   {
     "id": "vaalbara",
+    "bggId": 361241,
     "bggRating": 7.1,
     "title": "Vaalbara",
     "edition": "",
@@ -588,10 +816,24 @@
         "title": "Spelet uppdukat",
         "alt": "Spelask, landkort, karaktärskort och poängmarker på ett mörkt bord."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2022,
+    "publishers": [
+      "Studio H",
+      "Albi",
+      "Evrikus",
+      "Games7Days",
+      "Gémklub",
+      "MEBO Games"
+    ],
+    "designers": ["Olivier Cipière"],
+    "artists": ["Félix Donadio", "Alexandre Reynaud"],
+    "themes": ["Card Game", "Political", "Prehistoric"]
   },
   {
     "id": "citadels",
+    "bggId": 205398,
     "bggRating": 7.1,
     "title": "Citadels",
     "edition": "",
@@ -651,10 +893,61 @@
         "title": "Byggnadskort",
         "alt": "Nio byggnadskort med bland annat värdshus, slott, kyrka och tempel."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2016,
+    "publishers": [
+      "Windrider Games",
+      "999 Games",
+      "Arclight Games",
+      "CoolPlay",
+      "Delta Vision Publishing",
+      "Edge Entertainment",
+      "EDGE Studio",
+      "Fantasmagoria",
+      "Galakta",
+      "Galápagos Jogos",
+      "Gameology (Gameology Romania)",
+      "Hans im Glück",
+      "Hobby World",
+      "Kaissa Chess & Games",
+      "Korea Boardgames",
+      "MINDOK",
+      "Rebel Sp. z o.o.",
+      "Swan Panasia Co., Ltd.",
+      "Z-Man Games",
+      "Ігромаг"
+    ],
+    "designers": ["Bruno Faidutti"],
+    "artists": [
+      "Andrew Bosley",
+      "Jeff Brown (II)",
+      "James Combridge",
+      "Amit Dutta",
+      "Simon Eckert",
+      "Tyler Edlin",
+      "Felipe Escobar",
+      "Marko Fiedler",
+      "Tomasz Jedruszek",
+      "Yogesh C. Joshi",
+      "Alex Kim",
+      "William Koh",
+      "Pavel Kolomeyets",
+      "Yong Yi Lee",
+      "Mateusz Lenart",
+      "Ward Lindhout",
+      "Eddie Mendoza",
+      "Mark Molnar",
+      "Veli Nyström",
+      "Fernando Olmedo",
+      "Meg Owenson",
+      "Gracjana Zielińska"
+    ],
+    "themes": ["Bluffing", "Card Game", "City Building", "Medieval"]
   },
   {
     "id": "starwars",
+    "bggId": 374173,
     "bggRating": 7.8,
     "title": "Star Wars: The Deckbuilding Game",
     "edition": "",
@@ -714,10 +1007,70 @@
         "title": "Kort på hand",
         "alt": "En hand håller kort med bland annat Bossk framför spelet på ett vitt bord."
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2023,
+    "publishers": [
+      "Fantasy Flight Games",
+      "ADC Blackfire Entertainment",
+      "Bluebird Games",
+      "CoolPlay",
+      "Delta Vision Publishing",
+      "Galápagos Jogos",
+      "Geekach LLC",
+      "GoKids 玩樂小子",
+      "MTS Games",
+      "Rebel Sp. z o.o."
+    ],
+    "designers": ["Caleb Grace"],
+    "artists": [
+      "Jake Murray",
+      "David Ardila",
+      "Borja Pindado Arribas",
+      "Cristi Balanescu",
+      "Tiziano Baracchi",
+      "Colin Boyer",
+      "Matt Bradbury",
+      "Mark Bulahao",
+      "Rovina Cai",
+      "J. B. Casacop",
+      "Alexandre Dainche",
+      "Anthony Devine",
+      "Alexandr Elichev",
+      "Mariusz Gandzel",
+      "Sergey Glushakov",
+      "Steven Hamilton",
+      "Joel Hustak",
+      "Imaginary Studios",
+      "Nick Ingeneri",
+      "Michal Ivan",
+      "Tomasz Jedruszek",
+      "Jason Juta",
+      "Alex Kim",
+      "Leonid Kozienko",
+      "Henning Ludvigsen",
+      "Raven Mimura",
+      "Mark Molnar",
+      "Ameen Naksewee",
+      "Vlad Ricean",
+      "Adam Schumpert",
+      "Stephen Somers",
+      "Darren Tan",
+      "Ryan Valle",
+      "Magali Villeneuve",
+      "Andreas Zafiratos",
+      "Ben Zweifel"
+    ],
+    "themes": [
+      "Card Game",
+      "Fighting",
+      "Movies / TV / Radio theme",
+      "Science Fiction"
     ]
   },
   {
     "id": "scarface",
+    "bggId": 324090,
     "bggRating": 7.9,
     "title": "Scarface 1920",
     "edition": "",
@@ -826,10 +1179,22 @@
         "title": "The Chicago Outfit",
         "alt": "Alphonse Capones spelarbräde med kuber och en bossfigur, omgivet av kort och sandfärgade miniatyrer."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2023,
+    "publishers": [
+      "Redzen Games",
+      "Grimspire",
+      "SD Games",
+      "Spiele-Offensive.de"
+    ],
+    "designers": ["Toni Serradesanferm", "Daniel Simon"],
+    "artists": ["Antonio Stappaerts"],
+    "themes": ["Economic", "Mafia"]
   },
   {
     "id": "codex-naturalis",
+    "bggId": 314503,
     "bggRating": 7.2,
     "title": "Codex Naturalis",
     "edition": "",
@@ -904,10 +1269,29 @@
         "title": "Spelet uppdukat",
         "alt": "Kortformationer, kortlekar och en poängbräda med färgade markörer på ett träbord."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2021,
+    "publishers": [
+      "Bombyx",
+      "Cranio Creations",
+      "Dexker Games",
+      "HUCH!",
+      "Lifestyle Boardgames Ltd",
+      "Maldito Games",
+      "MINDOK",
+      "Mostafil Games",
+      "MTS Games",
+      "Pandasaurus Games",
+      "Yayoi The Dreamer"
+    ],
+    "designers": ["Thomas Dupont"],
+    "artists": ["Maxime Morin"],
+    "themes": ["Card Game", "Environmental"]
   },
   {
     "id": "knarr",
+    "bggId": 379629,
     "bggRating": 7.5,
     "title": "Knarr",
     "edition": "",
@@ -972,10 +1356,30 @@
         "title": "Spelmarkörer",
         "alt": "Runda vita markörer med gröna hjälmar och röda skeppssymboler på ett blått spelbräde."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2023,
+    "publishers": [
+      "Bombyx",
+      "Da Vinci Board Game",
+      "Devir",
+      "Fabrika Igr",
+      "Game Harbor",
+      "Gémklub",
+      "Hobby Japan",
+      "MINDOK",
+      "MM-Spiele",
+      "Pandasaurus Games",
+      "Popcorn Games",
+      "Red Square Games"
+    ],
+    "designers": ["Thomas Dupont"],
+    "artists": ["Antoine Carrion"],
+    "themes": ["Card Game"]
   },
   {
     "id": "the-crew-mission-deep-sea",
+    "bggId": 324856,
     "bggRating": 8,
     "title": "The Crew: Mission Deep Sea",
     "edition": "",
@@ -1050,10 +1454,34 @@
         "title": "Undervattensmotiv",
         "alt": "Nio numrerade spelkort med dykare, undervattensfarkoster och havsdjur."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2021,
+    "publishers": [
+      "KOSMOS",
+      "999 Games",
+      "Devir",
+      "Galakta",
+      "Giochi Uniti",
+      "GP Games",
+      "IELLO",
+      "Kaissa Chess & Games",
+      "Korea Boardgames",
+      "MINDOK",
+      "MIPL",
+      "Piatnik Distribution",
+      "Spilbræt.dk",
+      "Swan Panasia Co., Ltd.",
+      "Thames & Kosmos",
+      "Zvezda"
+    ],
+    "designers": ["Thomas Sing"],
+    "artists": ["Marco Armbruster"],
+    "themes": ["Adventure", "Card Game", "Mythology", "Nautical"]
   },
   {
     "id": "spies-lies-supplies",
+    "bggId": 358981,
     "bggRating": 7.7,
     "title": "Spies, Lies & Supplies",
     "edition": "",
@@ -1128,10 +1556,27 @@
         "title": "En pågående match",
         "alt": "Spelkort kring områdena ekonomi, underrättelser och diplomati på en grå duk."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2022,
+    "publishers": [
+      "Arcane Wonders",
+      "Games7Days",
+      "Lucky Duck Games",
+      "Studio Supernova"
+    ],
+    "designers": ["Jon Perry"],
+    "artists": [
+      "Valerio Buonfantino",
+      "Jose Angel Trancón Fernández",
+      "Derek Laufman",
+      "Damien Mammoliti"
+    ],
+    "themes": ["Animals", "Card Game", "World War II"]
   },
   {
     "id": "deep-regrets-deeper-regrets",
+    "bggId": 397931,
     "bggRating": 7.4,
     "title": "Deep Regrets",
     "edition": "Kickstarter Edition",
@@ -1207,10 +1652,29 @@
         "title": "Fångst och djup",
         "alt": "Illustrerad engelsk regelöversikt med fångst, småfångstkort och förflyttning till djupare vatten."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": [
+      "Tettix Games",
+      "2Tomatoes Games",
+      "Alis Games",
+      "asmodee",
+      "Board Bound",
+      "Board Game Circus",
+      "Ludofun",
+      "MS Edizioni",
+      "TLAMA games",
+      "White Goblin Games",
+      "Ігромаг"
+    ],
+    "designers": ["Judson Cowan"],
+    "artists": ["Judson Cowan"],
+    "themes": ["Dice", "Horror", "Nautical"]
   },
   {
     "id": "solar-titans",
+    "bggId": 380784,
     "bggRating": 7.5,
     "title": "Solar Titans",
     "edition": "Definitive Edition",
@@ -1285,10 +1749,17 @@
         "title": "Spelet uppdukat",
         "alt": "Öppen spelask, regelbok och utlagda rymdskepp av kort på ett mörkt bord."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2023,
+    "publishers": ["Solsora Games"],
+    "designers": ["Phillip Gee", "Xian Wu"],
+    "artists": ["Gainne Arban", "Gloria R.", "Riya Santra", "Hong Sun"],
+    "themes": ["Card Game", "Fighting", "Science Fiction", "Wargame"]
   },
   {
     "id": "love-letter",
+    "bggId": 277085,
     "bggRating": 7.5,
     "title": "Love Letter",
     "edition": "",
@@ -1363,10 +1834,34 @@
         "title": "Kort och sigill",
         "alt": "Karaktärskort och röda sigillmarkörer på ett mönster av vinröda kortbaksidor."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2019,
+    "publishers": [
+      "Z-Man Games",
+      "ADC Blackfire Entertainment",
+      "asmodee",
+      "Boardgame Space",
+      "BoardM Factory",
+      "Delta Vision Publishing",
+      "FoxMind Israel",
+      "Galápagos Jogos",
+      "Hobby World",
+      "Korea Boardgames",
+      "Lord of Boards",
+      "Ludicus Games",
+      "Popcorn Games",
+      "Rebel Sp. z o.o.",
+      "Siam Board Games",
+      "Sirius Dice"
+    ],
+    "designers": ["Seiji Kanai", "Justin Kemppainen", "Alexandar Ortloff-Tang"],
+    "artists": ["Andrew Bosley", "Samuel R. Shimota"],
+    "themes": ["Card Game", "Deduction", "Renaissance"]
   },
   {
     "id": "puerto-rico",
+    "bggId": 415843,
     "bggRating": 8.7,
     "title": "Puerto Rico 1897",
     "edition": "Special Edition",
@@ -1459,10 +1954,24 @@
         "width": 896
       },
       { "src": "/images/games/puerto-rico/puerto-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": [
+      "Awaken Realms",
+      "Ravensburger AG",
+      "alea",
+      "GoKids 玩樂小子",
+      "Korea Boardgames",
+      "MeepleBR"
+    ],
+    "designers": ["Andreas Seyfarth"],
+    "artists": ["Jakub Dzikowski"],
+    "themes": ["Economic", "Farming"]
   },
   {
     "id": "agricola",
+    "bggId": 440147,
     "bggRating": 6.5,
     "title": "Agricola",
     "edition": "Special Edition",
@@ -1548,10 +2057,17 @@
       { "src": "/images/games/agricola/agricola-thumb-768.webp", "width": 768 },
       { "src": "/images/games/agricola/agricola-thumb-896.webp", "width": 896 },
       { "src": "/images/games/agricola/agricola-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Awaken Realms", "Lookout Games"],
+    "designers": ["Uwe Rosenberg"],
+    "artists": ["Patryk Jędraszek", "Ewa Labak", "Pamela Łuniewska"],
+    "themes": ["Animals", "Economic", "Farming"]
   },
   {
     "id": "libertalia-winds-of-galecrest",
+    "bggId": 356033,
     "bggRating": 7.4,
     "title": "Libertalia: Winds of Galecrest",
     "edition": "",
@@ -1626,10 +2142,32 @@
         "title": "Ett kort spelas",
         "alt": "En hand lägger karaktärskortet Freed Prisoner på spelbrädet bredvid bytesbrickor och markörer."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2022,
+    "publishers": [
+      "Stonemaier Games",
+      "999 Games",
+      "Albi",
+      "Arclight Games",
+      "Automa Factory",
+      "Delta Vision Publishing",
+      "Feuerland Spiele",
+      "Ghenos Games",
+      "Grok Games",
+      "Korea Boardgames",
+      "Maldito Games",
+      "Matagot",
+      "PHALANX",
+      "Surfin' Meeple"
+    ],
+    "designers": ["Paolo Mori"],
+    "artists": ["Lamaro Smith"],
+    "themes": ["Fantasy", "Pirates"]
   },
   {
     "id": "final-titan",
+    "bggId": 470525,
     "bggRating": 7.8,
     "title": "Final Titan",
     "edition": "Ultimate Edition",
@@ -1730,10 +2268,23 @@
         "title": "Slå tärningen i duellen",
         "alt": "Animerad spelguide som visar hur tärningsslag avgör vilka förmågor som används och hur vinnaren möter nästa utmanare."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Nerdlab Games", "GaGa Games"],
+    "designers": ["Richard Garfield", "Christian Kudahl"],
+    "artists": [
+      "Xavier Cuenca",
+      "Emanuele Desiati",
+      "Maximilian Gotthold",
+      "Fanny Pastor-Berlie",
+      "Nicolas Vallée"
+    ],
+    "themes": ["Card Game", "Fantasy", "Fighting", "Science Fiction"]
   },
   {
     "id": "high-society",
+    "bggId": 220,
     "bggRating": 7.2,
     "title": "High Society",
     "edition": "",
@@ -1809,10 +2360,57 @@
         "title": "Förberedelser och spel",
         "alt": "Engelsk regelsida om förberedelser och spelgång med en man i hög hatt och flygande sedlar."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 1995,
+    "publishers": [
+      "Ravensburger AG",
+      "Across the Board",
+      "Allplay",
+      "AMIGO",
+      "Eagle-Gryphon Games",
+      "FoxGames",
+      "GaGa Games",
+      "Gemblo Company",
+      "Kanga Games",
+      "Meeple King",
+      "Muduko",
+      "New Games Order, LLC",
+      "Nova Era (Нова Ера)",
+      "OPEN'N PLAY",
+      "Origames",
+      "Osprey Games",
+      "Popcorn Games",
+      "Salta Pal Lao",
+      "SD Games",
+      "Studio Supernova",
+      "Swan Panasia Co., Ltd.",
+      "Time Fades Away",
+      "Überplay",
+      "University Games",
+      "Wargames Club Publishing"
+    ],
+    "designers": ["Reiner Knizia"],
+    "artists": [
+      "Marie Bergeron",
+      "Mateusz Bielski",
+      "Medusa Dollmaker",
+      "Wesly Gibs",
+      "Dahee Lee",
+      "Alvin Madden",
+      "Yusuke Mamada",
+      "Ulf Marckwort",
+      "Paul Niemeyer",
+      "Björn Pertoft",
+      "Piotr Sokołowski",
+      "Rolf Vogt",
+      "Markus Wagner"
+    ],
+    "themes": ["Card Game"]
   },
   {
     "id": "parlay",
+    "bggId": 458462,
     "bggRating": 6.9,
     "title": "Parlay",
     "edition": "Kickstarter Edition",
@@ -1877,10 +2475,15 @@
         "title": "En pjäs flyttas",
         "alt": "En hand flyttar en gyllene spelpjäs på Parlay-spelplanen bredvid kort och en randig kopp."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": ["(Self-Published)"],
+    "themes": ["Card Game", "Racing"]
   },
   {
     "id": "grimcoven",
+    "bggId": 415845,
     "bggRating": 8.4,
     "title": "Grimcoven",
     "edition": "Special Edition",
@@ -1964,10 +2567,17 @@
       "Playmat",
       "Acrylic Add-on",
       "Stretch Goal Upgrades"
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": ["Awaken Realms"],
+    "designers": ["Krzysztof Belczyk"],
+    "artists": ["Piotr Foksowicz", "Patryk Jędraszek", "Ewa Labak"],
+    "themes": ["Dice", "Fantasy", "Fighting", "Horror", "Miniatures"]
   },
   {
     "id": "long-dark-sea",
+    "bggId": 406414,
     "bggRating": 8.5,
     "title": "Long Dark Sea",
     "edition": "Limited Edition",
@@ -2049,10 +2659,24 @@
         "title": "Böcker och expansioner",
         "alt": "Kampanjbild med en bakgrundsbok, expansionshäften, en spelmatta och färgade siffermarker."
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["DELUSIO GAMES"],
+    "designers": ["Didac Villagrasa"],
+    "artists": ["Ramazan Kazaliev"],
+    "themes": [
+      "Adventure",
+      "Card Game",
+      "Dice",
+      "Exploration",
+      "Pirates",
+      "Science Fiction"
     ]
   },
   {
     "id": "excalibur",
+    "bggId": 434172,
     "bggRating": 7.3,
     "title": "Excalibur",
     "edition": "Collector's Edition",
@@ -2148,10 +2772,24 @@
         "alt": "Den som har Excalibur vinner när spelet tar slut. Sista rundan börjar när en region i Avalon är tom.",
         "previewSrc": "/images/games/excalibur/gallery/excaliburVideo-4-preview.webp"
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Roxley", "CrowD Games", "Delight", "Mirakulus"],
+    "designers": ["Manny Trembley"],
+    "artists": ["James Van Niekerk", "Manny Trembley"],
+    "themes": [
+      "Bluffing",
+      "Deduction",
+      "Fantasy",
+      "Medieval",
+      "Memory",
+      "Party Game"
     ]
   },
   {
     "id": "lands-of-evershade",
+    "bggId": 415848,
     "bggRating": 8.8,
     "title": "Lands of Evershade",
     "edition": "Special Edition",
@@ -2251,10 +2889,27 @@
         "src": "/images/games/lands-of-evershade/evershade-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Awaken Realms", "HIT Games"],
+    "designers": ["Ernest Kiedrowicz", "Krzysztof Piskorski"],
+    "artists": [
+      "Jakub Dzikowski",
+      "Piotr Foksowicz",
+      "Patryk Jędraszek",
+      "Ewa Labak",
+      "Pamela Łuniewska",
+      "Piotr Orleański",
+      "Krzysztof Piasek",
+      "Reliah A. Szade",
+      "Adam Szary"
+    ],
+    "themes": ["Adventure", "Fantasy", "Fighting", "Miniatures"]
   },
   {
     "id": "point-city",
+    "bggId": 368017,
     "bggRating": 7.1,
     "title": "Point City",
     "edition": "",
@@ -2310,10 +2965,29 @@
         "width": 896
       },
       { "src": "/images/games/point-city/pointCity-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2023,
+    "publishers": [
+      "Flatout Games",
+      "Alderac Entertainment Group",
+      "CMON Global Limited",
+      "Devir",
+      "Games7Days",
+      "Gigamic",
+      "Hobby World",
+      "Lucky Duck Games",
+      "MINDOK",
+      "Skellig Games",
+      "White Goblin Games"
+    ],
+    "designers": ["Molly Johnson", "Robert Melvin", "Shawn Stankewich"],
+    "artists": ["Dylan Mangini"],
+    "themes": ["Card Game", "City Building"]
   },
   {
     "id": "catan-base",
+    "bggId": 13,
     "bggRating": 7.1,
     "title": "Catan",
     "edition": "",
@@ -2373,10 +3047,86 @@
         "title": "Rövaren",
         "alt": "Den svarta rövaren på en landskapsbricka omgiven av röda och vita vägar och byar."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 1995,
+    "publishers": [
+      "KOSMOS",
+      "64 Ounce Games",
+      "999 Games",
+      "Albi",
+      "Astrel Games",
+      "BGA Plus",
+      "Brädspel.se",
+      "Brain Games",
+      "Broadway Toys LTD",
+      "Capcom Co., Ltd.",
+      "Catan Studio",
+      "Competo / Marektoy",
+      "danspil",
+      "Descartes Editeur",
+      "Devir",
+      "Dexy Co",
+      "Enigma (Bergsala Enigma)",
+      "Eurogames",
+      "Filosofia Éditions",
+      "Galakta",
+      "Giochi Uniti",
+      "GP Games",
+      "Grow Jogos e Brinquedos",
+      "HaKubia",
+      "Hanayama",
+      "Hobby World",
+      "Ideal Board Games",
+      "Igroljub",
+      "IntelliGames.BG",
+      "Ísöld ehf.",
+      "Kaissa Chess & Games",
+      "Korea Boardgames",
+      "L&M Games",
+      "Laser plus",
+      "Lautapelit.fi",
+      "Logojogos",
+      "Mayfair Games",
+      "MIPL",
+      "NeoTroy Games",
+      "Ninive Games",
+      "Paper Iyagi",
+      "Piatnik Distribution",
+      "Rozum",
+      "Smart Ltd",
+      "Spilbræt.dk",
+      "Stupor Mundi",
+      "Super Impulse",
+      "Swan Panasia Co., Ltd.",
+      "Tilsit",
+      "Top Toys",
+      "TRY SOFT",
+      "Vennerød Forlag AS"
+    ],
+    "designers": ["Klaus Teuber"],
+    "artists": [
+      "Volkan Baga",
+      "Tanja Donner",
+      "Pete Fenlon",
+      "Jason Hawkins",
+      "Eric Hibbeler",
+      "Michaela Kienle",
+      "Andreas Klober",
+      "Harald Lieske",
+      "Michael Menzel",
+      "Marion Pott",
+      "Quentin Regnes",
+      "Andreas Resch",
+      "Matt Schwabel",
+      "Klaus Teuber",
+      "Stephen Graham Walsh"
+    ],
+    "themes": ["Economic", "Negotiation"]
   },
   {
     "id": "forbidden-desert",
+    "bggId": 136063,
     "bggRating": 7.1,
     "title": "Forbidden Desert",
     "edition": "",
@@ -2451,10 +3201,33 @@
         "title": "Öknen och sanden",
         "alt": "Ökenbrickor i ett rutnät med sandmarkörer, oaser och färgade spelpjäser."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2013,
+    "publishers": [
+      "Gamewright",
+      "ADC Blackfire Entertainment",
+      "AURUM, Inc.",
+      "Cocktail Games",
+      "Competo / Marektoy",
+      "Devir",
+      "FoxMind Israel",
+      "Kaissa Chess & Games",
+      "Lifestyle Boardgames Ltd",
+      "Rebel Sp. z o.o.",
+      "Reflexshop",
+      "Schmidt Spiele",
+      "Sovranti",
+      "uplay.it edizioni",
+      "White Goblin Games"
+    ],
+    "designers": ["Matt Leacock"],
+    "artists": ["C. B. Canga", "Tyler Edlin"],
+    "themes": ["Adventure", "Fantasy", "Science Fiction"]
   },
   {
     "id": "ticket-to-ride",
+    "bggId": 14996,
     "bggRating": 7.4,
     "title": "Ticket to Ride",
     "edition": "",
@@ -2539,10 +3312,44 @@
         "title": "Ruttkort",
         "alt": "Ett kort med markerade järnvägsrutter och tio poäng framför tågvagnar på Europakartan."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2005,
+    "publishers": [
+      "Days of Wonder",
+      "ADC Blackfire Entertainment",
+      "Asterion Press",
+      "Boardgame Space",
+      "Compaya.hu: Gamer Café Kft.",
+      "Edge Entertainment",
+      "Enigma (Bergsala Enigma)",
+      "Galápagos Jogos",
+      "Gémklub",
+      "GoKids 玩樂小子",
+      "HaKubia",
+      "Happy Baobab",
+      "Hobby Japan",
+      "Hobby World",
+      "KADABRA",
+      "Kaissa Chess & Games",
+      "KDS Distribuzione",
+      "Korea Boardgames",
+      "Lautapelit.fi",
+      "Lord of Boards",
+      "MEBO Games",
+      "Ponva d.o.o.",
+      "Rebel Sp. z o.o.",
+      "Runadrake",
+      "Smart Ltd",
+      "Well Designed Game"
+    ],
+    "designers": ["Alan R. Moon"],
+    "artists": ["Cyrille Daujean", "Julien Delval", "Fajareka Setiawan"],
+    "themes": ["Trains"]
   },
   {
     "id": "fate-of-the-fellowship",
+    "bggId": 436217,
     "bggRating": 8.3,
     "title": "Fate of the Fellowship",
     "edition": "",
@@ -2617,10 +3424,30 @@
         "title": "Platser och uppdrag",
         "alt": "Ett urval platskort, händelsekort och uppdragskort med kartor och symboler."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": [
+      "Z-Man Games",
+      "Aegir Games",
+      "Black Sea Games",
+      "Galápagos Jogos",
+      "Geekach LLC",
+      "Gémklub",
+      "GoKids 玩樂小子",
+      "Hobby Japan",
+      "Korea Boardgames",
+      "NeoTroy Games",
+      "Rebel Sp. z o.o.",
+      "Regatul Jocurilor"
+    ],
+    "designers": ["Matt Leacock"],
+    "artists": ["Jared Blando", "Cory Godbey"],
+    "themes": ["Fantasy", "Novel-based"]
   },
   {
     "id": "fliptoons",
+    "bggId": 449185,
     "bggRating": 7.3,
     "title": "FlipToons",
     "edition": "",
@@ -2693,10 +3520,27 @@
         "title": "Ask och djurkort",
         "alt": "Fliptoons-asken med tecknade djur ovanpå ett mönster av färgglada karaktärskort."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": [
+      "Thunderworks Games",
+      "Devir",
+      "Geeks N' Orcs",
+      "Gémklub",
+      "Hobby World",
+      "Rawstone",
+      "Rexhry",
+      "Strohmann Games",
+      "Sylex"
+    ],
+    "designers": ["Jordy Adan", "Renato Simões"],
+    "artists": ["Diego Sá"],
+    "themes": ["Animals", "Card Game", "Movies / TV / Radio theme"]
   },
   {
     "id": "azul-mini",
+    "bggId": 230802,
     "bggRating": 7.7,
     "title": "Azul Mini",
     "edition": "Mini",
@@ -2756,10 +3600,17 @@
         "title": "Tygpåse och kakelplattor",
         "alt": "En blå Azul-tygpåse, fabriksbrickor och färgade kakelplattor på ett träbord."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": null,
+    "publishers": ["Next Move Games"],
+    "designers": ["Michael Kiesling"],
+    "artists": ["Chris Quilliams"],
+    "themes": ["Abstract Strategy", "Renaissance"]
   },
   {
     "id": "there-and-back-again",
+    "bggId": 436215,
     "bggRating": 7.6,
     "title": "There and Back Again",
     "edition": "",
@@ -2844,10 +3695,17 @@
         "title": "Bilbo och Smaug",
         "alt": "Närbild av en äventyrskarta med Bilbo, Smaug, handskrivna tal och en inritad svart väg."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": ["Office Dog", "Geekach LLC", "Gémklub", "Rebel Sp. z o.o."],
+    "designers": ["Reiner Knizia"],
+    "artists": ["Lorenzo Colangeli"],
+    "themes": ["Adventure", "Dice", "Fantasy", "Novel-based"]
   },
   {
     "id": "lord-of-the-rings-trick-taking-game",
+    "bggId": 429293,
     "bggRating": 8,
     "title": "Lord of the Rings Trick-Taking Game",
     "edition": "",
@@ -2922,10 +3780,30 @@
         "title": "Karaktärer och kapitel",
         "alt": "Kort med Frodo, Bilbo, Pippin och Gandalf samt ringkort, kapitelkort och lila markörer."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": [
+      "Office Dog",
+      "ADC Blackfire Entertainment",
+      "asmodee",
+      "Bluebird Games",
+      "CMON Global Limited",
+      "Galápagos Jogos",
+      "Gameology (Gameology Romania)",
+      "Geekach LLC",
+      "Gémklub",
+      "Kaissa Chess & Games",
+      "Kutugo",
+      "Rebel Sp. z o.o."
+    ],
+    "designers": ["Bryan Bornmueller"],
+    "artists": ["Elaine Ryan", "Samuel R. Shimota"],
+    "themes": ["Adventure", "Card Game", "Fantasy", "Novel-based"]
   },
   {
     "id": "magical-athleete",
+    "bggId": 454103,
     "bggRating": 7.7,
     "title": "Magical Athlete",
     "edition": "",
@@ -3001,10 +3879,32 @@
         "title": "Karaktärer och tärningar",
         "alt": "Färgglada karaktärspjäser ordnade i rader med sex numrerade tärningar mot mörkblå bakgrund."
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": [
+      "CMYK",
+      "Arclight Games",
+      "asmodee",
+      "Buró",
+      "CrowD Games",
+      "Da Vinci Board Game",
+      "FoxMind Israel",
+      "Galápagos Jogos",
+      "Geekach LLC",
+      "Gémklub",
+      "IELLO",
+      "Korea Boardgames",
+      "MIPL",
+      "Regatul Jocurilor"
+    ],
+    "designers": ["Richard Garfield", "Takashi Ishida"],
+    "artists": ["Angela Kirkwood"],
+    "themes": ["Animals", "Dice", "Humor", "Party Game", "Racing"]
   },
   {
     "id": "goats-and-goblins",
+    "bggId": 446580,
     "bggRating": 7.2,
     "title": "Goats and Goblins",
     "edition": "Kickstarter Edition",
@@ -3121,10 +4021,17 @@
         "alt": "Den som har mest guld när spelet tar slut vinner.",
         "previewSrc": "/images/games/goats-and-goblins/gallery/goatsGoblinsVideo-7-preview.webp"
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": ["B.A. Games"],
+    "designers": ["Sam Stockton"],
+    "artists": ["Liam Peters"],
+    "themes": ["Animals", "Card Game", "Exploration", "Fantasy"]
   },
   {
     "id": "inis",
+    "bggId": 321563,
     "bggRating": 7.8,
     "title": "Inis",
     "edition": "Big Box, Kickstarter Edition",
@@ -3190,10 +4097,17 @@
       { "src": "/images/games/inis/inis-thumb-768.webp", "width": 768 },
       { "src": "/images/games/inis/inis-thumb-896.webp", "width": 896 },
       { "src": "/images/games/inis/inis-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2022,
+    "publishers": ["Matagot", "sternenschimmermeer", "Studio Supernova"],
+    "designers": ["Christian Martinez"],
+    "artists": ["Dimitri Bielak", "Jim FitzPatrick", "Sabrina Tobal"],
+    "themes": ["Card Game", "Mythology"]
   },
   {
     "id": "spirit-island",
+    "bggId": 162886,
     "bggRating": 8.3,
     "title": "Spirit Island",
     "edition": "",
@@ -3268,10 +4182,59 @@
         "src": "/images/games/spirit-island/spiritIsland-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2017,
+    "publishers": [
+      "Greater Than Games, LLC",
+      "999 Games",
+      "Ace Studios",
+      "Arrakis Games",
+      "BoardM Factory",
+      "Engames",
+      "Fabled Nexus",
+      "Fox in the Box",
+      "Games7Days",
+      "Gémklub",
+      "Ghenos Games",
+      "Hobby World",
+      "Intrafin Games",
+      "Lacerta",
+      "One Moment Games",
+      "Pegasus Spiele",
+      "Portal Games",
+      "Rexhry",
+      "Siam Board Games"
+    ],
+    "designers": ["R. Eric Reuss"],
+    "artists": [
+      "Jason Behnke",
+      "Loïc Berger",
+      "Loïc Billiau",
+      "Kat G Birmelin",
+      "Zach Bodenner",
+      "Steffen Brand",
+      "Jennifer Closson",
+      "Cari Corene",
+      "Lucas Durham",
+      "Jade Gordon",
+      "Rocky Hammer",
+      "SaRae Henderson",
+      "Sydni Kruger",
+      "Darrell Louder",
+      "Nolan Nasser",
+      "Jorge Ramos",
+      "Adam Rebottaro",
+      "Moro Rogers",
+      "Graham Sternberg",
+      "Shane Tyree",
+      "Joshua Wright (I)"
+    ],
+    "themes": ["Environmental", "Fantasy", "Mythology", "Territory Building"]
   },
   {
     "id": "nemesis-aftermath",
+    "bggId": 167355,
     "bggRating": 8.2,
     "title": "Nemesis",
     "edition": "Special Edition",
@@ -3352,10 +4315,35 @@
         "src": "/images/games/nemesis-aftermath/nemesis-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2018,
+    "publishers": [
+      "Awaken Realms",
+      "Rebel Sp. z o.o.",
+      "Arclight Games",
+      "asmodee",
+      "Cranio Creations",
+      "Delta Vision Publishing",
+      "Funforge",
+      "Galápagos Jogos",
+      "Geekach LLC",
+      "Hobby World",
+      "Korea Boardgames",
+      "MINDOK"
+    ],
+    "designers": ["Adam Kwapiński"],
+    "artists": [
+      "Piotr Foksowicz",
+      "Patryk Jędraszek",
+      "Ewa Labak",
+      "Andrzej Półtoranos"
+    ],
+    "themes": ["Adventure", "Horror", "Miniatures", "Science Fiction"]
   },
   {
     "id": "an-infamous-traffic-second-edition",
+    "bggId": 475323,
     "bggRating": 8,
     "title": "An Infamous Traffic",
     "edition": "Second Edition",
@@ -3426,10 +4414,22 @@
         "src": "/images/games/an-infamous-traffic-second-edition/traffic-thumb.png",
         "width": 1122
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": ["Buried Giant Studios"],
+    "designers": ["Cole Wehrle"],
+    "themes": [
+      "Economic",
+      "Industry / Manufacturing",
+      "Negotiation",
+      "Political",
+      "Post-Napoleonic"
     ]
   },
   {
     "id": "shug",
+    "bggId": 445698,
     "bggRating": 8.1,
     "title": "SHUG",
     "edition": "Unnecessarily Nice Box, Kickstarter Edition",
@@ -3541,10 +4541,27 @@
       { "src": "/images/games/shug/shug-thumb-768.webp", "width": 768 },
       { "src": "/images/games/shug/shug-thumb-896.webp", "width": 896 },
       { "src": "/images/games/shug/shug-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": [
+      "Wandering Games",
+      "Forjamundo Editora",
+      "GaGa Games",
+      "Geekach LLC",
+      "HABA",
+      "IELLO",
+      "IFROM Games",
+      "Pendragon Game Studio",
+      "Rawstone"
+    ],
+    "designers": ["Luke Dye-Montefiore", "Rufus Dye-Montefiore"],
+    "artists": ["Luke Dye-Montefiore", "Rufus Dye-Montefiore"],
+    "themes": ["Adventure", "Fantasy", "Humor", "Medieval", "Party Game"]
   },
   {
     "id": "battlesticks",
+    "bggId": 468830,
     "bggRating": 8.3,
     "title": "Battlesticks",
     "edition": "Kickstarter Edition",
@@ -3619,10 +4636,15 @@
         "src": "/images/games/battlesticks/battlesticks-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["(Self-Published)"],
+    "themes": ["Bluffing", "Party Game"]
   },
   {
     "id": "re-match-marble-puzzle-fighter",
+    "bggId": 436881,
     "bggRating": 8.2,
     "title": "Re;MATCH",
     "edition": "Super Turbo Edition",
@@ -3770,10 +4792,17 @@
         "src": "/images/games/re-match-marble-puzzle-fighter/reMatch-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Brother Ming Games"],
+    "designers": ["MingYang Lu"],
+    "artists": ["Machi Mile", "PsyOptima"],
+    "themes": ["Fighting", "Puzzle"]
   },
   {
     "id": "roma-xli",
+    "bggId": 457060,
     "bggRating": 6.6,
     "title": "Roma XLI",
     "edition": "Kickstarter Edition",
@@ -3887,10 +4916,23 @@
       { "src": "/images/games/roma-xli/romaXLI-thumb-384.webp", "width": 384 },
       { "src": "/images/games/roma-xli/romaXLI-thumb-768.webp", "width": 768 },
       { "src": "/images/games/roma-xli/romaXLI-thumb.png", "width": 872 }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Facade Games"],
+    "designers": ["Travis Hancock"],
+    "artists": ["A. Giroux"],
+    "themes": [
+      "Ancient",
+      "Deduction",
+      "Murder / Mystery",
+      "Party Game",
+      "Political"
     ]
   },
   {
     "id": "52-duels-fight-with-playing-cards",
+    "bggId": 457611,
     "bggRating": 7.9,
     "title": "52 Duels: Fight with Playing Cards",
     "edition": "",
@@ -3971,10 +5013,17 @@
         "src": "/images/games/52-duels-fight-with-playing-cards/52Duels-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": ["Postmark Games"],
+    "designers": ["Matthew Dunstan", "Rory Muldoon"],
+    "artists": ["Rory Muldoon"],
+    "themes": ["Fantasy", "Fighting", "Print & Play"]
   },
   {
     "id": "grifoni-blades-for-hire",
+    "bggId": 452296,
     "bggRating": 7.9,
     "title": "Grifoni: Blades for Hire",
     "edition": "Mercenary Edition",
@@ -4066,10 +5115,17 @@
         "src": "/images/games/grifoni-blades-for-hire/grifoni-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": ["Ludus Magnus Studio", "Czacha Games"],
+    "designers": ["Vieri Pellegrini"],
+    "artists": ["Simone Murgia"],
+    "themes": ["Negotiation", "Renaissance"]
   },
   {
     "id": "bio-blitz",
+    "bggId": 440937,
     "bggRating": 8.1,
     "title": "Bio Blitz",
     "edition": "",
@@ -4186,10 +5242,17 @@
         "width": 896
       },
       { "src": "/images/games/bio-blitz/bioBlitz-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Barracuda Games"],
+    "designers": ["Matthew Sauder"],
+    "artists": ["Matthew Sauder"],
+    "themes": ["Animals", "Card Game"]
   },
   {
     "id": "high-adventure-treasure-hunt",
+    "bggId": 445875,
     "bggRating": 8,
     "title": "High Adventure: Treasure Hunt",
     "edition": "",
@@ -4265,10 +5328,16 @@
         "src": "/images/games/high-adventure-treasure-hunt/highAdventure-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": ["Aerobellum Games"],
+    "designers": ["Matthew Folger"],
+    "themes": ["Dice", "Exploration", "Print & Play"]
   },
   {
     "id": "rolling-seas",
+    "bggId": 307365,
     "bggRating": 7.4,
     "title": "Rolling Seas",
     "edition": "Kickstarter Edition",
@@ -4369,10 +5438,24 @@
         "src": "/images/games/rolling-seas/rollingSeas-thumb.png",
         "width": 1122
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2019,
+    "publishers": ["GJJ Games", "Nuts! Publishing"],
+    "designers": ["George Jaros"],
+    "artists": ["Lise Flety"],
+    "themes": [
+      "Adventure",
+      "Dice",
+      "Exploration",
+      "Fantasy",
+      "Nautical",
+      "Pirates"
     ]
   },
   {
     "id": "rise-of-the-oak-dell",
+    "bggId": 444335,
     "bggRating": 7,
     "title": "Rise of the Oak Dell",
     "edition": "",
@@ -4447,10 +5530,17 @@
         "src": "/images/games/rise-of-the-oak-dell/oakDell-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": ["Two Acorns Games"],
+    "designers": ["Przemysław Fornal"],
+    "artists": ["Przemysław Fornal", "Roman Kucharski"],
+    "themes": ["Dice", "Print & Play", "Video Game Theme"]
   },
   {
     "id": "avalon-the-riven-veil",
+    "bggId": 402276,
     "bggRating": 8.5,
     "title": "Avalon: The Riven Veil",
     "edition": "Deluxe Edition",
@@ -4575,10 +5665,27 @@
         "src": "/images/games/avalon-the-riven-veil/avalon-thumb.png",
         "width": 1122
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Shadowborne Games"],
+    "designers": ["Jamie Jolly"],
+    "artists": ["Pedro Nuñez", "Aitor Sebastián"],
+    "themes": [
+      "Adventure",
+      "Bluffing",
+      "Exploration",
+      "Fantasy",
+      "Fighting",
+      "Medieval",
+      "Miniatures",
+      "Mythology",
+      "Religious"
     ]
   },
   {
     "id": "decko-pistachio",
+    "bggId": 449146,
     "bggRating": 7.9,
     "title": "DECKO",
     "edition": "",
@@ -4661,10 +5768,17 @@
         "width": 896
       },
       { "src": "/images/games/decko-pistachio/decko-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["GEM Games"],
+    "designers": ["Haakon Gaarder"],
+    "artists": ["Haakon Gaarder"],
+    "themes": ["Card Game"]
   },
   {
     "id": "nemesis-retaliation",
+    "bggId": 381248,
     "bggRating": 8.6,
     "title": "Nemesis: Retaliation",
     "edition": "Special Edition",
@@ -4744,10 +5858,40 @@
         "width": 1122
       }
     ],
-    "expansions": ["The Xyrians Expansion", "Support Squad Expansion"]
+    "expansions": ["The Xyrians Expansion", "Support Squad Expansion"],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": [
+      "Awaken Realms",
+      "Delta Vision Publishing",
+      "Geekach LLC",
+      "MINDOK",
+      "Rebel Sp. z o.o.",
+      "Transludis"
+    ],
+    "designers": ["Adam Kwapiński"],
+    "artists": [
+      "Jakub Dzikowski",
+      "Piotr Foksowicz",
+      "Patryk Jędraszek",
+      "Ewa Labak",
+      "Maciej Laszkiewicz",
+      "Pamela Łuniewska",
+      "Mateusz Michalski",
+      "Piotr Orleański",
+      "Reliah A. Szade"
+    ],
+    "themes": [
+      "Exploration",
+      "Fighting",
+      "Horror",
+      "Miniatures",
+      "Science Fiction"
+    ]
   },
   {
     "id": "gang-wars",
+    "bggId": 469941,
     "bggRating": 9.7,
     "title": "Gang Wars",
     "edition": "Mobster Pledge",
@@ -4844,10 +5988,16 @@
         "width": 896
       },
       { "src": "/images/games/gang-wars/gangWars-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Redzen Games"],
+    "designers": ["David Bernal", "Toni Serradesanferm"],
+    "themes": ["Economic", "Mafia", "Miniatures"]
   },
   {
     "id": "davos",
+    "bggId": 430446,
     "bggRating": 8.7,
     "title": "DAVOS",
     "edition": "",
@@ -4928,10 +6078,15 @@
       { "src": "/images/games/davos/davos-thumb-768.webp", "width": 768 },
       { "src": "/images/games/davos/davos-thumb-896.webp", "width": 896 },
       { "src": "/images/games/davos/davos-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Marty.Games"],
+    "themes": ["Economic", "Political"]
   },
   {
     "id": "hitman-the-board-game",
+    "bggId": 466720,
     "title": "Hitman: The Board Game",
     "edition": "",
     "category": "Övrigt",
@@ -5051,10 +6206,17 @@
         "src": "/images/games/hitman-the-board-game/hitMan-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["MOOD Publishing"],
+    "designers": ["Ole Steiness"],
+    "artists": ["Jacob Møller"],
+    "themes": ["Spies / Secret Agents", "Video Game Theme"]
   },
   {
     "id": "brass-pittsburgh",
+    "bggId": 452264,
     "bggRating": 7.5,
     "title": "Brass: Pittsburgh",
     "edition": "Collector's Edition",
@@ -5135,10 +6297,29 @@
         "src": "/images/games/brass-pittsburgh/brassPittsburgh-thumb.png",
         "width": 1254
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": [
+      "Roxley",
+      "CrowD Games",
+      "Gémklub",
+      "Ghenos Games",
+      "White Goblin Games"
+    ],
+    "designers": ["Gavan Brown", "Martin Wallace"],
+    "artists": [
+      "Lina Cossette",
+      "David Forest",
+      "Damien Mammoliti",
+      "Mr. Cuddington",
+      "James Van Niekerk"
+    ],
+    "themes": ["Economic", "Industry / Manufacturing", "Trains"]
   },
   {
     "id": "the-old-king-s-crown",
+    "bggId": 357873,
     "bggRating": 8,
     "title": "The Old King's Crown",
     "edition": "",
@@ -5220,10 +6401,26 @@
         "src": "/images/games/the-old-king-s-crown/kingsCrown-thumb.png",
         "width": 1086
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": [
+      "Eerie Idol Games",
+      "Delirium Games",
+      "Devil Dice Games",
+      "Fox in the Box",
+      "Galakta",
+      "Ghenos Games",
+      "Kolossal Games",
+      "Spielworxx"
+    ],
+    "designers": ["Pablo Clark"],
+    "artists": ["Pablo Clark"],
+    "themes": ["Card Game", "Fantasy", "Medieval"]
   },
   {
     "id": "b-e-l-o-w-the-asylum",
+    "bggId": 440148,
     "bggRating": 7.9,
     "title": "B.E.L.O.W.: The Asylum",
     "edition": "Standard Edition",
@@ -5360,10 +6557,22 @@
         "src": "/images/games/b-e-l-o-w-the-asylum/below-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": ["Awaken Realms"],
+    "designers": ["Tomáš Holek", "Michał Lach"],
+    "artists": [
+      "Patryk Jędraszek",
+      "Ewa Labak",
+      "Michał Lechowski",
+      "Pamela Łuniewska"
+    ],
+    "themes": ["Exploration", "Fighting", "Horror", "Miniatures"]
   },
   {
     "id": "detectives-vs-criminals",
+    "bggId": 436577,
     "bggRating": 7.6,
     "title": "Detectives vs Criminals",
     "edition": "",
@@ -5459,10 +6668,16 @@
         "src": "/images/games/detectives-vs-criminals/detective-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Dam Things Game Studio"],
+    "designers": ["Luca Maragno"],
+    "themes": ["Adventure"]
   },
   {
     "id": "the-wandmaker-s-apprentice",
+    "bggId": 453307,
     "title": "The Wandmaker's Apprentice",
     "edition": "Ultimate Edition",
     "category": "Övrigt",
@@ -5562,10 +6777,17 @@
         "src": "/images/games/the-wandmaker-s-apprentice/wandmaker-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["SweaterBear Games"],
+    "designers": ["Zoey Mattes", "Casey Mattes"],
+    "artists": ["Amber Kommavongsa"],
+    "themes": ["Fantasy"]
   },
   {
     "id": "andromeda-s-edge-genesis-fully-operational",
+    "bggId": 429653,
     "bggRating": 8.2,
     "title": "Andromeda's Edge",
     "edition": "Fully Operational",
@@ -5661,10 +6883,23 @@
         "src": "/images/games/andromeda-s-edge-genesis-fully-operational/andromeda-thumb.png",
         "width": 1122
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2024,
+    "publishers": ["Cardboard Alchemy"],
+    "designers": ["Luke Laurie", "Maximus Laurie"],
+    "artists": ["Sergio Chaves", "Sandara Tang"],
+    "themes": [
+      "Dice",
+      "Fighting",
+      "Science Fiction",
+      "Space Exploration",
+      "Territory Building"
     ]
   },
   {
     "id": "ascension-15th-anniversary-edition",
+    "bggId": 452493,
     "bggRating": 8.6,
     "title": "Ascension",
     "edition": "15th Anniversary Edition",
@@ -5745,10 +6980,17 @@
       "Dreams & Nightmares",
       "15th Anniversary Promo Pack",
       "Dreamscape"
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Stone Blade Entertainment"],
+    "designers": ["Justin Gary"],
+    "artists": ["Rod Mendez (I)", "Aaron Nakahara", "Jakub Rebelka"],
+    "themes": ["Card Game", "Fantasy"]
   },
   {
     "id": "ascension-legends",
+    "bggId": 423691,
     "bggRating": 8,
     "title": "Ascension Legends",
     "edition": "",
@@ -5833,10 +7075,17 @@
         "src": "/images/games/ascension-legends/ascensionL-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2026,
+    "publishers": ["Stone Blade Entertainment", "Game Harbor"],
+    "designers": ["Justin Gary"],
+    "artists": ["Rod Mendez (I)", "Jakub Rebelka"],
+    "themes": ["Card Game", "Fantasy"]
   },
   {
     "id": "nexus-card-game",
+    "bggId": 440500,
     "bggRating": 8.2,
     "title": "Nexus Card Game",
     "edition": "Founders Edition",
@@ -5919,10 +7168,22 @@
         "width": 896
       },
       { "src": "/images/games/nexus-card-game/nexus-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": ["Redzen Games"],
+    "designers": ["Fran Lopez Diaz"],
+    "artists": [
+      "Caravan Studio",
+      "Polar Engine",
+      "Joshua Raphael",
+      "Edward Chee Kok Seang"
+    ],
+    "themes": ["Card Game", "Fantasy", "Fighting"]
   },
   {
     "id": "tend-hive-cellar",
+    "bggId": 427388,
     "bggRating": 7.9,
     "title": "Tend",
     "edition": "Big Box Edition",
@@ -6055,10 +7316,22 @@
         "width": 896
       },
       { "src": "/images/games/tend-hive-cellar/tend-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2025,
+    "publishers": ["IV Studio", "IFROM Games"],
+    "designers": [
+      "Max Anderson",
+      "Zac Dixon",
+      "Austin Harrison",
+      "Toby Sarnelle"
+    ],
+    "artists": ["Kelly Nakamura"],
+    "themes": ["Animals", "Farming", "Science Fiction"]
   },
   {
     "id": "san-juan",
+    "bggId": 8217,
     "bggRating": 7.2,
     "title": "San Juan",
     "edition": "2004 års utgåva",
@@ -6123,10 +7396,26 @@
       { "src": "/images/games/san-juan/san-juan-thumb-768.webp", "width": 768 },
       { "src": "/images/games/san-juan/san-juan-thumb-896.webp", "width": 896 },
       { "src": "/images/games/san-juan/san-juan-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2004,
+    "publishers": [
+      "alea",
+      "Ravensburger AG",
+      "Broadway Toys LTD",
+      "Devir",
+      "Filosofia Éditions",
+      "Möbius Games",
+      "Rio Grande Games",
+      "Swan Panasia Co., Ltd."
+    ],
+    "designers": ["Andreas Seyfarth"],
+    "artists": ["Franz Vohwinkel"],
+    "themes": ["Card Game", "City Building", "Economic"]
   },
   {
     "id": "annulet",
+    "bggId": 465617,
     "bggRating": 7.8,
     "title": "Annulet",
     "edition": "",
@@ -6206,10 +7495,17 @@
       { "src": "/images/games/annulet/annulet-thumb-768.webp", "width": 768 },
       { "src": "/images/games/annulet/annulet-thumb-896.webp", "width": 896 },
       { "src": "/images/games/annulet/annulet-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": ["Eerie Idol Games", "Galakta"],
+    "designers": ["Pablo Clark"],
+    "artists": ["Pablo Clark"],
+    "themes": ["Card Game", "Fantasy"]
   },
   {
     "id": "brass-birmingham",
+    "bggId": 224517,
     "bggRating": 8.6,
     "title": "Brass: Birmingham",
     "edition": "Collector's Edition",
@@ -6300,10 +7596,53 @@
         "src": "/images/games/brass-birmingham/brassBirmingham-thumb.png",
         "width": 1254
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2018,
+    "publishers": [
+      "Roxley",
+      "Arclight Games",
+      "Board Game Rookie",
+      "BoardM Factory",
+      "CMON Global Limited",
+      "Conclave Editora",
+      "CoolPlay",
+      "CrowD Games",
+      "Dexker Games",
+      "Funforge",
+      "Gémklub",
+      "Ghenos Games",
+      "Giant Roc",
+      "Lanlalen",
+      "Lord of Boards",
+      "Maldito Games",
+      "PHALANX",
+      "Rebel Sp. z o.o.",
+      "TLAMA games",
+      "White Goblin Games"
+    ],
+    "designers": ["Gavan Brown", "Matt Tolman", "Martin Wallace"],
+    "artists": [
+      "Gavan Brown",
+      "Lina Cossette",
+      "David Forest",
+      "Gui Landgraf",
+      "Damien Mammoliti",
+      "Mr. Cuddington",
+      "Matt Tolman"
+    ],
+    "themes": [
+      "Age of Reason",
+      "Economic",
+      "Industry / Manufacturing",
+      "Post-Napoleonic",
+      "Trains",
+      "Transportation"
     ]
   },
   {
     "id": "brass-lancashire",
+    "bggId": 28720,
     "bggRating": 8.2,
     "title": "Brass: Lancashire",
     "edition": "Collector's Edition",
@@ -6404,10 +7743,51 @@
         "src": "/images/games/brass-lancashire/brassLancashire-thumb.png",
         "width": 1254
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2007,
+    "publishers": [
+      "Roxley",
+      "Warfrog Games",
+      "Arclight Games",
+      "BoardM Factory",
+      "Conclave Editora",
+      "CrowD Games",
+      "Dexker Games",
+      "Eagle-Gryphon Games",
+      "FRED Distribution, Inc.",
+      "Funforge",
+      "Ghenos Games",
+      "Giant Roc",
+      "Maldito Games",
+      "Pegasus Spiele",
+      "PHALANX",
+      "Rebel Sp. z o.o.",
+      "Wargames Club Publishing",
+      "White Goblin Games"
+    ],
+    "designers": ["Martin Wallace"],
+    "artists": [
+      "Gavan Brown",
+      "Lina Cossette",
+      "Peter Dennis",
+      "David Forest",
+      "Eckhard Freytag",
+      "Damien Mammoliti",
+      "Mr. Cuddington"
+    ],
+    "themes": [
+      "Age of Reason",
+      "Economic",
+      "Educational",
+      "Industry / Manufacturing",
+      "Post-Napoleonic",
+      "Transportation"
     ]
   },
   {
     "id": "atlanteum",
+    "bggId": 478321,
     "title": "Atlanteum",
     "edition": "",
     "category": "Övrigt",
@@ -6501,10 +7881,17 @@
         "width": 896
       },
       { "src": "/images/games/atlanteum/atlanteum-thumb.png", "width": 1122 }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": ["Bad Comet", "DSV Games"],
+    "designers": ["Jaewoo Bang", "Gunho Kim"],
+    "artists": ["Sophia Kang"],
+    "themes": ["Ancient", "Card Game", "Exploration", "Fantasy"]
   },
   {
     "id": "kelp-shark-vs-octopus",
+    "bggId": 374595,
     "title": "Kelp: Shark vs Octopus",
     "edition": "Deluxe Edition",
     "category": "Övrigt",
@@ -6598,10 +7985,23 @@
         "src": "/images/games/kelp-shark-vs-octopus/kelp-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2024,
+    "publishers": [
+      "Wonderbow Games",
+      "Delirium Games",
+      "Galakta",
+      "Galápagos Jogos",
+      "Ігромаг"
+    ],
+    "designers": ["Carl Robinson"],
+    "artists": ["Weberson Santiago"],
+    "themes": ["Animals", "Bluffing", "Card Game", "Dice", "Environmental"]
   },
   {
     "id": "unstable-unicorns-control",
+    "bggId": 234190,
     "title": "Unstable Unicorns: Control",
     "edition": "Kickstarter Exclusive (2nd Edition)",
     "category": "Övrigt",
@@ -6672,10 +8072,29 @@
         "src": "/images/games/unstable-unicorns-control/unicorns-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2017,
+    "publishers": [
+      "Breaking Games",
+      "(Self-Published)",
+      "ADC Blackfire Entertainment",
+      "asmodee",
+      "Geekach LLC",
+      "Gémklub",
+      "Hobby World",
+      "MIPL",
+      "Rebel Sp. z o.o.",
+      "TeeTurtle",
+      "Unstable Games"
+    ],
+    "designers": ["Ramy Badie"],
+    "artists": ["Ramy Badie"],
+    "themes": ["Card Game", "Humor", "Party Game"]
   },
   {
     "id": "here-to-slay-dungeons-molten-overgrown",
+    "bggId": 466261,
     "title": "Here to Slay DUNGEONS: Molten | Overgrown",
     "edition": "Deluxe Edition",
     "category": "Övrigt",
@@ -6782,10 +8201,16 @@
         "src": "/images/games/here-to-slay-dungeons-molten-overgrown/slayDungeonsMolten-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": ["Unstable Games"],
+    "designers": ["Ramy Badie"],
+    "themes": ["Adventure", "Exploration"]
   },
   {
     "id": "here-to-slay-dungeons-submerged-deep-freeze",
+    "bggId": 466265,
     "title": "Here to Slay DUNGEONS: Submerged | Deep Freeze",
     "edition": "Deluxe Edition",
     "category": "Övrigt",
@@ -6896,10 +8321,16 @@
         "src": "/images/games/here-to-slay-dungeons-submerged-deep-freeze/slayDungeonsSub-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": ["Unstable Games"],
+    "designers": ["Ramy Badie"],
+    "themes": ["Adventure", "Exploration"]
   },
   {
     "id": "here-to-slay",
+    "bggId": 299252,
     "title": "Here to Slay",
     "edition": "Kickstarter Exclusive",
     "category": "Övrigt",
@@ -6987,10 +8418,27 @@
         "src": "/images/games/here-to-slay/hereToSlay-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2020,
+    "publishers": [
+      "TeeTurtle",
+      "Unstable Games",
+      "ADC Blackfire Entertainment",
+      "Geekach LLC",
+      "Ludicus Games",
+      "MIPL",
+      "Nabu Studio",
+      "Rebel Sp. z o.o.",
+      "Reflexshop"
+    ],
+    "designers": ["Ramy Badie"],
+    "artists": ["Ramy Badie"],
+    "themes": ["Animals", "Card Game", "Dice", "Fantasy", "Fighting"]
   },
   {
     "id": "the-curious-little-bookshop",
+    "bggId": 476961,
     "title": "The Curious Little Bookshop",
     "edition": "Deluxe Edition",
     "category": "Övrigt",
@@ -7065,10 +8513,16 @@
         "src": "/images/games/the-curious-little-bookshop/bookShop-thumb.png",
         "width": 1122
       }
-    ]
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": ["Ordinary Magic", "TeeTurtle", "Unstable Games"],
+    "designers": ["Marceline Leiman"],
+    "themes": ["Book", "Card Game", "Fantasy"]
   },
   {
     "id": "lifted-spirits",
+    "bggId": 479700,
     "title": "Lifted Spirits",
     "edition": "Deluxe Edition",
     "category": "Övrigt",
@@ -7135,6 +8589,18 @@
         "src": "/images/games/lifted-spirits/liftedSpirits-thumb.png",
         "width": 1122
       }
+    ],
+    "bggMetadata": true,
+    "publishedYear": 2027,
+    "publishers": ["Ordinary Magic", "TeeTurtle"],
+    "designers": ["Marceline Leiman"],
+    "themes": [
+      "Card Game",
+      "Fantasy",
+      "Mythology",
+      "Science Fiction",
+      "Transportation",
+      "Travel"
     ]
   }
 ]
