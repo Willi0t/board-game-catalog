@@ -64,13 +64,19 @@ function Library({
 }: {
   collections: ReturnType<typeof useCollections>;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { favorites, toggleFavorite } = useFavorites();
   const picker = useGamePicker();
   const [aiIds, setAiIds] = useState<string[] | null>(null);
 
   const library = collections.collection?.games ?? games;
-  const catalog = useCatalog(library, favorites, picker.matchedGames, aiIds);
+  const catalog = useCatalog(
+    library,
+    favorites,
+    picker.matchedGames,
+    aiIds,
+    language,
+  );
   const clearAi = () => setAiIds(null);
   const recommend = (ids: string[]) => {
     const valid = [...new Set(ids)].filter((id) =>
@@ -82,16 +88,20 @@ function Library({
     picker.close();
   };
   const isMobile = useMediaQuery('(max-width: 900px)');
-  // Phones open the details only on request; fetch them once the page is idle.
+  // Phones open the details only on request; fetch them, with the game
+  // descriptions in the current language, once the page is idle.
   useEffect(() => {
-    const prefetch = () => void loadDetailViews();
+    const prefetch = () =>
+      void loadDetailViews().then(({ loadDescriptions }) =>
+        loadDescriptions(language),
+      );
     if (document.readyState === 'complete') {
       const timer = setTimeout(prefetch, 1000);
       return () => clearTimeout(timer);
     }
     window.addEventListener('load', prefetch, { once: true });
     return () => window.removeEventListener('load', prefetch);
-  }, []);
+  }, [language]);
   const { mobilePanel, detailDrawer, imageModal, tab, setTab, showGameInfo } =
     useGamePanels(catalog.selectedGame?.id ?? null, isMobile);
   const libraryRef = useRef<HTMLElement>(null);

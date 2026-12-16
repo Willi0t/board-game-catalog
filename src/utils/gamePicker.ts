@@ -1,4 +1,4 @@
-import { swedish, type Translate } from '../i18n/translations';
+import { englishTexts, type Translate } from '../i18n/translations';
 import type { GameSummary } from '../types/game';
 
 import {
@@ -133,7 +133,7 @@ export interface PickerSuggestion {
 export function suggestPickerChanges(
   games: readonly GameSummary[],
   criteria: PickerCriteria,
-  t: Translate = swedish.t,
+  t: Translate = englishTexts.t,
   mode: PickerMode = 'advanced',
   offerUpcoming = true,
 ): PickerSuggestion[] {
@@ -283,7 +283,7 @@ export interface PickerConflict {
 export function findPickerConflicts(
   criteria: PickerCriteria,
   counts: PickerOptionCounts,
-  { t, tagLabel } = { ...swedish, tagLabel: (tag: string) => tag },
+  { t, tagLabel } = { ...englishTexts, tagLabel: (tag: string) => tag },
 ): PickerConflict[] {
   if (criteria.players == null) return [];
   const conflicts: PickerConflict[] = [];

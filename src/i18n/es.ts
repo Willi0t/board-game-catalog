@@ -1,4 +1,5 @@
 export const messages = {
+  documentTitle: 'Spelhyllan · La colección de juegos de mesa de William',
   guideResultNote:
     'Juegos que coinciden con tus elecciones: {0}. Los filtros de la guía sustituyen a los filtros habituales de la biblioteca.',
   pause: 'Pausar',

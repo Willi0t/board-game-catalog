@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { GameSummary } from '../../types/game';
 import {
+  byLabel,
   gameTypeOptions,
   mechanicOptions,
 } from '../../constants/catalogOptions';
@@ -62,7 +63,7 @@ export default function GamePicker({
   openerRef,
   fallbackRef,
 }: GamePickerProps) {
-  const { t, tagLabel } = useLanguage();
+  const { t, tagLabel, language } = useLanguage();
   // Every game in a BGG collection is owned, so upcoming games do not apply.
   const ownedCollection = useOwnedCollection();
   const steps = [t('group'), t('playStyle'), t('preferences')];
@@ -177,7 +178,7 @@ export default function GamePicker({
   const typeField = (
     <PickerChoices
       legend={t('typeQuestion')}
-      options={gameTypeOptions}
+      options={byLabel(gameTypeOptions, tagLabel, language)}
       selected={criteria.gameTypes}
       counts={counts.gameTypes}
       onChange={(gameTypes) => update({ gameTypes })}
@@ -381,7 +382,7 @@ export default function GamePicker({
                     <>
                       <PickerChoices
                         legend={t('mechanicQuestion')}
-                        options={mechanicOptions}
+                        options={byLabel(mechanicOptions, tagLabel, language)}
                         selected={criteria.mechanics}
                         counts={counts.mechanics}
                         onChange={(mechanics) => update({ mechanics })}

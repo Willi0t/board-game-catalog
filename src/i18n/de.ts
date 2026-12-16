@@ -1,4 +1,5 @@
 export const messages = {
+  documentTitle: 'Spelhyllan · Williams Brettspielsammlung',
   guideResultNote:
     'Zu deiner Auswahl passen {0} Spiele. Die Filter des Assistenten ersetzen die üblichen Bibliotheksfilter.',
   pause: 'Pausieren',

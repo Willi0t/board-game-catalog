@@ -3,6 +3,7 @@ import Icon from '../Icon/Icon';
 
 import styles from './CatalogToolbar.module.css';
 import {
+  byLabel,
   mechanicOptions,
   gameTypeOptions,
   playerOptions,
@@ -40,7 +41,7 @@ export default function CatalogToolbar({
   onPlayersChange,
   onDurationChange,
 }: CatalogToolbarProps) {
-  const { t, tagLabel } = useLanguage();
+  const { t, tagLabel, language } = useLanguage();
   // Every game in a BGG collection is owned, so availability does not filter.
   const ownedCollection = useOwnedCollection();
   return (
@@ -91,7 +92,7 @@ export default function CatalogToolbar({
           onChange={(event) => onMechanicChange(event.target.value)}
         >
           <option value="">{t('allMechanics')}</option>
-          {mechanicOptions.map((tag) => (
+          {byLabel(mechanicOptions, tagLabel, language).map((tag) => (
             <option key={tag} value={tag}>
               {tagLabel(tag)}
             </option>
@@ -103,7 +104,7 @@ export default function CatalogToolbar({
           onChange={(event) => onGameTypeChange(event.target.value)}
         >
           <option value="">{t('allTypes')}</option>
-          {gameTypeOptions.map((tag) => (
+          {byLabel(gameTypeOptions, tagLabel, language).map((tag) => (
             <option key={tag} value={tag}>
               {tagLabel(tag)}
             </option>

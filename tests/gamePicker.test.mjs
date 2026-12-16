@@ -474,7 +474,7 @@ test('conflicting selected options are reported by step without clearing or muta
     conflicts.map((c) => c.step),
     [0, 1, 1, 2],
   );
-  assert(conflicts.some((c) => c.label.includes('Medel')));
+  assert(conflicts.some((c) => c.label.includes('Medium')));
   assert(conflicts.some((c) => c.label.includes('Deckbuilding')));
   assert.equal(JSON.stringify([selected, optionPool]), before);
   const valid = countPickerOptions(
@@ -649,8 +649,8 @@ test('multiple interaction choices becoming zero are retained and reported indep
     conflicts.map((conflict) => conflict.step),
     [1, 1],
   );
-  assert(conflicts[0].label.includes('Medel'));
-  assert(conflicts[1].label.includes('Hög'));
+  assert(conflicts[0].label.includes('Medium'));
+  assert(conflicts[1].label.includes('High'));
   assert.equal(JSON.stringify(selected), before);
   assert.equal(
     matchPickerGames(

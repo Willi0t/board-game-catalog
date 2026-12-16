@@ -1,4 +1,5 @@
 export const messages = {
+  documentTitle: 'Spelhyllan · Williams samling',
   guideResultNote:
     '{0} spel matchar dina val. Guidens resultat visas i katalogen.',
   pause: 'Pausa',

@@ -51,6 +51,7 @@ import {
   withGamesChosen,
   withOnlyGamesChosen,
 } from '../../utils/catalogSelection';
+import { loadDescriptions } from '../../utils/localizedDescription';
 import styles from './PrintCatalog.module.css';
 
 type BggResponse = {
@@ -369,6 +370,8 @@ export default function PrintCatalog({
     let active = true;
     void (async () => {
       try {
+        // Pages show the source text until a translation has loaded.
+        await loadDescriptions(language);
         await imagesReady(content);
         if (active && content.current) window.print();
       } finally {
@@ -378,7 +381,7 @@ export default function PrintCatalog({
     return () => {
       active = false;
     };
-  }, [printing]);
+  }, [printing, language]);
 
   const completeWithBgg = async () => {
     const controller = new AbortController();

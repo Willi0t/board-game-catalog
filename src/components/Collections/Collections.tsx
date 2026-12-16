@@ -259,6 +259,7 @@ function Editor({
     source?.bggOnly !== undefined ? source.games : games,
     { query: query.trim(), sort: 'name' },
     tagSearchText,
+    language,
   );
   const url = collectionShareUrl(
     { name, bggOnly: source?.bggOnly, games: source?.games ?? [] },
