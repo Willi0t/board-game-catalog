@@ -2,6 +2,7 @@ import type { MessageSpec } from '../i18n/translations';
 import type { Game } from '../types/game';
 import type { Collection } from './collections';
 import { deriveBggTags } from '../constants/bggTagMap';
+import { isCoverTheme, type CoverTheme } from './coverTheme';
 
 export type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
     Pick<
@@ -29,7 +30,13 @@ export type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
       | 'playerInteraction'
       | 'expansions'
     >
-  >;
+  > & {
+    /**
+     * Colours worked out from the BGG thumbnail; null when it gave none and
+     * missing when it could not be loaded.
+     */
+    coverTheme?: CoverTheme | null;
+  };
 export type FetchOwnedGames = (
   username: string,
   signal: AbortSignal,
@@ -43,7 +50,83 @@ function list(local?: string[], remote?: string[]) {
   return local?.some((value) => value.trim()) ? local : remote;
 }
 
-function resolveGame(remote: OwnedGame, local?: Game): Game {
+/** Colours of games whose cover gives none, as before cover colours existed. */
+export const defaultColors: CoverTheme = { accent: '#725e65', tint: '#eeeae6' };
+
+type CatalogColors = Pick<Game, 'accent' | 'tint' | 'cover'>;
+
+/**
+ * Accent and tint for a game that shows a BGG cover. A catalog game without
+ * its own cover keeps its colours, as it does in the catalog; otherwise the
+ * colours come from the BGG cover, or are the defaults when it gave none.
+ */
+export function bggCoverColors(
+  cover: string | undefined,
+  theme: CoverTheme | null | undefined,
+  match?: CatalogColors,
+): Pick<Game, 'accent' | 'tint' | 'coverThemeSource'> {
+  const source = cover ? { coverThemeSource: cover } : {};
+  if (match && !match.cover?.trim())
+    return { accent: match.accent, tint: match.tint, ...source };
+  if (theme === undefined || !cover) return { ...defaultColors };
+  return { ...(isCoverTheme(theme) ? theme : defaultColors), ...source };
+}
+
+/** Imported games whose BGG cover has not been analysed yet. */
+export function needsCoverTheme(game: Game) {
+  return (
+    game.id.startsWith('bgg-') &&
+    !!game.cover?.startsWith('https://') &&
+    game.coverThemeSource !== game.cover
+  );
+}
+
+// The catalog game for each BGG id, unless several catalog games share it.
+function catalogMatches<T extends { bggId?: number }>(catalog: T[]) {
+  const unique = new Map<number, T | null>();
+  for (const game of catalog) {
+    const id = game.bggId;
+    if (id) unique.set(id, unique.has(id) ? null : game);
+  }
+  return unique;
+}
+
+/**
+ * Adds cover colours from newly fetched details to imported games saved
+ * without them. Games whose cover could not be analysed stay as they are.
+ */
+export function withCoverThemes(
+  games: Game[],
+  details: OwnedGame[],
+  catalog: (CatalogColors & Pick<Game, 'bggId'>)[],
+): Game[] {
+  const byId = new Map(details.map((game) => [game.bggId, game]));
+  const matches = catalogMatches(catalog);
+  return games.map((game) => {
+    const detail = game.bggId ? byId.get(game.bggId) : undefined;
+    if (
+      !needsCoverTheme(game) ||
+      !detail ||
+      detail.cover !== game.cover ||
+      detail.coverTheme === undefined
+    )
+      return game;
+    return {
+      ...game,
+      ...bggCoverColors(
+        game.cover,
+        detail.coverTheme,
+        matches.get(detail.bggId) ?? undefined,
+      ),
+    };
+  });
+}
+
+function resolveGame(
+  remote: OwnedGame,
+  local?: Game,
+  match?: CatalogColors,
+): Game {
   const cover = text(local?.cover, remote.cover) || text(remote.hero);
   const ownHero = text(local?.hero, remote.hero);
   const hero = ownHero || text(remote.cover);
@@ -58,9 +141,13 @@ function resolveGame(remote: OwnedGame, local?: Game): Game {
   const mechanics = list(local?.mechanics, bggTags.mechanics) ?? [];
   const otherMechanics =
     mechanics === local?.mechanics ? [] : bggTags.otherMechanics;
+  // The colours belong to the cover that is shown: the catalog's own, or
+  // BGG's when the game is not in the catalog or only BGG data is used.
+  const colors = local
+    ? { accent: local.accent, tint: local.tint }
+    : bggCoverColors(cover, remote.coverTheme, match);
   return {
-    accent: '#725e65',
-    tint: '#eeeae6',
+    ...colors,
     metadataStatus: 'bgg',
     ...local,
     id: local?.id ?? 'bgg-' + remote.bggId,
@@ -114,19 +201,15 @@ export function prepareOwnedCollection(
   catalog: Game[],
   bggOnly = false,
 ): { collection: Collection; games: Game[] } {
-  const unique = new Map<number, Game | null>();
-  if (!bggOnly)
-    for (const game of catalog) {
-      const id = game.bggId;
-      if (id) unique.set(id, unique.has(id) ? null : game);
-    }
+  const unique = catalogMatches(catalog);
   const byId = new Map<number, OwnedGame>();
   for (const game of owned)
     if (Number.isSafeInteger(game.bggId) && game.bggId > 0)
       byId.set(game.bggId, game);
-  const games = Array.from(byId.values(), (remote) =>
-    resolveGame(remote, unique.get(remote.bggId) ?? undefined),
-  );
+  const games = Array.from(byId.values(), (remote) => {
+    const match = unique.get(remote.bggId) ?? undefined;
+    return resolveGame(remote, bggOnly ? undefined : match, match);
+  });
   return {
     collection: {
       name,

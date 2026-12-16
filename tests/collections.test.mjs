@@ -96,7 +96,12 @@ test('collections saved or shared with a BGG badge still open', (t) => {
   });
 });
 
-const { prepareOwnedCollection } = await load('src/utils/ownedGames.ts');
+const {
+  prepareOwnedCollection,
+  withCoverThemes,
+  needsCoverTheme,
+  defaultColors,
+} = await load('src/utils/ownedGames.ts');
 const { default: games } = await import('../src/games.json', {
   with: { type: 'json' },
 });
@@ -419,4 +424,116 @@ test('suggestions never include upcoming games when they do not apply', () => {
         ({ changes }) => !changes.includeUpcoming,
       ),
     );
+});
+
+test('BGG cover colours apply only where the BGG cover is shown', () => {
+  const local = games.find((game) => game.id === 'spirit-island');
+  const blue = { accent: '#1d4f8f', tint: '#e4ecf6' };
+  const red = { accent: '#9c2f2f', tint: '#f6e4e4' };
+  const bggCover = 'https://cf.geekdo-images.com/spirit.jpg';
+  const remote = {
+    bggId: local.bggId,
+    title: local.title,
+    cover: bggCover,
+    coverTheme: blue,
+  };
+  const external = {
+    bggId: 999999,
+    title: 'Elsewhere',
+    cover: 'https://cf.geekdo-images.com/elsewhere.jpg',
+    coverTheme: red,
+  };
+  // Catalog games keep their own colours, which belong to their own cover.
+  const [kept, other] = prepareOwnedCollection(
+    'Test',
+    [remote, external],
+    games,
+  ).games;
+  assert.equal(kept.cover, local.cover);
+  assert.deepEqual([kept.accent, kept.tint], [local.accent, local.tint]);
+  assert.equal(kept.coverThemeSource, undefined);
+  assert.deepEqual([other.accent, other.tint], [red.accent, red.tint]);
+  assert.equal(other.coverThemeSource, external.cover);
+
+  // With BGG data only the BGG cover is shown, so its colours are used, while
+  // a catalog game without its own cover keeps its colours.
+  const [bggOnly] = prepareOwnedCollection('Test', [remote], games, true).games;
+  assert.equal(bggOnly.cover, bggCover);
+  assert.deepEqual([bggOnly.accent, bggOnly.tint], [blue.accent, blue.tint]);
+  const coverless = { ...local, cover: undefined };
+  const [ownColors] = prepareOwnedCollection(
+    'Test',
+    [remote],
+    [coverless],
+    true,
+  ).games;
+  assert.deepEqual(
+    [ownColors.accent, ownColors.tint],
+    [local.accent, local.tint],
+  );
+});
+
+test('covers that give no colours keep the defaults, and each cover is analysed once', () => {
+  const remote = (coverTheme, bggId = 999999) => ({
+    bggId,
+    title: 'Elsewhere',
+    cover: `https://cf.geekdo-images.com/${bggId}.jpg`,
+    ...(coverTheme === undefined ? {} : { coverTheme }),
+  });
+  const colors = (game) => ({ accent: game.accent, tint: game.tint });
+  const [none, failed, foreign] = prepareOwnedCollection(
+    'Test',
+    [
+      remote(null),
+      remote(undefined, 999998),
+      remote({ accent: 'red' }, 999997),
+    ],
+    games,
+  ).games;
+  for (const game of [none, failed, foreign])
+    assert.deepEqual(colors(game), defaultColors);
+  // A cover without colours is not analysed again; one that failed to load is.
+  assert(!needsCoverTheme(none));
+  assert(needsCoverTheme(failed));
+
+  // Imports saved before cover colours existed get them from new details.
+  const saved = {
+    ...failed,
+    accent: defaultColors.accent,
+    tint: defaultColors.tint,
+  };
+  const theme = { accent: '#1d4f8f', tint: '#e4ecf6' };
+  const local = games.find((game) => game.id === 'burgundy');
+  const [updated, unchanged, kept] = withCoverThemes(
+    [saved, { ...saved, bggId: 999996, id: 'bgg-999996' }, local],
+    [
+      { ...remote(theme, 999998) },
+      { ...remote(undefined, 999996), cover: saved.cover },
+      {
+        ...remote(theme, local.bggId),
+        cover: 'https://cf.geekdo-images.com/b.jpg',
+      },
+    ],
+    games,
+  );
+  assert.deepEqual(colors(updated), theme);
+  assert.equal(updated.coverThemeSource, saved.cover);
+  assert(!needsCoverTheme(updated));
+  // Still unavailable: defaults, tried again later.
+  assert.deepEqual(colors(unchanged), defaultColors);
+  assert(needsCoverTheme(unchanged));
+  // Catalog games and their colours are never overwritten.
+  assert.equal(kept, local);
+  // Details for another cover than the saved one are not applied.
+  const [stale] = withCoverThemes(
+    [saved],
+    [
+      {
+        ...remote(theme, 999998),
+        cover: 'https://cf.geekdo-images.com/new.jpg',
+      },
+    ],
+    games,
+  );
+  assert.equal(stale, saved);
 });
