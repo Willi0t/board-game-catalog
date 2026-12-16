@@ -171,7 +171,7 @@ export default function Collections({
             onClick={() => open('')}
           >
             <Icon name="reset" />
-            <span>{t('resetCollection', ownerTitle)}</span>
+            <span>{t('resetCollection')}</span>
           </button>
         </div>
       )}

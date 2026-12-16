@@ -312,7 +312,7 @@ export const messages = {
   printCatalog: 'Skriv ut katalog',
   addCollection: 'Lägg till egen samling',
   ownerCollection: 'Williams samling',
-  resetCollection: 'Återställ till {0}',
+  resetCollection: 'Återställ till standard',
   age: 'Ålder',
   resetFilters: 'Återställ filter',
   emptyGameInfo: 'Ändra eller rensa filtren för att visa spelinformation.',
