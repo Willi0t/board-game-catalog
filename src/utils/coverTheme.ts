@@ -125,6 +125,28 @@ export function themeFromPixels(
   return { accent, tint };
 }
 
+/**
+ * The colour, or a darker shade of the same hue when text in `text` would
+ * have less than `minimum` contrast on it.
+ */
+export function withContrast(
+  background: string,
+  text = '#ffffff',
+  minimum = 4.5,
+): string {
+  const channels = /^#[0-9a-f]{6}$/i.test(background)
+    ? (background.slice(1).match(/../g) ?? []).map((v) => parseInt(v, 16))
+    : [];
+  if (channels.length !== 3 || contrast(background, text) >= minimum)
+    return background;
+  const [h, s, l] = toHsl([channels[0], channels[1], channels[2]]);
+  for (let lightness = l - 0.01; lightness > 0; lightness -= 0.01) {
+    const shade = hexFromHsl(h, s, lightness);
+    if (contrast(shade, text) >= minimum) return shade;
+  }
+  return '#000000';
+}
+
 const hex = /^#[0-9a-f]{6}$/;
 
 export function isCoverTheme(value: unknown): value is CoverTheme {

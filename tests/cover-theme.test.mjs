@@ -14,6 +14,7 @@ import {
 import {
   themeFromPixels as sharedTheme,
   isCoverTheme,
+  withContrast,
 } from '../src/utils/coverTheme.ts';
 import { mergeCatalog } from '../scripts/import-catalog.mjs';
 import source from './fixtures/catalog-source.json' with { type: 'json' };
@@ -169,4 +170,30 @@ test('saved cover colours pass through theme resolution and catalog re-import fo
     (game) => game.id === 'terraforming',
   );
   assert.deepEqual(mod.exports.resolveGameColors(reimported), before);
+});
+
+test('the white print initial has at least 4.5:1 on every game colour', async () => {
+  const source = buildSync({
+    entryPoints: ['src/constants/placeholderThemes.ts'],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+  }).outputFiles[0].text;
+  const { resolveGameColors } = await import(
+    `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`
+  );
+  for (const game of games) {
+    const { accent } = resolveGameColors(game);
+    const initial = withContrast(accent);
+    assert(contrast('#ffffff', initial) >= 4.5, game.id);
+    // Dark enough accents are used as they are.
+    if (contrast('#ffffff', accent) >= 4.5) assert.equal(initial, accent);
+  }
+  // Light accents keep their hue and only get darker.
+  const light = withContrast('#e0c080');
+  assert.notEqual(light, '#e0c080');
+  assert(contrast('#ffffff', light) >= 4.5);
+  assert.equal(withContrast('#ffffff'), '#757575');
+  assert.equal(withContrast('not a colour'), 'not a colour');
 });

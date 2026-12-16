@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { Game } from '../../types/game';
 import { resolveGameColors } from '../../constants/placeholderThemes';
+import { withContrast } from '../../utils/coverTheme';
 import BggRating from '../BggRating/BggRating';
 import GameFacts from '../GameFacts/GameFacts';
 import factsStyles from '../GameFacts/GameFacts.module.css';
@@ -585,11 +586,20 @@ export function PrintCard({
     .join(', ');
   const [sourceBefore, sourceAfter] = t('catalogBggSource').split('{0}');
   const pageLabel = new Intl.NumberFormat(locale).format(page);
+  const { accent } = resolveGameColors(game);
+  // The white initial needs 4.5:1 on its background; light accents get a
+  // darker shade of their own hue there.
+  const initial = withContrast(accent);
   return (
     <article
       id={`print-game-${game.id}`}
       className={`${styles.sheet} ${styles.card}`}
-      style={{ '--accent': resolveGameColors(game).accent } as CSSProperties}
+      style={
+        {
+          '--accent': accent,
+          ...(initial === accent ? {} : { '--initial-background': initial }),
+        } as CSSProperties
+      }
     >
       <DetailBanner game={game} />
       <header className={styles.cardHeader}>
