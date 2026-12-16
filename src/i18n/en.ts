@@ -189,6 +189,10 @@ export const messages = {
   conflictingChoices: 'Some choices no longer match',
   weightHelp:
     'Select one or more levels. Leave all unchecked for “Any”. Games with unknown complexity only match when no complexity filter is applied.',
+  weightHelpSimple: 'Choose one or more levels, or none to see every game.',
+  weightLowShort: 'Low',
+  weightMediumShort: 'Medium',
+  weightHighShort: 'High',
   playerError: 'Choose the number of players using the quick choices.',
   pickForMe: 'Pick for me',
   pleaseWait: 'Please wait…',

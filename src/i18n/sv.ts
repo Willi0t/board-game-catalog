@@ -190,6 +190,11 @@ export const messages = {
   conflictingChoices: 'Vissa val matchar inte längre',
   weightHelp:
     'Välj en eller flera nivåer. Inga val betyder ”Spelar ingen roll”. Spel med okänd svårighetsgrad visas när ingen nivå är vald.',
+  weightHelpSimple:
+    'Välj en eller flera nivåer, eller låt bli för att se alla.',
+  weightLowShort: 'Låg',
+  weightMediumShort: 'Medel',
+  weightHighShort: 'Hög',
   playerError: 'Använd snabbvalen för att ange hur många som ska spela.',
   pickForMe: 'Välj åt mig',
   pleaseWait: 'Vänta …',

@@ -16,6 +16,15 @@ export const getWeightLabels = (t: Translate): Record<WeightLevel, string> => ({
   high: t('weightHigh'),
 });
 
+/** Level names without the weight ranges, for simple mode. */
+export const getShortWeightLabels = (
+  t: Translate,
+): Record<WeightLevel, string> => ({
+  low: t('weightLowShort'),
+  medium: t('weightMediumShort'),
+  high: t('weightHighShort'),
+});
+
 export function weightLevel(weight: number | null): WeightLevel | undefined {
   if (weight == null) return undefined;
   if (weight >= 1 && weight < 2) return 'low';

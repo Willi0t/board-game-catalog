@@ -195,6 +195,11 @@ export const messages = {
   conflictingChoices: 'Certains choix ne donnent plus de résultats',
   weightHelp:
     'Sélectionnez un ou plusieurs niveaux. Sans sélection, tous conviennent. Les jeux de complexité inconnue ne correspondent que sans filtre de complexité.',
+  weightHelpSimple:
+    'Choisissez un ou plusieurs niveaux, ou aucun pour voir tous les jeux.',
+  weightLowShort: 'Faible',
+  weightMediumShort: 'Moyenne',
+  weightHighShort: 'Élevée',
   playerError: 'Indiquez le nombre de joueurs à l’aide des choix rapides.',
   pickForMe: 'Choisir pour moi',
   pleaseWait: 'Patientez…',

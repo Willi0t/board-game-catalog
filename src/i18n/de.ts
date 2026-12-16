@@ -196,6 +196,11 @@ export const messages = {
   conflictingChoices: 'Einige Optionen liefern keine Treffer mehr',
   weightHelp:
     'Wähle eine oder mehrere Stufen. Ohne Auswahl gilt „Beliebig“. Spiele mit unbekannter Komplexität passen nur ohne Komplexitätsfilter.',
+  weightHelpSimple:
+    'Wähle eine oder mehrere Stufen oder keine, um alle Spiele zu sehen.',
+  weightLowShort: 'Niedrig',
+  weightMediumShort: 'Mittel',
+  weightHighShort: 'Hoch',
   playerError: 'Wähle die Spielerzahl über die Schnellauswahl.',
   pickForMe: 'Für mich auswählen',
   pleaseWait: 'Bitte warten …',

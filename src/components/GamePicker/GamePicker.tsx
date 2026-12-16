@@ -22,6 +22,7 @@ import {
   interactionOptions,
   pickerPlayerOptions,
   getWeightLabels,
+  getShortWeightLabels,
   toSimplePickerCriteria,
   type PickerCriteria,
   type PickerMode,
@@ -166,9 +167,9 @@ export default function GamePicker({
   const difficultyField = (
     <PickerLevelChoices
       legend={t('difficultyQuestion')}
-      description={t('weightHelp')}
+      description={simple ? t('weightHelpSimple') : t('weightHelp')}
       options={weightOptions}
-      labels={getWeightLabels(t)}
+      labels={simple ? getShortWeightLabels(t) : getWeightLabels(t)}
       selected={criteria.weightLevels}
       counts={counts.weightLevels}
       onChange={(weightLevels) => update({ weightLevels })}

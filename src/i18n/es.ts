@@ -195,6 +195,11 @@ export const messages = {
   conflictingChoices: 'Algunas elecciones ya no coinciden',
   weightHelp:
     'Elige uno o más niveles. Sin selección, vale cualquiera. Los juegos de dificultad desconocida solo coinciden sin filtro de dificultad.',
+  weightHelpSimple:
+    'Elige uno o varios niveles, o ninguno para ver todos los juegos.',
+  weightLowShort: 'Baja',
+  weightMediumShort: 'Media',
+  weightHighShort: 'Alta',
   playerError: 'Elige el número de jugadores con la selección rápida.',
   pickForMe: 'Elige por mí',
   pleaseWait: 'Espera…',
