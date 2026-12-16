@@ -214,3 +214,20 @@ test('imports saved before heroFromCover existed still fill the banner', () => {
   assert.equal(view.games[0].heroFromCover, true);
   assert.equal(view.games[1].heroFromCover, undefined);
 });
+
+test('local best player count wins over the BGG poll and fills in when missing', () => {
+  const withLocal = games.find((game) => game.id === 'burgundy');
+  const withoutLocal = games.find((game) => game.bestWith === null);
+  const {
+    games: [kept, filled],
+  } = prepareOwnedCollection(
+    'Test',
+    [
+      { bggId: withLocal.bggId, title: withLocal.title, bestWith: '4' },
+      { bggId: withoutLocal.bggId, title: withoutLocal.title, bestWith: '3' },
+    ],
+    games,
+  );
+  assert.equal(kept.bestWith, '2–3');
+  assert.equal(filled.bestWith, '3');
+});

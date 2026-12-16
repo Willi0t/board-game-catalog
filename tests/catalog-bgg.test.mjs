@@ -227,3 +227,60 @@ test('the public badge is available before a BGG request', async () => {
   const unconfigured = await handleCatalogBgg(request, {});
   assert.deepEqual(await unconfigured.json(), { badge: null });
 });
+
+test('best player count follows the BGG community poll', async (t) => {
+  const { handleCatalogBgg, MIN_BEST_WITH_VOTES } =
+    await import('../netlify/functions/catalog-bgg.mjs');
+  const row = (players, best, recommended, not) =>
+    `<results numplayers="${players}"><result value="Best" numvotes="${best}"/><result value="Recommended" numvotes="${recommended}"/><result value="Not Recommended" numvotes="${not}"/></results>`;
+  const item = (id, min, max, voters, rows) =>
+    `<item id="${id}"><name type="primary" value="Game ${id}"/><minplayers value="${min}"/><maxplayers value="${max}"/><poll name="suggested_playerage" totalvotes="40"><results><result value="10" numvotes="40"/></results></poll><poll name="suggested_numplayers" totalvotes="${voters}">${rows.join('')}</poll></item>`;
+  const xml = `<items>${[
+    item(1, 2, 5, 50, [
+      row(2, 2, 20, 28),
+      row(3, 10, 30, 10),
+      row(4, 40, 9, 1),
+      row(5, 12, 25, 13),
+      row('5+', 1, 4, 45),
+    ]),
+    item(2, 1, 4, 30, [
+      row(1, 0, 5, 25),
+      row(2, 18, 10, 2),
+      row(3, 20, 8, 2),
+      row(4, 6, 14, 10),
+    ]),
+    item(3, 2, 4, MIN_BEST_WITH_VOTES - 1, [row(2, 9, 0, 0), row(3, 9, 0, 0)]),
+    item(4, 2, 4, 60, [
+      row(2, 5, 20, 35),
+      row(3, 40, 15, 5),
+      row(4, 25, 30, 5),
+      row('4+', 50, 5, 5),
+    ]),
+    item(5, 2, 2, 12, [row(2, 12, 0, 0)]),
+    item(6, 1, 4, 20, [
+      row(1, 12, 5, 3),
+      row(2, 5, 10, 5),
+      row(3, 11, 6, 3),
+      row(4, 2, 8, 10),
+    ]),
+    item(7, 2, 4, 40, [row(2, 10, 20, 10), row(3, 15, 15, 10)]),
+  ].join('')}</items>`;
+  t.mock.method(globalThis, 'fetch', async () => new Response(xml));
+  const reply = await handleCatalogBgg(
+    new Request('https://example.test/api/catalog-bgg?ids=1,2,3,4,5,6,7'),
+    { BGG_API_TOKEN: 'fixture', BGG_BADGE_URL: 'https://example.test/badge' },
+  );
+  const { games } = await reply.json();
+  assert.deepEqual(
+    games.map((game) => [game.bggId, game.bestWith]),
+    [
+      [1, '4'],
+      [2, '2–3'],
+      [3, undefined],
+      [4, '3'],
+      [5, '2'],
+      [6, '1, 3'],
+      [7, undefined],
+    ],
+  );
+});

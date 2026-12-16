@@ -19,6 +19,7 @@ type CatalogFacts = Pick<
   Game,
   | 'playersMin'
   | 'playersMax'
+  | 'bestWith'
   | 'minutes'
   | 'weight'
   | 'bggRating'
@@ -38,6 +39,7 @@ export function getPrintFacts(game: Game, bgg?: BggGame): CatalogFacts {
   return {
     playersMin: game.playersMin ?? bgg?.playersMin ?? null,
     playersMax: game.playersMax ?? bgg?.playersMax ?? null,
+    bestWith: game.bestWith ?? bgg?.bestWith ?? null,
     minutes: game.minutes ?? bgg?.minutes ?? null,
     weight: game.weight ?? bgg?.weight ?? null,
     bggRating: game.bggRating ?? bgg?.bggRating,
@@ -61,6 +63,7 @@ export function needsBgg(game: Game) {
     [
       game.playersMin,
       game.playersMax,
+      game.bestWith,
       game.minutes,
       game.weight,
       game.bggRating,

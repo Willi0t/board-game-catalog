@@ -10,8 +10,12 @@ const parser = new XMLParser({
   ignoreAttributes: false,
   parseTagValue: false,
   processEntities: true,
-  isArray: (name) => name === 'item' || name === 'name' || name === 'link',
+  // Repeated elements stay arrays even when BGG returns only one of them.
+  isArray: (name) =>
+    ['item', 'name', 'link', 'poll', 'results', 'result'].includes(name),
 });
+// Fewer community votes than this leave "best with" unknown.
+export const MIN_BEST_WITH_VOTES = 10;
 const catalog = new Map(games.map((game) => [game.id, game]));
 
 class BggResponseError extends Error {
@@ -100,8 +104,48 @@ function linkedNames(item, type) {
   return names?.length ? names : undefined;
 }
 
+// Player counts where "Best" outvotes both "Recommended" and "Not Recommended",
+// formatted like the catalog: "4", "2–3" or "1, 3".
+export function bestWith(item, playersMin, playersMax) {
+  const poll = item.poll?.find(
+    (entry) => entry['@_name'] === 'suggested_numplayers',
+  );
+  if (!poll) return undefined;
+  let voters = Number(poll['@_totalvotes']) || 0;
+  const best = [];
+  for (const results of poll.results ?? []) {
+    const votes = Object.fromEntries(
+      (results.result ?? []).map((result) => [
+        result['@_value'],
+        Number(result['@_numvotes']) || 0,
+      ]),
+    );
+    const { Best = 0, Recommended = 0, 'Not Recommended': not = 0 } = votes;
+    voters = Math.max(voters, Best + Recommended + not);
+    // "N+" means more players than the box lists, so it is never a count to show.
+    const count = results['@_numplayers'];
+    if (!/^[1-9]\d*$/.test(count ?? '')) continue;
+    const players = Number(count);
+    if (playersMin && players < playersMin) continue;
+    if (playersMax && players > playersMax) continue;
+    if (Best > Recommended && Best > not) best.push(players);
+  }
+  if (voters < MIN_BEST_WITH_VOTES || !best.length) return undefined;
+  const ranges = [];
+  for (const players of best.sort((a, b) => a - b)) {
+    const last = ranges.at(-1);
+    if (last && players === last[1] + 1) last[1] = players;
+    else ranges.push([players, players]);
+  }
+  return ranges
+    .map(([first, last]) => (first === last ? `${first}` : `${first}–${last}`))
+    .join(', ');
+}
+
 function metadata(item) {
   const rating = item.statistics?.ratings;
+  const playersMin = positive(item.minplayers);
+  const playersMax = positive(item.maxplayers);
   return {
     publishedYear: positive(item.yearpublished),
     publishers: linkedNames(item, 'boardgamepublisher'),
@@ -109,8 +153,9 @@ function metadata(item) {
     artists: linkedNames(item, 'boardgameartist'),
     themes: linkedNames(item, 'boardgamecategory'),
     mechanics: linkedNames(item, 'boardgamemechanic'),
-    playersMin: positive(item.minplayers),
-    playersMax: positive(item.maxplayers),
+    playersMin,
+    playersMax,
+    bestWith: bestWith(item, playersMin, playersMax),
     minutes: positive(item.playingtime),
     weight: positive(rating?.averageweight),
     bggRating: positive(rating?.average),
