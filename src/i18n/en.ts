@@ -279,6 +279,7 @@ export const messages = {
     'No games in the selection lack details that BGG can fill in.',
   catalogPreview: 'Preview',
   catalogBack: 'Back',
+  catalogPageCount: '{0} pages',
   catalogTitle: 'Board game catalog',
   catalogDate: 'Date',
   catalogGames: 'Games',

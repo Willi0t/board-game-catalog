@@ -292,6 +292,7 @@ export const messages = {
     'Keinem Spiel in der Auswahl fehlen Angaben, die BGG ergänzen kann.',
   catalogPreview: 'Vorschau',
   catalogBack: 'Zurück',
+  catalogPageCount: '{0} Seiten',
   catalogTitle: 'Brettspielkatalog',
   catalogDate: 'Datum',
   catalogGames: 'Spiele',

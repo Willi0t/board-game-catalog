@@ -217,6 +217,7 @@ export default function PrintCatalog({
   }));
   // Cover and statistics each occupy one page in addition to the index.
   const firstGamePage = indexPageCount(entries.length) + 3;
+  const pageCount = firstGamePage - 1 + entries.length;
   const pending = selected.filter(
     (game) =>
       !imported &&
@@ -242,7 +243,7 @@ export default function PrintCatalog({
     else startTitle.current?.focus({ preventScroll: true });
   }, [view, dialog.ref]);
 
-  // Print once the catalog's images are in.
+  // The pages are rendered for printing first; print once their images are in.
   useEffect(() => {
     if (!printing) return;
     let active = true;
@@ -551,15 +552,16 @@ export default function PrintCatalog({
         <div className={styles.previewBar}>
           <button type="button" onClick={back}>
             <Icon name="arrow" size={16} className={styles.backIcon} />
-            {t('catalogBack')}
+            <span className={styles.backLabel}>{t('catalogBack')}</span>
           </button>
           <h2 id={previewTitleId} ref={previewTitle} tabIndex={-1}>
             {t('catalogTitle')}
+            <span>{t('catalogPageCount', numbers.format(pageCount))}</span>
           </h2>
           {printButton(styles.primary)}
         </div>
       )}
-      {
+      {(view === 'preview' || printing) && (
         <div
           ref={content}
           className={`${styles.document} ${
@@ -577,7 +579,7 @@ export default function PrintCatalog({
             />
           ))}
         </div>
-      }
+      )}
     </dialog>,
     document.body,
   );

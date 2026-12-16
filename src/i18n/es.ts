@@ -291,6 +291,7 @@ export const messages = {
     'A ningún juego de la selección le faltan datos que BGG pueda completar.',
   catalogPreview: 'Vista previa',
   catalogBack: 'Volver',
+  catalogPageCount: '{0} páginas',
   catalogTitle: 'Catálogo de juegos de mesa',
   catalogDate: 'Fecha',
   catalogGames: 'Juegos',

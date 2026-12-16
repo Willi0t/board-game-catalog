@@ -294,6 +294,7 @@ export const messages = {
     'Aucun jeu de la sélection ne manque d’informations que BGG peut compléter.',
   catalogPreview: 'Aperçu',
   catalogBack: 'Retour',
+  catalogPageCount: '{0} pages',
   catalogTitle: 'Catalogue de jeux de société',
   catalogDate: 'Date',
   catalogGames: 'Jeux',

@@ -282,6 +282,7 @@ export const messages = {
     'Inga spel i urvalet saknar uppgifter som BGG kan fylla i.',
   catalogPreview: 'Förhandsvisa',
   catalogBack: 'Tillbaka',
+  catalogPageCount: '{0} sidor',
   catalogTitle: 'Brädspelskatalog',
   catalogDate: 'Datum',
   catalogGames: 'Spel',
