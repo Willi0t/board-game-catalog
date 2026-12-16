@@ -23,7 +23,8 @@ export default function useCatalog(
   games: readonly GameSummary[],
   favorites: readonly string[],
   pickerGames: GameSummary[] | null,
-  recommendationIds: readonly string[] | null = null,
+  recommendationIds: readonly string[] | null,
+  locale: string,
 ) {
   const [filters, setFilters] = useState(initialFilters);
   const [sort, setSort] = useState<string>(defaultCatalogSort);
@@ -34,7 +35,12 @@ export default function useCatalog(
         return game ? [game] : [];
       })
     : (pickerGames ??
-      filterGames(games, { ...filters, favorites, sort }, tagSearchText));
+      filterGames(
+        games,
+        { ...filters, favorites, sort },
+        tagSearchText,
+        locale,
+      ));
   const selectedGame = resolveSelectedGame(visibleGames, selectedGameId);
   const resolvedGameId = selectedGame?.id ?? null;
   // Persist the automatic fallback without invoking any manual-selection behavior.

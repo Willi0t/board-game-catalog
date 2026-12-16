@@ -19,6 +19,7 @@ import useFavorites from './hooks/useFavorites';
 import type { LibraryView } from './utils/filterGames';
 import useCatalog from './hooks/useCatalog';
 import useGamePicker from './hooks/useGamePicker';
+import { OwnedCollectionContext } from './hooks/useOwnedCollection';
 import useGamePanels from './hooks/useGamePanels';
 import useMediaQuery from './hooks/useMediaQuery';
 import GameInfoPanel from './components/GameInfoPanel/GameInfoPanel';
@@ -48,7 +49,14 @@ const GamePickerResult = lazy(
 
 export default function App() {
   const collections = useCollections(games, fetchOwned);
-  return <Library key={collections.revision} collections={collections} />;
+  // In a BGG collection every game is owned, so availability is hidden.
+  return (
+    <OwnedCollectionContext
+      value={collections.collection?.bggOnly !== undefined}
+    >
+      <Library key={collections.revision} collections={collections} />
+    </OwnedCollectionContext>
+  );
 }
 
 function Library({
@@ -56,13 +64,19 @@ function Library({
 }: {
   collections: ReturnType<typeof useCollections>;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { favorites, toggleFavorite } = useFavorites();
   const picker = useGamePicker();
   const [aiIds, setAiIds] = useState<string[] | null>(null);
 
   const library = collections.collection?.games ?? games;
-  const catalog = useCatalog(library, favorites, picker.matchedGames, aiIds);
+  const catalog = useCatalog(
+    library,
+    favorites,
+    picker.matchedGames,
+    aiIds,
+    language,
+  );
   const clearAi = () => setAiIds(null);
   const recommend = (ids: string[]) => {
     const valid = [...new Set(ids)].filter((id) =>
@@ -74,16 +88,20 @@ function Library({
     picker.close();
   };
   const isMobile = useMediaQuery('(max-width: 900px)');
-  // Phones open the details only on request; fetch them once the page is idle.
+  // Phones open the details only on request; fetch them, with the game
+  // descriptions in the current language, once the page is idle.
   useEffect(() => {
-    const prefetch = () => void loadDetailViews();
+    const prefetch = () =>
+      void loadDetailViews().then(({ loadDescriptions }) =>
+        loadDescriptions(language),
+      );
     if (document.readyState === 'complete') {
       const timer = setTimeout(prefetch, 1000);
       return () => clearTimeout(timer);
     }
     window.addEventListener('load', prefetch, { once: true });
     return () => window.removeEventListener('load', prefetch);
-  }, []);
+  }, [language]);
   const { mobilePanel, detailDrawer, imageModal, tab, setTab, showGameInfo } =
     useGamePanels(catalog.selectedGame?.id ?? null, isMobile);
   const libraryRef = useRef<HTMLElement>(null);
@@ -187,6 +205,7 @@ function Library({
                   <GamePickerResult
                     games={library}
                     criteria={picker.appliedCriteria}
+                    mode={picker.appliedMode ?? 'advanced'}
                     count={catalog.visibleGames.length}
                     onEdit={picker.open}
                     onClear={picker.clearResults}
@@ -261,6 +280,7 @@ function Library({
         <Suspense fallback={null}>
           <PrintCatalog
             collection={collections.collection}
+            collectionKey={collections.active}
             games={games}
             visibleGames={catalog.visibleGames}
             openerRef={printOpener}
@@ -280,10 +300,11 @@ function Library({
             onClose={picker.close}
             criteria={picker.criteria}
             onCriteriaChange={picker.setCriteria}
-            onApply={(matches) => {
+            onApply={(matches, mode) => {
               clearAi();
-              picker.apply(matches);
+              picker.apply(matches, mode);
             }}
+            initialMode={picker.initialMode}
             onRecommend={recommend}
             openerRef={picker.openerRef}
             fallbackRef={libraryRef}

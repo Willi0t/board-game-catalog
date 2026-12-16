@@ -12,49 +12,362 @@
   background: #28211cb3;
 }
 
-.toolbar {
+/* The dialog is outside the app, so it sets the accent of its own controls.
+   Each game page sets its own accent for the printed pages. */
+.printRoot {
+  --accent: #57432e;
+}
+
+/* The slim, translucent bar above the preview. */
+.previewBar {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #fff;
-  border-bottom: 1px solid #dcd3c6;
-  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #fbfaf8c4;
+  border-bottom: 1px solid #dcd3c680;
+  backdrop-filter: blur(10px);
 }
 
-.controls {
+.previewBar h2 {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 8px;
+  margin: 0;
+  font:
+    600 0.95rem / 1.3 Manrope,
+    sans-serif;
+  text-align: center;
 }
 
-.controls label {
-  display: flex;
+.previewBar h2 span {
+  color: #6f6259;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.previewBar button {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  align-items: center;
-}
-
-.controls :is(button, select) {
+  min-height: 40px;
+  padding: 6px 12px;
   border: 1px solid #d8cdbf;
-  border-radius: 5px;
-  background: #fff;
+  border-radius: 8px;
+  background: #fffc;
   color: #322923;
-  padding: 6px 9px;
+  font-weight: 600;
 }
 
-.controls .primary {
-  margin-inline-start: auto;
+.previewBar button:first-child {
+  justify-self: start;
+}
+
+.previewBar .primary {
+  justify-self: end;
+  border-color: #57432e;
   background: #57432e;
   color: #fff;
 }
 
-.controls button:disabled {
+.previewBar button:focus-visible {
+  outline: 2px solid #57432e;
+  outline-offset: 2px;
+}
+
+.backIcon {
+  transform: scaleX(-1);
+}
+
+.printRoot [aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* The start page's image: the catalog's cover page, scaled down. */
+.coverBanner {
+  display: grid;
+  place-items: center;
+  padding: 18px 0;
+  background:
+    radial-gradient(circle at 50% 40%, #fffaf3 0, #e9e3da 70%), #e9e3da;
+}
+
+.coverThumbnail {
+  inline-size: 38mm;
+  overflow: hidden;
+  border-radius: 2px;
+  background: black;
+  box-shadow:
+    0 1px 2px #28211c26,
+    0 10px 28px #28211c33;
+}
+
+.coverThumbnail > section {
+  margin: 0;
+}
+
+.coverThumbnail > img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* The thumbnail is centred, with a quiet button to customise it below. */
+.coverStart {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  inline-size: 100%;
+  padding-inline: 56px;
+}
+
+.coverActions {
+  display: grid;
+  justify-items: center;
+  max-width: 260px;
+  text-align: center;
+}
+
+/* Small to the eye, but with a target of at least 44 by 44 pixels. */
+.coverActions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  margin-block-end: -10px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5b524b;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #5b524b66;
+  text-underline-offset: 3px;
+}
+
+.coverActions button:hover:not(:disabled) {
+  color: #2e2925;
+  text-decoration-color: currentColor;
+}
+
+.coverActions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.coverActions button:disabled {
   opacity: 0.55;
 }
 
-.status {
-  margin: 8px 0 0;
-  font-size: 0.85rem;
+.coverActions p {
+  margin: 10px 0 0;
+  color: #665f5a;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* How many games the catalog holds, and the way to choose them. */
+.scope {
+  margin-block-end: 16px;
+}
+
+.scope h3 {
+  margin: 0 0 8px;
+  color: #5c494e;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.scopeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid #cfc1c8;
+  border-radius: 8px;
+  background: #fff9;
+}
+
+.scopeRow p {
+  margin: 0;
+  color: #353539;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scopeRow button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid #cbc4c1;
+  border-radius: 8px;
+  background: white;
+  color: #353539;
+  font-weight: 600;
+}
+
+.scopeRow button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.scopeRow button:disabled {
+  opacity: 0.55;
+}
+
+.noneChosen {
+  margin: 10px 0 0;
+  color: #8a3b2b;
+  font-size: 13px;
+  text-align: center;
+}
+
+.bggBox {
+  margin-block-end: 22px;
+  padding: 14px 16px;
+  border: 1px solid #ded5d1;
+  border-radius: 10px;
+  background: #fffc;
+}
+
+.bggHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 6px;
+}
+
+.bggHeading h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #25252a;
+}
+
+.bggBox p {
+  font-size: 13px;
+}
+
+.bggBox .bggPending {
+  margin-block-start: 8px;
+  color: #353539;
+  font-weight: 600;
+}
+
+.bggProgress {
+  display: block;
+  inline-size: 100%;
+  block-size: 6px;
+  margin-block-start: 10px;
+  accent-color: var(--accent);
+}
+
+.bggActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+
+.bggActions button {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid #cbc4c1;
+  border-radius: 8px;
+  background: white;
+  color: #353539;
+  font-weight: 600;
+}
+
+.bggActions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bggActions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.bggBox .status {
+  margin-block-start: 10px;
+  color: #4b4441;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.bggBox .status[role='alert'] {
+  color: #943646;
+}
+
+.startActions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media screen {
+  /* Rendered only to print from the start page. */
+  .printOnly {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .previewBar {
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  .previewBar h2 {
+    font-size: 0.8rem;
+  }
+
+  .previewBar h2 span {
+    font-size: 0.75rem;
+  }
+
+  .previewBar button {
+    min-height: 36px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .previewBar h2 {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .startActions {
+    grid-template-columns: 1fr;
+  }
+
+  /* Only the arrow shows; the label is still read out. */
+  .backLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .document {
@@ -82,108 +395,6 @@
   text-transform: uppercase;
 }
 
-.cover {
-  aspect-ratio: 174 / 265;
-  --row-height: 25.862cqw;
-  --mosaic-gap: 1.437cqw;
-  background: white;
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.coverMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  margin-block-end: 14px;
-}
-
-.mosaicSpace {
-  flex: 1;
-  min-block-size: 0;
-  container-type: size;
-}
-
-.mosaic {
-  /* The final visible row has no gap after it. */
-  --row-step: calc(var(--row-height) + var(--mosaic-gap));
-  --visible-rows: round(
-    down,
-    (100cqh + var(--mosaic-gap)) / var(--row-step),
-    1
-  );
-  max-block-size: max(
-    0px,
-    calc(
-      round(down, 100cqh + var(--mosaic-gap), var(--row-step)) -
-        var(--mosaic-gap)
-    )
-  );
-  overflow: clip;
-  display: grid;
-  align-content: start;
-  grid-auto-rows: var(--row-height);
-  gap: var(--mosaic-gap);
-}
-
-.mosaicRow {
-  display: flex;
-  min-inline-size: 0;
-}
-
-.mosaicRow .mosaicTile {
-  --tile-ratio: 0.78;
-  flex: var(--tile-ratio) 1 0px;
-  min-inline-size: 0;
-  overflow: hidden;
-  border-radius: 1.4mm;
-  --image-box-height: 100%;
-  --image-height: 100%;
-  --image-fit: cover;
-  --image-corner-radius: 0;
-}
-
-.mosaicRow .mosaicBanner {
-  --tile-ratio: 2.85;
-}
-
-.mosaicRow > .mosaicTile + .mosaicTile {
-  margin-inline-start: var(--mosaic-gap);
-}
-
-.mosaicEdge {
-  /* Use covers from the first row that cannot fit on this page. */
-  --edge-fraction: 0.2;
-  --show-edge: max(0, calc(1 - abs(var(--visible-rows) - var(--source-row))));
-  position: relative;
-  flex: 0 1 0px;
-  flex: calc(0.78 * var(--edge-fraction) * var(--show-edge)) 1 0px;
-  margin-inline-start: calc(var(--mosaic-gap) * var(--show-edge));
-  overflow: hidden;
-}
-
-.mosaicEdge[data-side='left'] {
-  order: -1;
-  margin-inline: 0 calc(var(--mosaic-gap) * var(--show-edge));
-}
-
-.mosaicEdge > .mosaicTile {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: calc(100% / var(--edge-fraction));
-}
-
-.mosaicEdge[data-side='left'] > .mosaicTile {
-  inset-inline: auto 0;
-}
-
-.mosaicTile > [data-image-kind] {
-  block-size: 100%;
-}
-
 .bannerFrame {
   position: relative;
   overflow: hidden;
@@ -191,10 +402,6 @@
   --image-fit: cover;
   --image-corner-radius: 12px;
   background: #f3f1ed;
-}
-
-.bannerFrame[data-cover-fallback='true'] {
-  --image-fit: contain;
 }
 
 .logo {
@@ -432,7 +639,8 @@
   margin: 2px 6px 0 0;
   padding: 2px 6px;
   border-radius: 2px;
-  background: #84958b;
+  /* The game's accent; light accents set a darker --initial-background. */
+  background: var(--initial-background, var(--accent, #84958b));
   color: #fff;
   font-size: 2.8em;
   line-height: 1;
@@ -470,37 +678,45 @@
 }
 
 @media print {
-  html:has(body > .catalog[open]),
-  body:has(> .catalog[open]) {
+  html:has(body > .printRoot[open]),
+  body:has(> .printRoot[open]) {
     background: white !important;
     overflow: visible !important;
   }
 
-  body:has(> .catalog[open]) {
+  body:has(> .printRoot[open]) {
     position: static !important;
     width: auto !important;
     padding: 0 !important;
   }
 
-  body:has(> .catalog[open]) > :not(.catalog),
-  .toolbar,
-  .catalog::backdrop {
+  body:has(> .printRoot[open]) > :not(.printRoot),
+  .previewBar,
+  .screenOnly,
+  .printRoot::backdrop {
     display: none !important;
   }
 
-  .catalog {
+  /* Outweighs the start page's dialog style when printing from there. */
+  dialog.printRoot[open] {
     position: static;
     inset: auto;
     display: block;
     overflow: visible;
     box-sizing: border-box;
-    width: 100%;
+    /* While printing the dialog is in the page's flow (see PrintCatalog).
+       As a modal dialog it was as wide as the page area in whole pixels,
+       and the pages keep that width. */
+    width: round(down, 210mm - 2 * 18mm, 1px);
     max-width: none;
     height: auto;
     max-height: none;
     margin: 0;
+    padding: 0;
+    border: 0;
     border-radius: 0;
     background: white;
+    box-shadow: none;
     color: #211d18;
   }
 
@@ -526,16 +742,10 @@
     margin-block-end: 4mm;
   }
 
-  .cover {
-    /* A4 height less the top and bottom @page margins. */
-    block-size: calc(297mm - 2 * 16mm - 1px);
-    break-inside: avoid;
-  }
-
-  .mosaicSpace {
-    --row-height: 45mm;
-    /* Use whole CSS pixels so PDF export snaps both directions equally. */
-    --mosaic-gap: 9px; /* About 2.4 mm on A4. */
+  /* The covers' pages have no margins, which changes what 1vw is on paper.
+     This is 1vw of the other pages. */
+  .playerColumns {
+    gap: clamp(2px, (210mm - 2 * 18mm) / 100, 9px);
   }
 
   .index thead {
@@ -586,20 +796,6 @@
     font-size: 11pt;
   }
 }
-.coverMeta,
-.controls select {
-  overflow-wrap: anywhere;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.bggAction {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .bggBadge {
   display: inline-flex;
   align-items: center;

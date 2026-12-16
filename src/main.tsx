@@ -11,12 +11,12 @@ if (!rootElement) {
   throw new Error('Root element was not found.');
 }
 
-// Load a saved non-Swedish language first, so Swedish text never flashes.
+// Load a saved language other than English first, so English never flashes.
 const language = storedLanguage();
 void loadLanguage(language)
   .then(
     () => language,
-    (): Language => 'sv',
+    (): Language => 'en',
   )
   .then((initialLanguage) =>
     createRoot(rootElement).render(

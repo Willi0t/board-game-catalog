@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   parseFragment,
   readSaved,
@@ -9,7 +9,9 @@ import {
 } from '../utils/collections';
 import { fetchDetails, ImportError } from '../utils/fetchOwned';
 import {
+  needsCoverTheme,
   prepareOwnedCollection,
+  withCoverThemes,
   type FetchOwnedGames,
 } from '../utils/ownedGames';
 import type { MessageSpec, Notice } from '../i18n/translations';
@@ -108,7 +110,57 @@ export default function useCollections(
       });
     return () => controller.abort();
   }, [shared, games]);
-  const current = shared ?? saved.find((item) => item.id === active);
+  // Imports saved before cover colours existed get them once, quietly, the
+  // next time they are opened. Covers that fail keep the default colours.
+  const savedCurrent = shared
+    ? undefined
+    : saved.find((item) => item.id === active);
+  const coverThemesTried = useRef(new Set<string>());
+  useEffect(() => {
+    const imported = savedCurrent?.importedGames;
+    const tried = coverThemesTried.current;
+    if (!savedCurrent || !imported || tried.has(active)) return;
+    const ids = imported
+      .filter(needsCoverTheme)
+      .flatMap((game) => (game.bggId ? [game.bggId] : []));
+    if (!ids.length) return;
+    tried.add(active);
+    let done = false;
+    const controller = new AbortController();
+    fetchDetails(ids, controller.signal, () => {})
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        done = true;
+        const items = readSaved().map((item) =>
+          item.id === savedCurrent.id && item.importedGames
+            ? {
+                ...item,
+                importedGames: withCoverThemes(
+                  item.importedGames,
+                  result.games,
+                  savedCurrent.bggOnly ? games : [],
+                ),
+              }
+            : item,
+        );
+        localStorage.setItem(storageKey, JSON.stringify(items));
+        setState((prev) =>
+          prev.active === savedCurrent.id && !prev.shared
+            ? { ...prev, saved: items }
+            : prev,
+        );
+      })
+      .catch(() => {
+        // Tried again the next time the collection is opened.
+        done = true;
+      });
+    return () => {
+      controller.abort();
+      // Interrupted: try again when the effect runs next.
+      if (!done) tried.delete(active);
+    };
+  }, [active, savedCurrent, games]);
+  const current = shared ?? savedCurrent;
   const collection = current ? resolveCollection(current, games) : null;
   const loadingShared =
     !state.sharedFailed &&

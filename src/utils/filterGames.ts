@@ -32,17 +32,19 @@ export default function filterGames(
     availability = 'all',
   }: GameFilters = {},
   translatedTag?: (tag: string) => string,
+  /** The language whose alphabetical order sorts titles. */
+  locale?: string,
 ) {
-  const search = query.toLocaleLowerCase('sv');
+  const search = query.toLowerCase();
   const filtered = games.filter(
     (game) =>
       (libraryView === 'all' || favorites.includes(game.id)) &&
       (`${game.title} ${game.edition} ${game.category} ${game.mechanics.join(' ')} ${game.gameTypes.join(' ')}`
-        .toLocaleLowerCase('sv')
+        .toLowerCase()
         .includes(search) ||
         (translatedTag &&
           [...game.mechanics, ...game.gameTypes].some((tag) =>
-            translatedTag(tag).toLocaleLowerCase('sv').includes(search),
+            translatedTag(tag).toLowerCase().includes(search),
           ))) &&
       (!players ||
         (game.playersMin != null &&
@@ -61,7 +63,7 @@ export default function filterGames(
   if (sort === 'bggRating')
     filtered.sort((a, b) => (b.bggRating ?? 0) - (a.bggRating ?? 0));
   if (sort === 'name')
-    filtered.sort((a, b) => a.title.localeCompare(b.title, 'sv'));
+    filtered.sort((a, b) => a.title.localeCompare(b.title, locale));
   if (sort === 'time')
     filtered.sort((a, b) => {
       if (a.minutes == null) return b.minutes == null ? 0 : 1;

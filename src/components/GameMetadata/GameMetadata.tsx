@@ -16,7 +16,8 @@ export default function GameMetadata({
       {showStatus && <GameStatus game={game} />}
       {(
         [
-          [t('mechanic'), game.mechanics],
+          // BGG mechanics without a catalog tag follow, under their own names.
+          [t('mechanic'), [...game.mechanics, ...(game.otherMechanics ?? [])]],
           [t('gameType'), game.gameTypes],
         ] as const
       ).map(

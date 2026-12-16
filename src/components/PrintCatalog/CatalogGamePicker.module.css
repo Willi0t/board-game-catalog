@@ -1,0 +1,132 @@
+/* The print dialog's view for choosing the catalog's games. */
+.dialog {
+  height: min(760px, calc(100dvh - 28px));
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 8px;
+}
+
+.bar h2 {
+  margin: 0;
+  font:
+    650 1.15rem / 1.3 Manrope,
+    sans-serif;
+}
+
+.done {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #57432e;
+  color: white;
+  font-weight: 650;
+}
+
+.tools {
+  display: grid;
+  gap: 8px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid #e2dbd2;
+}
+
+.tools > label {
+  padding-block-end: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-inline: 18px;
+}
+
+.actions button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #d6cec5;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.actions button:disabled {
+  opacity: 0.55;
+}
+
+.counter {
+  margin: 0;
+  padding-inline: 18px;
+  color: #5b524b;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 10px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+/* Rows out of view are not laid out until they scroll in. */
+.list li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+
+.list label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.list label:hover {
+  background: #efe9e1;
+}
+
+.list input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #57432e;
+}
+
+.done:focus-visible,
+.actions button:focus-visible,
+.list input:focus-visible {
+  outline: 2px solid var(--accent, #57432e);
+  outline-offset: 2px;
+}
+
+/* Phones get the whole screen for the list. */
+@media (max-width: 600px) {
+  .dialog {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+}

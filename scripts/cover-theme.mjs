@@ -3,118 +3,24 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { format, resolveConfig } from 'prettier';
+import {
+  contrast,
+  themeFromPixels as pickTheme,
+} from '../src/utils/coverTheme.ts';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 
-function toHsl([red, green, blue]) {
-  const [r, g, b] = [red, green, blue].map((v) => v / 255);
-  const max = Math.max(r, g, b),
-    min = Math.min(r, g, b);
-  const delta = max - min,
-    lightness = (max + min) / 2;
-  let hue = 0;
-  if (delta) {
-    if (max === r) hue = ((g - b) / delta) % 6;
-    else if (max === g) hue = (b - r) / delta + 2;
-    else hue = (r - g) / delta + 4;
-  }
-  return [
-    (hue * 60 + 360) % 360,
-    delta ? delta / (1 - Math.abs(2 * lightness - 1)) : 0,
-    lightness,
-  ];
-}
+export { contrast };
 
-function hexFromHsl(hue, saturation, lightness) {
-  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
-  const x = chroma * (1 - Math.abs(((hue / 60) % 2) - 1));
-  const rgb =
-    hue < 60
-      ? [chroma, x, 0]
-      : hue < 120
-        ? [x, chroma, 0]
-        : hue < 180
-          ? [0, chroma, x]
-          : hue < 240
-            ? [0, x, chroma]
-            : hue < 300
-              ? [x, 0, chroma]
-              : [chroma, 0, x];
-  return (
-    '#' +
-    rgb
-      .map((v) =>
-        Math.round((v + lightness - chroma / 2) * 255)
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')
-  );
-}
-
-function luminance(hex) {
-  const linear = hex
-    .slice(1)
-    .match(/../g)
-    .map((v) => parseInt(v, 16) / 255)
-    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
-}
-
-export function contrast(first, second) {
-  const a = luminance(first),
-    b = luminance(second);
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
-
+// The colour logic lives in src/utils/coverTheme.ts, shared with the BGG
+// function. Here a cover without a usable hue stops the analysis.
 export function themeFromPixels(pixels) {
-  const bins = Array.from({ length: 24 }, () => ({
-    weight: 0,
-    rgb: [0, 0, 0],
-  }));
-  for (let i = 0; i < pixels.length; i += 4) {
-    const rgb = [...pixels.subarray(i, i + 3)];
-    const [h, s, l] = toHsl(rgb);
-    // Alpha squared rejects invisible ink; saturation suppresses logos/greys.
-    // Extreme lightness is tapered rather than abruptly discarded.
-    const weight =
-      (pixels[i + 3] / 255) ** 2 *
-      (0.01 + s ** 2) *
-      Math.min(1, l / 0.18, (1 - l) / 0.18) ** 2;
-    const bin = bins[Math.floor(h / 15)];
-    bin.weight += weight;
-    rgb.forEach((v, c) => {
-      bin.rgb[c] += v * weight;
-    });
-  }
-  const winner = bins.reduce(
-    (best, bin, i) => (bin.weight > bins[best].weight ? i : best),
-    0,
-  );
-  if (bins[winner].weight < 1e-8)
+  const theme = pickTheme(pixels);
+  if (!theme)
     throw new Error(
       'Omslaget saknar synliga pixlar med användbar kulör. Ingen ändring gjord.',
     );
-  // Merge adjacent hue buckets so a colour near a bucket edge stays representative.
-  const selected = [
-    bins[(winner + 23) % 24],
-    bins[winner],
-    bins[(winner + 1) % 24],
-  ];
-  const total = selected.reduce((sum, bin) => sum + bin.weight, 0);
-  const rgb = [0, 1, 2].map(
-    (c) => selected.reduce((sum, bin) => sum + bin.rgb[c], 0) / total,
-  );
-  const [h, s] = toHsl(rgb);
-  const saturation = s < 0.1 ? s : Math.min(0.7, Math.max(0.35, s));
-  const tint = hexFromHsl(h, Math.min(saturation, 0.5), 0.93);
-  const backgrounds = [tint, '#ffffff', '#faf9f7', '#fbfaf8', '#f7f4f0'];
-  let accent;
-  for (let step = 0; step <= 80; step++) {
-    accent = hexFromHsl(h, saturation, 0.4 - step * 0.005);
-    if (backgrounds.every((bg) => contrast(accent, bg) >= 4.8)) break;
-  }
-  return { accent, tint };
+  return theme;
 }
 
 export async function suggestTheme(game, root = projectRoot) {
