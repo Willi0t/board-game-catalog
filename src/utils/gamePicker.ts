@@ -1,5 +1,5 @@
 import { swedish, type Translate } from '../i18n/translations';
-import type { Game } from '../types/game';
+import type { GameSummary } from '../types/game';
 
 import {
   defaultPickerCriteria,
@@ -25,7 +25,7 @@ export function weightLevel(weight: number | null): WeightLevel | undefined {
 }
 
 export function interactionLevel(
-  score: Game['playerInteraction'],
+  score: GameSummary['playerInteraction'],
 ): InteractionLevel | undefined {
   if (score == null) return undefined;
   if (score >= 0 && score <= 1) return 'low';
@@ -43,9 +43,9 @@ export const getInteractionLabels = (
 });
 
 export function matchPickerGames(
-  games: readonly Game[],
+  games: readonly GameSummary[],
   criteria: PickerCriteria,
-): Game[] {
+): GameSummary[] {
   const {
     players,
     weightLevels,
@@ -97,7 +97,7 @@ export interface PickerSuggestion {
 }
 
 export function suggestPickerChanges(
-  games: readonly Game[],
+  games: readonly GameSummary[],
   criteria: PickerCriteria,
   t: Translate = swedish.t,
 ): PickerSuggestion[] {
@@ -175,7 +175,7 @@ export interface PickerOptionCounts {
 }
 
 export function countPickerOptions(
-  games: readonly Game[],
+  games: readonly GameSummary[],
   criteria: PickerCriteria,
 ): PickerOptionCounts {
   const base = {

@@ -1,4 +1,4 @@
-import type { Game } from '../types/game';
+import type { Game, GameSummary } from '../types/game';
 
 export type Collection = {
   name: string;
@@ -79,9 +79,12 @@ function markCoverHero(game: Game): Game {
 }
 
 // Saved imports have their own snapshot. Shared links carry only references.
-export function resolveCollection(collection: Collection, catalog: Game[]) {
+export function resolveCollection(
+  collection: Collection,
+  catalog: GameSummary[],
+) {
   const ids = new Set(collection.gameIds);
-  const source =
+  const source: GameSummary[] =
     collection.importedGames?.map(markCoverHero) ??
     (collection.bggOnly ? [] : catalog);
   const games = source.filter((game) => ids.has(game.id));

@@ -7,16 +7,16 @@ import GameImage from '../GameImage/GameImage';
 import { coverSizes, getCoverSrcSet } from '../../utils/coverLoading';
 import { getCoverImage } from '../../utils/gameImages';
 
-import type { Game } from '../../types/game';
+import type { GameSummary } from '../../types/game';
 import styles from './GameCard.module.css';
 
 interface GameCardProps {
-  game: Game;
+  game: GameSummary;
   isSelected: boolean;
   isFavorite: boolean;
   coverLoad?: 'high' | 'eager' | 'lazy' | 'deferred';
-  onSelectGame: (game: Game, trigger: HTMLButtonElement) => void;
-  onOpenDetails: (game: Game, trigger: HTMLButtonElement) => void;
+  onSelectGame: (game: GameSummary, trigger: HTMLButtonElement) => void;
+  onOpenDetails: (game: GameSummary, trigger: HTMLButtonElement) => void;
 }
 export default function GameCard({
   game,

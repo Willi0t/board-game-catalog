@@ -8,14 +8,14 @@ import useMediaQuery from '../../hooks/useMediaQuery';
 import type { LibraryView } from '../../utils/filterGames';
 import ExploreNavigation from '../ExploreNavigation/ExploreNavigation';
 
-import type { Game } from '../../types/game';
+import type { GameSummary } from '../../types/game';
 import styles from './Sidebar.module.css';
 
 interface SidebarProps {
   collections: ReturnType<typeof useCollections>;
   printOpener: RefObject<HTMLButtonElement | null>;
   onOpenPrint: () => void;
-  games: Game[];
+  games: GameSummary[];
   favorites: string[];
   libraryView: LibraryView | null;
   gameType: string;

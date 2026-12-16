@@ -5,7 +5,7 @@ import { useLanguage } from './i18n/LanguageContext';
 import { lazy, Suspense, useState, useRef, type CSSProperties } from 'react';
 import games from './data/games';
 import { resolveGameColors } from './constants/placeholderThemes';
-import type { Game } from './types/game';
+import type { GameSummary } from './types/game';
 import styles from './App.module.css';
 
 import useFavorites from './hooks/useFavorites';
@@ -19,9 +19,11 @@ import Sidebar from './components/Sidebar/Sidebar';
 import Header from './components/Header/Header';
 import CatalogToolbar from './components/CatalogToolbar/CatalogToolbar';
 import GameCollection from './components/GameCollection/GameCollection';
-import GameDetails from './components/GameDetails/GameDetails';
 import ImageModal from './components/ImageModal/ImageModal';
-import GameDetailDrawer from './components/GameDetailDrawer/GameDetailDrawer';
+import {
+  GameDetailsView as GameDetails,
+  GameDetailDrawerView as GameDetailDrawer,
+} from './components/DetailViews/DetailViews';
 const PrintCatalog = lazy(
   () => import('./components/PrintCatalog/PrintCatalog'),
 );
@@ -95,11 +97,11 @@ function Library({
     picker.clearResults();
     catalog.updateFilter(field, value);
   };
-  const selectGame = (game: Game, trigger: HTMLButtonElement) => {
+  const selectGame = (game: GameSummary, trigger: HTMLButtonElement) => {
     catalog.selectGame(game);
     showGameInfo(game, trigger);
   };
-  const openDetails = (game: Game, trigger: HTMLButtonElement) => {
+  const openDetails = (game: GameSummary, trigger: HTMLButtonElement) => {
     catalog.selectGame(game);
     detailDrawer.open(game, trigger);
   };

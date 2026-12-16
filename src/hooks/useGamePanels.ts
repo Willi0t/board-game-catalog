@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { DetailTab, Game, GalleryImage } from '../types/game';
+import type { DetailTab, GameSummary, GalleryImage } from '../types/game';
 
 export default function useGamePanels(
   selectedGameId: string | null,
@@ -13,7 +13,7 @@ export default function useGamePanels(
   if (mobilePanelGameId !== null && mobilePanelGameId !== selectedGameId)
     setMobilePanelGameId(null);
   const [tab, setTab] = useState<DetailTab>('about');
-  const [detailGame, setDetailGame] = useState<Game | null>(null);
+  const [detailGame, setDetailGame] = useState<GameSummary | null>(null);
   const [image, setImage] = useState<{
     selected: GalleryImage;
     images: readonly GalleryImage[];
@@ -24,12 +24,12 @@ export default function useGamePanels(
   const drawerPanelRef = useRef<HTMLElement>(null);
   const imageOpenerRef = useRef<HTMLElement>(null);
 
-  const showGameInfo = (game: Game, trigger: HTMLButtonElement) => {
+  const showGameInfo = (game: GameSummary, trigger: HTMLButtonElement) => {
     infoOpenerRef.current = trigger;
     setTab('about');
     setMobilePanelGameId(isMobile ? game.id : null);
   };
-  const openDetailDrawer = (game: Game, trigger: HTMLButtonElement) => {
+  const openDetailDrawer = (game: GameSummary, trigger: HTMLButtonElement) => {
     drawerOpenerRef.current = trigger;
     setTab('about');
     setDetailGame(game);

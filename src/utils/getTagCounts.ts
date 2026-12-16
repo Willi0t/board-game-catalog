@@ -1,4 +1,4 @@
-import type { Game } from '../types/game';
+import type { GameSummary } from '../types/game';
 
 export interface CatalogTagCount {
   tag: string;
@@ -6,7 +6,7 @@ export interface CatalogTagCount {
 }
 
 export default function getTagCounts(
-  games: readonly Game[],
+  games: readonly GameSummary[],
   field: 'gameTypes' | 'mechanics',
 ): CatalogTagCount[] {
   const idsByTag = new Map<string, Set<string>>();

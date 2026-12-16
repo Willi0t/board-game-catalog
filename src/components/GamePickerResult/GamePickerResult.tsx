@@ -1,5 +1,5 @@
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { Game } from '../../types/game';
+import type { GameSummary } from '../../types/game';
 import {
   suggestPickerChanges,
   type PickerCriteria,
@@ -8,7 +8,7 @@ import PickerSummary from '../PickerSummary/PickerSummary';
 import styles from './GamePickerResult.module.css';
 
 interface GamePickerResultProps {
-  games: readonly Game[];
+  games: readonly GameSummary[];
   criteria: PickerCriteria;
   count: number;
   onEdit: (
