@@ -297,6 +297,7 @@ export const messages = {
   printCatalog: 'Print catalog',
   addCollection: 'Add your own collection',
   ownerCollection: 'William’s collection',
+  resetCollection: 'Back to {0}',
   age: 'Age',
   resetFilters: 'Reset filters',
   emptyGameInfo: 'Change or clear your filters to see game information.',

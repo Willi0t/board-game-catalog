@@ -309,6 +309,7 @@ export const messages = {
   printCatalog: 'Katalog drucken',
   addCollection: 'Eigene Sammlung hinzufügen',
   ownerCollection: 'Williams Sammlung',
+  resetCollection: 'Zurück zu {0}',
   age: 'Alter',
   resetFilters: 'Filter zurücksetzen',
   emptyGameInfo:

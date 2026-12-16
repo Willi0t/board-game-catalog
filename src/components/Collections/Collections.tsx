@@ -164,6 +164,15 @@ export default function Collections({
               )}
             </>
           )}
+          {/* Saved collections stay in the selector, which receives focus. */}
+          <button
+            type="button"
+            className={itemClassName}
+            onClick={() => open('')}
+          >
+            <Icon name="reset" />
+            <span>{t('resetCollection', ownerTitle)}</span>
+          </button>
         </div>
       )}
       {mode &&
