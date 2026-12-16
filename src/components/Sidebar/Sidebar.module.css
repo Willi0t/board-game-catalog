@@ -158,7 +158,8 @@
     display: grid;
   }
 
-  .library .nav-item {
+  .library .nav-item,
+  .collection-item {
     margin: 0;
     padding: 9px;
     gap: 6px;
