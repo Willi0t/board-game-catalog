@@ -12,6 +12,11 @@ import useModalDialog from '../../hooks/useModalDialog';
 import type { Game } from '../../types/game';
 import { getCoverSrcSet } from '../../utils/coverLoading';
 import { getCoverImage } from '../../utils/gameImages';
+import {
+  gameSearchText,
+  matchesWords,
+  searchWords,
+} from '../../utils/gameSearch';
 import GameImage from '../GameImage/GameImage';
 import Icon from '../Icon/Icon';
 import styles from './CoverEditor.module.css';
@@ -24,13 +29,6 @@ interface CoverGamePickerProps {
   fallbackRef: RefObject<HTMLElement | null>;
   onSelect: (gameId: string) => void;
   onClose: () => void;
-}
-
-function searchText(text: string, locale: string) {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLocaleLowerCase(locale);
 }
 
 /** A searchable list of the selection's games, for one hexagon. */
@@ -56,14 +54,10 @@ export default function CoverGamePicker({
       games.slice().sort((a, b) => a.title.localeCompare(b.title, language)),
     [games, language],
   );
-  const words = searchText(query, language).split(/\s+/).filter(Boolean);
-  const matches = sorted.filter((game) => {
-    const text = searchText(
-      [game.title, game.edition].filter(Boolean).join(' '),
-      language,
-    );
-    return words.every((word) => text.includes(word));
-  });
+  const words = searchWords(query, language);
+  const matches = sorted.filter((game) =>
+    matchesWords(gameSearchText(game, language), words),
+  );
 
   return createPortal(
     <dialog
