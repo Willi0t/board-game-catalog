@@ -1,9 +1,7 @@
 import BggBadge from '../BggBadge/BggBadge';
 import Icon from '../Icon/Icon';
-import OptionCount from '../OptionCount/OptionCount';
 import WelcomePanel from '../WelcomePanel/WelcomePanel';
 import welcomeStyles from '../WelcomePanel/WelcomePanel.module.css';
-import pickerOptionStyles from '../PickerOption/PickerOption.module.css';
 import { lookupGame } from './lookupGame';
 import {
   useEffect,
@@ -32,6 +30,8 @@ import {
 import { BackCover, CoverQr, FrontCover, StaticCover } from './PrintCover';
 import { denseQrSize, makeQr } from '../../utils/qrCode';
 import CoverEditor, { type CoverTexts } from './CoverEditor';
+import CatalogGamePicker from './CatalogGamePicker';
+import gamePickerStyles from './CatalogGamePicker.module.css';
 import editorStyles from './CoverEditor.module.css';
 import { coverOwnerName, parseCoverUrl } from '../../utils/printCover';
 import {
@@ -44,6 +44,13 @@ import {
   usesStaticCover,
   type CoverSettings,
 } from '../../utils/coverSettings';
+import {
+  chosenGames,
+  readExcludedGames,
+  saveExcludedGames,
+  withGamesChosen,
+  withOnlyGamesChosen,
+} from '../../utils/catalogSelection';
 import styles from './PrintCatalog.module.css';
 
 type BggResponse = {
@@ -73,8 +80,6 @@ interface PrintCatalogProps {
   fallbackRef: RefObject<HTMLElement | null>;
   onClose: (progress: PrintProgress) => void;
 }
-
-type Scope = 'owned' | 'visible' | 'all' | 'collection';
 
 function usesImportedData(game: Game, local?: Game) {
   if (!local) return true;
@@ -138,8 +143,9 @@ export default function PrintCatalog({
   onClose,
 }: PrintCatalogProps) {
   const { language, t } = useLanguage();
-  const [view, setView] = useState<'start' | 'preview' | 'editor'>('start');
-  const [scope, setScope] = useState<Scope>(collection ? 'collection' : 'all');
+  const [view, setView] = useState<'start' | 'preview' | 'editor' | 'games'>(
+    'start',
+  );
   const [bgg, setBgg] = useState<ReadonlyMap<string, BggGame>>(
     () => progress?.bgg ?? new Map(),
   );
@@ -148,7 +154,7 @@ export default function PrintCatalog({
   );
   const close = () => onClose({ bgg, unmatched });
   // The start page's button to focus on returning from another view.
-  const returnFrom = useRef<'preview' | 'editor'>(undefined);
+  const returnFrom = useRef<'preview' | 'editor' | 'games'>(undefined);
   const back = () => {
     returnFrom.current = view === 'start' ? undefined : view;
     setView('start');
@@ -175,6 +181,10 @@ export default function PrintCatalog({
   const previewTitle = useRef<HTMLHeadingElement>(null);
   const previewButton = useRef<HTMLButtonElement>(null);
   const customizeButton = useRef<HTMLButtonElement>(null);
+  const chooseButton = useRef<HTMLButtonElement>(null);
+  const gameSearch = useRef<HTMLInputElement>(null);
+  const gamesTitleId = useId();
+  const noneChosenId = useId();
   const editorTitle = useRef<HTMLHeadingElement>(null);
   const editorTitleId = useId();
   // Cover settings are kept per collection; a shared link's only for now.
@@ -193,7 +203,7 @@ export default function PrintCatalog({
   const titleId = useId();
   const descriptionId = useId();
   const previewTitleId = useId();
-  const scopeName = useId();
+  const scopeTitleId = useId();
   const bggHeadingId = useId();
   // The print catalog loads with the details bundle, so every game is complete.
   const games = useMemo(() => withAllDetails(gameSummaries), [gameSummaries]);
@@ -205,35 +215,30 @@ export default function PrintCatalog({
     () => collection && withAllDetails(collection.games),
     [collection],
   );
-  const scopes = useMemo(() => {
-    const owned = byRating(games.filter((game) => game.upcoming === false));
-    const options: { value: Scope; label: string; games: Game[] }[] = [];
-    if (collection && collectionGames)
-      options.push({
-        value: 'collection',
-        label: collection.name,
-        games: collectionGames,
-      });
-    options.push(
-      { value: 'owned', label: t('catalogOwned'), games: owned },
-      { value: 'visible', label: t('catalogVisible'), games: visibleGames },
-      { value: 'all', label: t('catalogAllGames'), games: byRating(games) },
-    );
-    // The current selection is part of the collection, or of all games:
-    // when it holds every one of them it is the same choice.
-    const whole = collectionGames ?? games;
-    return options.filter(
-      ({ value, games: chosen }) =>
-        value === 'all' ||
-        (chosen.length > 0 &&
-          (value !== 'visible' || chosen.length !== whole.length)),
-    );
-  }, [collection, collectionGames, games, visibleGames, t]);
-  const selected =
-    scopes.find((option) => option.value === scope)?.games ?? games;
-  const imported =
-    collection?.bggOnly !== undefined &&
-    (scope === 'collection' || scope === 'visible');
+  // Every game of the open collection, or of the catalog; all are chosen
+  // unless deselected.
+  const allGames = useMemo(
+    () => collectionGames ?? byRating(games),
+    [collectionGames, games],
+  );
+  const [excluded, setExcluded] = useState(
+    () => (settingsKey && readExcludedGames(settingsKey)) || [],
+  );
+  const updateExcluded = (next: string[]) => {
+    setExcluded(next);
+    if (settingsKey) saveExcludedGames(settingsKey, next);
+  };
+  const selected = useMemo(
+    () => chosenGames(allGames, excluded),
+    [allGames, excluded],
+  );
+  // Filters or a search narrow the catalog's view: it can be chosen at once.
+  const viewIds = useMemo(() => {
+    const all = new Set(allGames.map((game) => game.id));
+    const ids = visibleGames.map((game) => game.id).filter((id) => all.has(id));
+    return ids.length && ids.length < allGames.length ? ids : undefined;
+  }, [allGames, visibleGames]);
+  const imported = collection?.bggOnly !== undefined;
   const localById = imported
     ? new Map(games.map((game) => [game.id, game]))
     : undefined;
@@ -257,10 +262,6 @@ export default function PrintCatalog({
       !bgg.has(game.id) &&
       !unmatched.has(game.id),
   );
-  const inCollection =
-    collection && (scope === 'collection' || scope === 'visible')
-      ? collection
-      : null;
   const coverSlots = resolveCoverSlots(selected, cover.settings);
   // The finished covers are printed until the cover is changed, except
   // for imports from BGG.
@@ -274,7 +275,7 @@ export default function PrintCatalog({
     qrLabel: t('coverQrLabel'),
     nameLine: t(
       'coverNameLine',
-      coverOwnerName(inCollection, t('ownerCollection')),
+      coverOwnerName(collection, t('ownerCollection')),
       String(new Date().getFullYear()),
     ),
   };
@@ -323,7 +324,10 @@ export default function PrintCatalog({
       previewTitle.current?.focus({ preventScroll: true });
     } else if (view === 'editor')
       editorTitle.current?.focus({ preventScroll: true });
+    // The game picker focuses its search field itself.
+    else if (view === 'games') return;
     else if (returnFrom.current === 'preview') previewButton.current?.focus();
+    else if (returnFrom.current === 'games') chooseButton.current?.focus();
     else if (returnFrom.current === 'editor') customizeButton.current?.focus();
     else startTitle.current?.focus({ preventScroll: true });
   }, [view, dialog.ref]);
@@ -524,6 +528,7 @@ export default function PrintCatalog({
       className={className}
       // Stays focusable while the pages are prepared.
       aria-disabled={busy || !selected.length}
+      aria-describedby={selected.length ? undefined : noneChosenId}
       onClick={print}
     >
       {t(printing ? 'catalogPreparing' : 'catalogSavePdf')}
@@ -593,14 +598,18 @@ export default function PrintCatalog({
           ? styles.catalog
           : view === 'editor'
             ? editorStyles.dialog
-            : welcomeStyles.dialog
+            : view === 'games'
+              ? `${welcomeStyles.dialog} ${gamePickerStyles.dialog}`
+              : welcomeStyles.dialog
       }`}
       aria-labelledby={
         view === 'preview'
           ? previewTitleId
           : view === 'editor'
             ? editorTitleId
-            : titleId
+            : view === 'games'
+              ? gamesTitleId
+              : titleId
       }
       aria-describedby={view === 'start' ? descriptionId : undefined}
     >
@@ -650,37 +659,35 @@ export default function PrintCatalog({
             { label: t('catalogGamePages'), text: t('catalogGamePagesText') },
           ]}
         >
-          <fieldset className={styles.scope}>
-            <legend>{t('catalogScope')}</legend>
-            <div className={styles.scopeOptions}>
-              {scopes.map((option) => (
-                <label key={option.value}>
-                  <input
-                    className={pickerOptionStyles.input}
-                    type="radio"
-                    name={scopeName}
-                    checked={scope === option.value}
-                    disabled={busy}
-                    onChange={() => {
-                      setStatus(undefined);
-                      setScope(option.value);
-                    }}
-                  />
-                  <span>{option.label}</span>
-                  <OptionCount
-                    count={option.games.length}
-                    selected={scope === option.value}
-                  />
-                </label>
-              ))}
+          <section className={styles.scope} aria-labelledby={scopeTitleId}>
+            <h3 id={scopeTitleId}>{t('catalogScope')}</h3>
+            <div className={styles.scopeRow}>
+              <p>
+                {t(
+                  selected.length === 1
+                    ? 'catalogChosenOne'
+                    : 'catalogChosenMany',
+                  numbers.format(selected.length),
+                  numbers.format(allGames.length),
+                )}
+              </p>
+              <button
+                ref={chooseButton}
+                type="button"
+                disabled={busy}
+                onClick={() => setView('games')}
+              >
+                {t('catalogChooseGames')}
+              </button>
             </div>
-          </fieldset>
+          </section>
           {bggBox}
           <div className={`${welcomeStyles.actions} ${styles.startActions}`}>
             <button
               ref={previewButton}
               type="button"
               disabled={!selected.length}
+              aria-describedby={selected.length ? undefined : noneChosenId}
               onClick={() => {
                 setView('preview');
               }}
@@ -689,7 +696,29 @@ export default function PrintCatalog({
             </button>
             {printButton(welcomeStyles.primary)}
           </div>
+          {!selected.length && (
+            <p id={noneChosenId} className={styles.noneChosen}>
+              {t('catalogNoneChosen')}
+            </p>
+          )}
         </WelcomePanel>
+      ) : view === 'games' ? (
+        <div className={`${styles.screenOnly} ${gamePickerStyles.root}`}>
+          <CatalogGamePicker
+            games={allGames}
+            excluded={excluded}
+            viewIds={viewIds}
+            onChoose={(ids, chosen) =>
+              updateExcluded(withGamesChosen(allGames, excluded, ids, chosen))
+            }
+            onChooseOnly={(ids) =>
+              updateExcluded(withOnlyGamesChosen(allGames, ids))
+            }
+            titleId={gamesTitleId}
+            searchRef={gameSearch}
+            onDone={back}
+          />
+        </div>
       ) : view === 'editor' ? (
         <div className={`${styles.screenOnly} ${editorStyles.root}`}>
           <CoverEditor
