@@ -11,6 +11,10 @@ import {
   suggestTheme,
   run,
 } from '../scripts/cover-theme.mjs';
+import {
+  themeFromPixels as sharedTheme,
+  isCoverTheme,
+} from '../src/utils/coverTheme.ts';
 import { mergeCatalog } from '../scripts/import-catalog.mjs';
 import source from './fixtures/catalog-source.json' with { type: 'json' };
 import games from '../src/games.json' with { type: 'json' };
@@ -37,6 +41,36 @@ test('colour weighting resists logos, grey, black and transparency; repeatable a
   );
   const neutral = themeFromPixels(Buffer.from([128, 128, 128, 255]));
   assert(contrast(neutral.accent, neutral.tint) >= 4.5);
+});
+
+test('the shared colour logic gives each cover its own hue and no theme without one', () => {
+  const cover = (rgb) =>
+    new Uint8Array(
+      Array(64)
+        .fill([...rgb, 255])
+        .flat(),
+    );
+  const blue = sharedTheme(cover([40, 90, 200]));
+  const red = sharedTheme(cover([200, 40, 50]));
+  assert(isCoverTheme(blue) && isCoverTheme(red));
+  assert.notEqual(blue.accent, red.accent);
+  assert.notEqual(blue.tint, red.tint);
+  // Blue dominates the blue accent and red the red one.
+  const channels = (hex) =>
+    [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [blueR, , blueB] = channels(blue.accent);
+  const [redR, , redB] = channels(red.accent);
+  assert(blueB > blueR && redR > redB);
+  // Canvas pixel data works the same as sharp's buffers.
+  assert.deepEqual(
+    sharedTheme(new Uint8ClampedArray(cover([40, 90, 200]))),
+    blue,
+  );
+  assert.deepEqual(themeFromPixels(cover([40, 90, 200])), blue);
+  // Transparent or empty covers have no usable hue.
+  assert.equal(sharedTheme(new Uint8Array([255, 0, 0, 0])), null);
+  assert.equal(sharedTheme(new Uint8Array()), null);
+  assert(!isCoverTheme({ accent: 'red', tint: '#ffffff' }));
 });
 
 test('PNG, JPEG, WebP, preview/write boundaries and failed inputs leave data intact', async (t) => {
