@@ -262,8 +262,9 @@ export default function PrintCatalog({
       ? collection
       : null;
   const coverSlots = resolveCoverSlots(selected, cover.settings);
-  // The owner's catalog prints its finished covers until they are changed.
-  const staticShown = usesStaticCover(collectionKey, cover.settings);
+  // The finished covers are printed until the cover is changed, except
+  // for imports from BGG.
+  const staticShown = usesStaticCover(collection, cover.settings);
   const coverDefaults: CoverTexts = {
     title: t('coverTitle'),
     subtitle: t('coverSubtitle'),

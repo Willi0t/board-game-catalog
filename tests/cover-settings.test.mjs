@@ -171,19 +171,29 @@ test('the QR code goes to the site by default, for every collection', () => {
   );
 });
 
+// The collections the print catalog is given: `null` is the owner's catalog;
+// an import from BGG has `bggOnly`, also when it comes from a share link.
+const owner = null;
+const manual = { name: 'Kvällsspel', games: [] };
+const sharedManual = { name: 'Delad', games: [] };
+const imported = { name: 'kalle', games: [], bggOnly: false, bggUser: 'kalle' };
+const sharedImport = { name: 'kalle', games: [], bggOnly: true };
+
 test("the owner's catalog uses the finished covers until something changes", () => {
   globalThis.localStorage = memoryStorage();
   // Opening the editor and leaving it saves nothing.
   assert.deepEqual(readCoverSettings('default'), {});
   assert.equal(isCoverCustomized({}), false);
-  assert.equal(usesStaticCover('', readCoverSettings('default')), true);
+  assert.equal(usesStaticCover(owner, readCoverSettings('default')), true);
   for (const changed of [
     withCoverText({}, 'title', 'Min hylla', 'Spelhyllan'),
+    withCoverText({}, 'nameLine', 'Kalle · 2026', 'Williams samling · 2026'),
     withCoverSlot({}, 4, { image: 'cover' }),
     withCoverQr({}, false),
   ]) {
     assert.equal(saveCoverSettings('default', changed), true);
-    assert.equal(usesStaticCover('', readCoverSettings('default')), false);
+    // Both sides are generated, as the back mirrors the front's hexagons.
+    assert.equal(usesStaticCover(owner, readCoverSettings('default')), false);
   }
   // A text changed back to its default is no change.
   const reverted = withCoverText(
@@ -192,26 +202,38 @@ test("the owner's catalog uses the finished covers until something changes", () 
     'Spelhyllan',
     'Spelhyllan',
   );
-  assert.equal(usesStaticCover('', reverted), true);
+  assert.equal(usesStaticCover(owner, reverted), true);
+});
+
+test('hand-made collections use the finished covers until customised', () => {
+  for (const collection of [manual, sharedManual]) {
+    assert.equal(usesStaticCover(collection, {}), true);
+    assert.equal(usesStaticCover(collection, { title: 'Hyllan' }), false);
+  }
+});
+
+test('collections imported from BGG always use the generated cover', () => {
+  for (const collection of [imported, sharedImport]) {
+    assert.equal(usesStaticCover(collection, {}), false);
+    assert.equal(usesStaticCover(collection, { title: 'Hyllan' }), false);
+  }
 });
 
 test('resetting the cover returns to the finished covers', () => {
   globalThis.localStorage = memoryStorage();
-  saveCoverSettings('default', { nameLine: 'Kalle · 2026' });
-  assert.equal(usesStaticCover('', readCoverSettings('default')), false);
-  // "Reset to default" saves empty settings.
-  assert.equal(saveCoverSettings('default', {}), true);
-  assert.equal(localStorage.getItem(coverStorageKey), '{}');
-  assert.equal(usesStaticCover('', readCoverSettings('default')), true);
-});
-
-test('other collections use the generated cover by default', () => {
-  // Saved collections, whether imported from BGG or made by hand, and
-  // shared links.
-  for (const key of ['3785079549-4065950402', 'shared']) {
-    assert.equal(usesStaticCover(key, {}), false);
-    assert.equal(usesStaticCover(key, { title: 'Hyllan' }), false);
+  for (const [key, collection] of [
+    ['default', owner],
+    ['1-2-3', manual],
+  ]) {
+    saveCoverSettings(key, { nameLine: 'Kalle · 2026' });
+    assert.equal(usesStaticCover(collection, readCoverSettings(key)), false);
+    // "Reset to default" saves empty settings.
+    assert.equal(saveCoverSettings(key, {}), true);
+    assert.equal(usesStaticCover(collection, readCoverSettings(key)), true);
   }
+  assert.equal(localStorage.getItem(coverStorageKey), '{}');
+  // An import has no finished covers to return to.
+  assert.equal(usesStaticCover(imported, {}), false);
 });
 
 test('the finished covers are full A4 at 300 dpi, with small versions', async () => {

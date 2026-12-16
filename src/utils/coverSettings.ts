@@ -114,15 +114,16 @@ export function isCoverCustomized(settings: CoverSettings) {
 }
 
 /**
- * The owner's catalog prints its finished covers until the cover is
- * customised. Other collections have other names and games, so they get
- * the generated cover.
+ * The finished covers are printed until the cover is customised, except
+ * for collections imported from BGG, which have other games and get the
+ * generated cover. `collection` is `null` for the owner's catalog; an
+ * import has `bggOnly`, also when it is opened from a share link.
  */
 export function usesStaticCover(
-  activeCollection: string,
+  collection: { bggOnly?: boolean } | null,
   settings: CoverSettings,
 ) {
-  return activeCollection === '' && !isCoverCustomized(settings);
+  return collection?.bggOnly === undefined && !isCoverCustomized(settings);
 }
 
 function readAll(): Record<string, unknown> {
