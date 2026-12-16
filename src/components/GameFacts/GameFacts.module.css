@@ -1,13 +1,21 @@
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
-  gap: 16px;
+.panel {
   margin: 20px 0 10px;
   padding: 16px;
 }
 
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
 .facts > div {
   min-width: 0;
+}
+
+.themes {
+  grid-column: 1 / -1;
 }
 
 .facts dt {
@@ -46,4 +54,10 @@
   background: color-mix(in srgb, currentColor 9%, white);
   font-weight: 650;
   white-space: nowrap;
+}
+
+.publication {
+  border-block-start: 1px solid #e1d7dc;
+  margin-block-start: 14px;
+  padding-block-start: 14px;
 }
