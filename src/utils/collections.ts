@@ -5,7 +5,6 @@ export type Collection = {
   gameIds: string[];
   bggOnly?: boolean;
   importedGames?: Game[];
-  badge?: string;
 };
 export type SavedCollection = Collection & { id: string };
 export const storageKey = 'spelhyllan.collections.v1';
@@ -33,10 +32,8 @@ export function readSaved(): SavedCollection[] {
     !Array.isArray(items) ||
     !items.every(
       (item): item is SavedCollection =>
+        // Older saves may also contain a BGG badge URL, which is ignored.
         valid(item) &&
-        (item.badge === undefined ||
-          (typeof item.badge === 'string' &&
-            item.badge.startsWith('https://'))) &&
         (item.importedGames === undefined ||
           Array.isArray(item.importedGames)) &&
         'id' in item &&
@@ -82,7 +79,6 @@ export function resolveCollection(collection: Collection, catalog: Game[]) {
     ...(collection.bggOnly === undefined
       ? {}
       : { bggOnly: collection.bggOnly }),
-    ...(collection.badge ? { badge: collection.badge } : {}),
     name: collection.name,
     games,
     missing: ids.size - games.length,

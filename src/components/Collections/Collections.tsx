@@ -98,11 +98,6 @@ export default function Collections({ model }: { model: Model }) {
       </div>
       {collection && !model.loadingShared && (
         <>
-          {collection.badge && (
-            <a href="https://boardgamegeek.com/" className={styles.credit}>
-              <img src={collection.badge} alt={t('poweredByBgg')} />
-            </a>
-          )}
           {model.importedCount !== undefined && (
             <p role="status">
               {formatNotice(t, language, [
@@ -179,7 +174,7 @@ function Editor({
     setBusy(true);
     setMessage(undefined);
     try {
-      const { games: owned, badge } = await model.fetchOwned(
+      const { games: owned } = await model.fetchOwned(
         username.trim(),
         controller.signal,
         (status) => setMessage([status]),
@@ -195,11 +190,7 @@ function Editor({
         setMessage([['bggCollectionEmpty']]);
         return;
       }
-      model.save(
-        { ...result.collection, badge },
-        undefined,
-        result.games.length,
-      );
+      model.save(result.collection, undefined, result.games.length);
       options.onClose();
     } catch (error) {
       if (!controller.signal.aborted)
@@ -334,7 +325,6 @@ function Editor({
                           ? {}
                           : {
                               bggOnly: source.bggOnly,
-                              badge: source.badge,
                               importedGames: source.games,
                             }),
                       },

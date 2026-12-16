@@ -257,7 +257,6 @@ export const messages = {
   bggDataKept: 'Les données récupérées restent disponibles.',
   retryIn: 'Nouvel essai dans {0}.',
   bggOwnedLoading: 'Chargement des jeux possédés depuis BoardGameGeek…',
-  bggBadgeMissing: 'Le badge BGG est absent de la réponse du serveur.',
   bggDetailsProgress: 'Chargement des données BGG ({0}–{1} sur {2})…',
   catalogDialog: 'Catalogue imprimable',
   catalogTitle: 'Catalogue de jeux de société',

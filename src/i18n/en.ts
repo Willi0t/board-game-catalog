@@ -243,7 +243,6 @@ export const messages = {
   bggDataKept: 'Retrieved data is still available.',
   retryIn: 'Retrying in {0}.',
   bggOwnedLoading: 'Loading owned games from BoardGameGeek…',
-  bggBadgeMissing: 'The BGG badge is missing from the server response.',
   bggDetailsProgress: 'Loading game details from BGG ({0}–{1} of {2})…',
   catalogDialog: 'Printable catalog',
   catalogTitle: 'Board game catalog',

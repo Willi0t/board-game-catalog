@@ -81,7 +81,7 @@ export default function useCollections(
           prev.shared === shared
             ? {
                 ...prev,
-                shared: { ...collection, badge: result.badge },
+                shared: collection,
                 warning: missing ? [['sharedBggMissing', missing]] : undefined,
               }
             : prev,

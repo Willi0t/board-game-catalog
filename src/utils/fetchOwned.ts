@@ -29,7 +29,7 @@ async function request(
   params: Record<string, string>,
   signal: AbortSignal,
   status: (message: MessageSpec) => void,
-): Promise<{ games: OwnedGame[]; badge?: string }> {
+): Promise<{ games: OwnedGame[] }> {
   const url = '/api/catalog-bgg?' + new URLSearchParams(params);
   for (let attempt = 0; attempt < 5; attempt++) {
     const response = await fetch(url, { signal }).catch(() => undefined);
@@ -54,15 +54,14 @@ async function request(
 
 export const fetchOwned: FetchOwnedGames = async (username, signal, status) => {
   status(['bggOwnedLoading']);
-  const { games, badge } = await request({ username }, signal, status);
-  if (!badge) throw new ImportError('bggBadgeMissing');
+  const { games } = await request({ username }, signal, status);
   const result = await fetchDetails(
     games.map((game) => game.bggId),
     signal,
     status,
     games,
   );
-  return { games: result.games, badge };
+  return { games: result.games };
 };
 
 export async function fetchDetails(
@@ -70,7 +69,6 @@ export async function fetchDetails(
   signal: AbortSignal,
   status: (message: MessageSpec) => void,
   games: OwnedGame[] = [],
-  badge?: string,
 ) {
   const owned = new Map(games.map((game) => [game.bggId, game]));
   for (let start = 0; start < ids.length; start += 20) {
@@ -78,7 +76,6 @@ export async function fetchDetails(
     status(['bggDetailsProgress', start + 1, start + batch.length, ids.length]);
     await pause(2000, signal);
     const details = await request({ ids: batch.join(',') }, signal, status);
-    badge ??= details.badge;
     for (const game of details.games) {
       const item = owned.get(game.bggId);
       if (!batch.includes(game.bggId)) continue;
@@ -90,5 +87,5 @@ export async function fetchDetails(
       });
     }
   }
-  return { games: [...owned.values()], badge };
+  return { games: [...owned.values()] };
 }

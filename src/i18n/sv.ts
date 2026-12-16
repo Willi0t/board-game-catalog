@@ -245,7 +245,6 @@ export const messages = {
   bggDataKept: 'Redan hämtade uppgifter finns kvar.',
   retryIn: 'Nytt försök om {0}.',
   bggOwnedLoading: 'Hämtar ägda spel från BoardGameGeek…',
-  bggBadgeMissing: 'BGG-märket saknas i serverns svar.',
   bggDetailsProgress: 'Hämtar speluppgifter från BGG ({0}–{1} av {2})…',
   catalogDialog: 'Utskriftskatalog',
   catalogTitle: 'Brädspelskatalog',

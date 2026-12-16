@@ -255,7 +255,6 @@ export const messages = {
   bggDataKept: 'Bereits geladene Daten bleiben verfügbar.',
   retryIn: 'Neuer Versuch in {0}.',
   bggOwnedLoading: 'Spiele im Besitz werden von BoardGameGeek geladen…',
-  bggBadgeMissing: 'Das BGG-Logo fehlt in der Serverantwort.',
   bggDetailsProgress: 'Spieldaten werden von BGG geladen ({0}–{1} von {2})…',
   catalogDialog: 'Druckkatalog',
   catalogTitle: 'Brettspielkatalog',

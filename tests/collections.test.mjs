@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseFragment,
+  readSaved,
   shareFragment,
   resolveCollection,
+  storageKey,
 } from '../src/utils/collections.ts';
 
 test('collection links preserve Unicode and include only snapshot fields', () => {
@@ -39,6 +41,42 @@ test('removed IDs are reported and repeated games are shown once', () => {
     name: 'Test',
     games: [item],
     missing: 1,
+  });
+});
+
+test('collections saved or shared with a BGG badge still open', (t) => {
+  const legacy = {
+    id: 'old',
+    name: 'Äldre import',
+    gameIds: ['a'],
+    bggOnly: true,
+    importedGames: [{ id: 'a' }],
+    badge: 'https://example.test/powered-by-bgg.svg',
+  };
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key) => (key === storageKey ? JSON.stringify([legacy]) : null),
+    },
+  });
+  t.after(() =>
+    original
+      ? Object.defineProperty(globalThis, 'localStorage', original)
+      : delete globalThis.localStorage,
+  );
+  const [saved] = readSaved();
+  assert.deepEqual(resolveCollection(saved, []), {
+    bggOnly: true,
+    name: legacy.name,
+    games: [{ id: 'a' }],
+    missing: 0,
+  });
+  const link = '#samling=' + encodeURIComponent(JSON.stringify(legacy));
+  assert.deepEqual(parseFragment(link), {
+    bggOnly: true,
+    name: legacy.name,
+    gameIds: ['a'],
   });
 });
 

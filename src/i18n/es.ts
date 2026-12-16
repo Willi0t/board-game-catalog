@@ -253,7 +253,6 @@ export const messages = {
   bggDataKept: 'Los datos recuperados siguen disponibles.',
   retryIn: 'Se reintentará en {0}.',
   bggOwnedLoading: 'Cargando los juegos en propiedad desde BoardGameGeek…',
-  bggBadgeMissing: 'Falta el distintivo de BGG en la respuesta del servidor.',
   bggDetailsProgress: 'Cargando datos desde BGG ({0}–{1} de {2})…',
   catalogDialog: 'Catálogo imprimible',
   catalogTitle: 'Catálogo de juegos de mesa',

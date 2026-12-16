@@ -33,7 +33,7 @@ export type FetchOwnedGames = (
   username: string,
   signal: AbortSignal,
   status: (message: MessageSpec) => void,
-) => Promise<{ games: OwnedGame[]; badge: string }>;
+) => Promise<{ games: OwnedGame[] }>;
 
 function text(local?: string, remote?: string) {
   return local?.trim() ? local : remote?.trim() || undefined;
