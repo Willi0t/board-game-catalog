@@ -1,8 +1,4 @@
-import * as sv from './sv';
-import * as en from './en';
-import * as fr from './fr';
-import * as de from './de';
-import * as es from './es';
+import { messages as svMessages } from './sv';
 import { tags as svTags } from './tags/sv';
 import { tags as enTags } from './tags/en';
 import { tags as frTags } from './tags/fr';
@@ -17,16 +13,9 @@ export const languageNames = {
   es: 'Español',
 };
 export type Language = keyof typeof languageNames;
-export type Message = keyof typeof sv.messages;
+export type Message = keyof typeof svMessages;
 type Messages = Record<Message, string>;
 type Tag = keyof typeof svTags;
-const messagesByLanguage: Record<Language, Messages> = {
-  sv: sv.messages,
-  en: en.messages,
-  fr: fr.messages,
-  de: de.messages,
-  es: es.messages,
-};
 const tagsByLanguage: Record<Language, Record<Tag, string>> = {
   sv: svTags,
   en: enTags,
@@ -34,6 +23,21 @@ const tagsByLanguage: Record<Language, Record<Tag, string>> = {
   de: deTags,
   es: esTags,
 };
+
+// Swedish is the default. Other languages load when they are first used.
+const messageLoaders: Record<Language, () => Promise<Messages>> = {
+  sv: () => Promise.resolve(svMessages),
+  en: () => import('./en').then(({ messages }) => messages),
+  fr: () => import('./fr').then(({ messages }) => messages),
+  de: () => import('./de').then(({ messages }) => messages),
+  es: () => import('./es').then(({ messages }) => messages),
+};
+const loadedMessages = new Map<Language, Messages>([['sv', svMessages]]);
+
+export async function loadLanguage(language: Language) {
+  if (!loadedMessages.has(language))
+    loadedMessages.set(language, await messageLoaders[language]());
+}
 
 export function isLanguage(value: string | null): value is Language {
   return value !== null && Object.hasOwn(languageNames, value);
@@ -50,7 +54,8 @@ export type Translate = (
 export type TranslateTag = (tag: string) => string;
 
 export function getTranslations(language: Language) {
-  const messages = messagesByLanguage[language];
+  const messages = loadedMessages.get(language);
+  if (!messages) throw new Error(`Messages for ${language} are not loaded`);
   const tagLabels: Readonly<Partial<Record<string, string>>> =
     tagsByLanguage[language];
   const t: Translate = (key, ...values) =>
