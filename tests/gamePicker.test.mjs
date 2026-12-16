@@ -16,6 +16,7 @@ const {
   defaultPickerCriteria,
   matchPickerGames,
   suggestPickerChanges,
+  toSimplePickerCriteria,
   weightLevel,
 } = await import(
   `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
@@ -676,5 +677,116 @@ test('Social participates in guide choices, prefix counts and combined results',
     matchPickerGames(games, { ...selected, includeUpcoming: true }).length >=
       social.length,
     true,
+  );
+});
+
+test('simple mode filters only by players, difficulty and game type', () => {
+  const pool = [
+    game('match', { weight: 2.5, gameTypes: ['Party'] }),
+    game('other-mechanic', {
+      weight: 2.5,
+      gameTypes: ['Party'],
+      mechanics: ['Negotiation'],
+      playerInteraction: 5,
+    }),
+    game('upcoming', { weight: 2.5, gameTypes: ['Party'], upcoming: true }),
+    game('heavy', { weight: 3.5, gameTypes: ['Party'] }),
+    game('solo-type', { weight: 2.5, gameTypes: ['Solo'] }),
+    game('too-many', {
+      weight: 2.5,
+      gameTypes: ['Party'],
+      playersMin: 5,
+      playersMax: 6,
+    }),
+  ];
+  const advanced = criteria({
+    players: 3,
+    weightLevels: ['medium'],
+    gameTypes: ['Party'],
+    interactionLevels: ['low'],
+    mechanics: ['Drafting'],
+    includeUpcoming: true,
+  });
+  assert.deepEqual(
+    matchPickerGames(pool, advanced).map((g) => g.id),
+    ['match', 'upcoming'],
+  );
+  const simple = toSimplePickerCriteria(advanced).criteria;
+  // Mechanics and interaction no longer narrow the result; only owned games remain.
+  assert.deepEqual(
+    matchPickerGames(pool, simple).map((g) => g.id),
+    ['match', 'other-mechanic'],
+  );
+});
+
+test('switching from advanced to simple clears only the advanced fields', () => {
+  const advanced = criteria({
+    players: 4,
+    weightLevels: ['low', 'high'],
+    gameTypes: ['Cooperative'],
+    interactionLevels: ['medium'],
+    mechanics: ['Drafting', 'Deckbuilding'],
+    includeUpcoming: true,
+  });
+  const snapshot = structuredClone(advanced);
+  const { criteria: simple, cleared } = toSimplePickerCriteria(advanced);
+  assert.equal(cleared, true);
+  assert.deepEqual(simple, {
+    players: 4,
+    weightLevels: ['low', 'high'],
+    gameTypes: ['Cooperative'],
+    interactionLevels: [],
+    mechanics: [],
+    includeUpcoming: false,
+  });
+  assert.deepEqual(advanced, snapshot);
+  for (const changes of [
+    { includeUpcoming: true },
+    { interactionLevels: ['high'] },
+    { mechanics: ['Drafting'] },
+  ])
+    assert.equal(toSimplePickerCriteria(criteria(changes)).cleared, true);
+  const already = criteria({ weightLevels: ['low'], gameTypes: ['Party'] });
+  assert.deepEqual(toSimplePickerCriteria(already), {
+    criteria: already,
+    cleared: false,
+  });
+});
+
+test('simple-mode suggestions change only players, difficulty and game type', () => {
+  const pool = [
+    game('upcoming-party', { gameTypes: ['Party'], upcoming: true }),
+    game('five', { playersMin: 5, playersMax: 5, weight: 3.5 }),
+    game('light', { weight: 1.5 }),
+  ];
+  const cases = [
+    criteria({ gameTypes: ['Party'] }),
+    criteria({ players: 2, weightLevels: ['high'] }),
+    criteria({ players: 5, weightLevels: ['low'], gameTypes: ['Party'] }),
+  ];
+  for (const selected of cases) {
+    const advanced = suggestPickerChanges(pool, selected);
+    const simple = suggestPickerChanges(pool, selected, undefined, 'simple');
+    if (selected === cases[0])
+      assert.ok(
+        advanced.some(({ changes }) => changes.includeUpcoming),
+        'advanced mode can suggest upcoming games',
+      );
+    for (const { changes, count } of simple) {
+      assert.ok(count > 0);
+      assert.notEqual(changes.includeUpcoming, true);
+      assert.deepEqual(changes.mechanics ?? [], []);
+      assert.deepEqual(changes.interactionLevels ?? [], []);
+      assert.equal(
+        matchPickerGames(pool, { ...selected, ...changes }).length,
+        count,
+      );
+    }
+  }
+  assert.deepEqual(
+    suggestPickerChanges(pool, cases[0], undefined, 'simple').map(
+      ({ changes }) => changes,
+    ),
+    [{ gameTypes: [] }],
   );
 });

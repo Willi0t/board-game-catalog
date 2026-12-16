@@ -90,6 +90,35 @@ export function matchPickerGames(
   });
 }
 
+/** Simple mode asks only for players, difficulty and game type. */
+export type PickerMode = 'simple' | 'advanced';
+
+export function isPickerMode(value: unknown): value is PickerMode {
+  return value === 'simple' || value === 'advanced';
+}
+
+/** Clears the choices that simple mode neither shows nor uses. */
+export function toSimplePickerCriteria(criteria: PickerCriteria): {
+  criteria: PickerCriteria;
+  cleared: boolean;
+} {
+  const cleared =
+    criteria.includeUpcoming ||
+    criteria.interactionLevels.length > 0 ||
+    criteria.mechanics.length > 0;
+  return {
+    criteria: cleared
+      ? {
+          ...criteria,
+          includeUpcoming: false,
+          interactionLevels: [],
+          mechanics: [],
+        }
+      : criteria,
+    cleared,
+  };
+}
+
 export interface PickerSuggestion {
   label: string;
   changes: Partial<PickerCriteria>;
@@ -100,7 +129,10 @@ export function suggestPickerChanges(
   games: readonly GameSummary[],
   criteria: PickerCriteria,
   t: Translate = swedish.t,
+  mode: PickerMode = 'advanced',
 ): PickerSuggestion[] {
+  // Simple mode offers only changes to the fields it shows.
+  const advanced = mode === 'advanced';
   const suggestions: PickerSuggestion[] = [];
   const add = (label: string, changes: Partial<PickerCriteria>) => {
     const count = matchPickerGames(games, { ...criteria, ...changes }).length;
@@ -109,17 +141,18 @@ export function suggestPickerChanges(
   };
   if (criteria.weightLevels.length)
     add(t('removeDifficulty'), { weightLevels: [] });
-  if (criteria.mechanics.length) add(t('removeMechanic'), { mechanics: [] });
+  if (advanced && criteria.mechanics.length)
+    add(t('removeMechanic'), { mechanics: [] });
   if (criteria.gameTypes.length) add(t('removeType'), { gameTypes: [] });
-  if (criteria.interactionLevels.length)
+  if (advanced && criteria.interactionLevels.length)
     add(t('removeInteraction'), { interactionLevels: [] });
-  if (!criteria.includeUpcoming)
+  if (advanced && !criteria.includeUpcoming)
     add(t('includeUnknown'), {
       includeUpcoming: true,
     });
   if (!suggestions.length) {
     const relaxed = { ...defaultPickerCriteria(), players: criteria.players };
-    if (!add(t('keepPlayersReset', criteria.players), relaxed)) {
+    if (!add(t('keepPlayersReset', criteria.players), relaxed) && advanced) {
       add(t('keepPlayersIncludeUpcoming', criteria.players), {
         ...relaxed,
         includeUpcoming: true,
@@ -152,7 +185,7 @@ export function suggestPickerChanges(
     add(t('changePlayersReset', ordered[0]), {
       ...defaultPickerCriteria(),
       players: ordered[0],
-      includeUpcoming: true,
+      includeUpcoming: advanced,
     });
   return suggestions;
 }
