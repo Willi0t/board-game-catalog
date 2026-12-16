@@ -276,7 +276,6 @@ export const messages = {
   catalogStartIntro:
     'Créez un catalogue des jeux à imprimer ou à enregistrer en PDF. Il contient :',
   catalogCoverFeature: 'Couverture',
-  catalogCoverText: 'Un collage des couvertures des jeux.',
   catalogIndexText:
     'Tous les jeux avec leur note, leur complexité, le nombre de joueurs et la durée.',
   catalogStatsText:
@@ -295,9 +294,16 @@ export const messages = {
   catalogPreview: 'Aperçu',
   catalogBack: 'Retour',
   catalogPageCount: '{0} pages',
+  catalogCoverText:
+    'Une première et une quatrième de couverture illustrées par les jeux.',
+  coverTitle: 'Spelhyllan',
+  coverSubtitle: 'CATALOGUE DE JEUX DE SOCIÉTÉ',
+  coverBackTitle: 'Chaque jeu raconte une histoire.',
+  coverBackBody:
+    'Des aventures épiques et des défis stratégiques aux jeux de cartes rapides et aux moments inoubliables autour de la table.\n\nCe catalogue rassemble ma collection personnelle de jeux de société, choisie avec soin pour vous aider à découvrir votre prochain jeu préféré.\n\nQue vous cherchiez un défi compétitif, une aventure coopérative ou simplement une belle soirée entre amis, il y en a pour tous les goûts.',
+  coverExplore: 'Découvrez toute la collection en ligne',
+  coverNameLine: '{0} · Édition {1}',
   catalogTitle: 'Catalogue de jeux de société',
-  catalogDate: 'Date',
-  catalogGames: 'Jeux',
   catalogOwned: 'Jeux possédés',
   catalogVisible: 'Sélection actuelle',
   catalogAllGames: 'Tous les jeux',

@@ -100,25 +100,16 @@
 }
 
 .coverThumbnail {
-  --scale: 0.2;
-  inline-size: calc(190mm * var(--scale));
-  aspect-ratio: 174 / 265;
+  inline-size: 38mm;
   overflow: hidden;
   border-radius: 2px;
-  background: white;
+  background: black;
   box-shadow:
     0 1px 2px #28211c26,
     0 10px 28px #28211c33;
 }
 
-.coverThumbnailPage {
-  container-type: inline-size;
-  inline-size: 190mm;
-  transform: scale(var(--scale));
-  transform-origin: 0 0;
-}
-
-.coverThumbnailPage .sheet {
+.coverThumbnail > section {
   margin: 0;
 }
 
@@ -320,108 +311,6 @@
   text-transform: uppercase;
 }
 
-.cover {
-  aspect-ratio: 174 / 265;
-  --row-height: 25.862cqw;
-  --mosaic-gap: 1.437cqw;
-  background: white;
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.coverMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  margin-block-end: 14px;
-}
-
-.mosaicSpace {
-  flex: 1;
-  min-block-size: 0;
-  container-type: size;
-}
-
-.mosaic {
-  /* The final visible row has no gap after it. */
-  --row-step: calc(var(--row-height) + var(--mosaic-gap));
-  --visible-rows: round(
-    down,
-    (100cqh + var(--mosaic-gap)) / var(--row-step),
-    1
-  );
-  max-block-size: max(
-    0px,
-    calc(
-      round(down, 100cqh + var(--mosaic-gap), var(--row-step)) -
-        var(--mosaic-gap)
-    )
-  );
-  overflow: clip;
-  display: grid;
-  align-content: start;
-  grid-auto-rows: var(--row-height);
-  gap: var(--mosaic-gap);
-}
-
-.mosaicRow {
-  display: flex;
-  min-inline-size: 0;
-}
-
-.mosaicRow .mosaicTile {
-  --tile-ratio: 0.78;
-  flex: var(--tile-ratio) 1 0px;
-  min-inline-size: 0;
-  overflow: hidden;
-  border-radius: 1.4mm;
-  --image-box-height: 100%;
-  --image-height: 100%;
-  --image-fit: cover;
-  --image-corner-radius: 0;
-}
-
-.mosaicRow .mosaicBanner {
-  --tile-ratio: 2.85;
-}
-
-.mosaicRow > .mosaicTile + .mosaicTile {
-  margin-inline-start: var(--mosaic-gap);
-}
-
-.mosaicEdge {
-  /* Use covers from the first row that cannot fit on this page. */
-  --edge-fraction: 0.2;
-  --show-edge: max(0, calc(1 - abs(var(--visible-rows) - var(--source-row))));
-  position: relative;
-  flex: 0 1 0px;
-  flex: calc(0.78 * var(--edge-fraction) * var(--show-edge)) 1 0px;
-  margin-inline-start: calc(var(--mosaic-gap) * var(--show-edge));
-  overflow: hidden;
-}
-
-.mosaicEdge[data-side='left'] {
-  order: -1;
-  margin-inline: 0 calc(var(--mosaic-gap) * var(--show-edge));
-}
-
-.mosaicEdge > .mosaicTile {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: calc(100% / var(--edge-fraction));
-}
-
-.mosaicEdge[data-side='left'] > .mosaicTile {
-  inset-inline: auto 0;
-}
-
-.mosaicTile > [data-image-kind] {
-  block-size: 100%;
-}
-
 .bannerFrame {
   position: relative;
   overflow: hidden;
@@ -429,10 +318,6 @@
   --image-fit: cover;
   --image-corner-radius: 12px;
   background: #f3f1ed;
-}
-
-.bannerFrame[data-cover-fallback='true'] {
-  --image-fit: contain;
 }
 
 .logo {
@@ -735,7 +620,10 @@
     display: block;
     overflow: visible;
     box-sizing: border-box;
-    width: 100%;
+    /* While printing the dialog is in the page's flow (see PrintCatalog).
+       As a modal dialog it was as wide as the page area in whole pixels,
+       and the pages keep that width. */
+    width: round(down, 210mm - 2 * 18mm, 1px);
     max-width: none;
     height: auto;
     max-height: none;
@@ -770,16 +658,10 @@
     margin-block-end: 4mm;
   }
 
-  .cover {
-    /* A4 height less the top and bottom @page margins. */
-    block-size: calc(297mm - 2 * 16mm - 1px);
-    break-inside: avoid;
-  }
-
-  .mosaicSpace {
-    --row-height: 45mm;
-    /* Use whole CSS pixels so PDF export snaps both directions equally. */
-    --mosaic-gap: 9px; /* About 2.4 mm on A4. */
+  /* The covers' pages have no margins, which changes what 1vw is on paper.
+     This is 1vw of the other pages. */
+  .playerColumns {
+    gap: clamp(2px, (210mm - 2 * 18mm) / 100, 9px);
   }
 
   .index thead {
@@ -830,12 +712,6 @@
     font-size: 11pt;
   }
 }
-.coverMeta {
-  overflow-wrap: anywhere;
-  max-width: 100%;
-  min-width: 0;
-}
-
 .bggBadge {
   display: inline-flex;
   align-items: center;

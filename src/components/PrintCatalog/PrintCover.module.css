@@ -1,0 +1,188 @@
+/* The catalog's front and back covers: full-bleed A4 pages, sized in
+   millimetres of the page so they scale with their container. */
+.page {
+  --cover-black: #000;
+  --cover-cream: #fff9ec;
+  --cover-gold: #f2b95f;
+  container-type: inline-size;
+  margin-block-end: 12px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.front {
+  break-after: page;
+}
+
+.canvas {
+  --mm: calc(100cqw / 210);
+  position: relative;
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+  background: var(--cover-black);
+  color: var(--cover-cream);
+  font-family: 'DM Sans', sans-serif;
+  text-align: center;
+}
+
+.hex {
+  --hex-width: 67.4;
+  --hex-height: 77.827;
+  --hex-top: calc(var(--y) - var(--hex-height) / 2);
+  position: absolute;
+  left: calc((var(--x) - var(--hex-width) / 2) * var(--mm));
+  top: calc(var(--hex-top) * var(--mm));
+  width: calc(var(--hex-width) * var(--mm));
+  height: calc(var(--hex-height) * var(--mm));
+  /* Ends at the bottom of the page: Chrome shrinks every printed page to
+     fit a box that reaches past both the bottom and the side, even when
+     the page clips it. */
+  max-height: calc((297 - var(--hex-top)) * var(--mm));
+  overflow: hidden;
+}
+
+.hexImage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--hex-height) * var(--mm));
+  overflow: hidden;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  --image-box-height: 100%;
+  --image-height: 100%;
+  --image-fit: cover;
+  --image-corner-radius: 0;
+}
+
+.hexImage > [data-image-kind] {
+  block-size: 100%;
+}
+
+.dice {
+  display: block;
+  inline-size: calc(18.6 * var(--mm));
+  block-size: calc(18.6 * var(--mm));
+  margin-inline: auto;
+  color: var(--cover-gold);
+}
+
+.frontTitle {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(115.95 * var(--mm));
+}
+
+.frontTitle h1 {
+  margin: calc(-1.6 * var(--mm)) 0 0;
+  font-size: calc(29.6 * var(--mm));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.047em;
+  overflow-wrap: anywhere;
+}
+
+.frontTitle p {
+  margin: calc(5.4 * var(--mm)) 0 0;
+  color: var(--cover-gold);
+  font-size: calc(4.04 * var(--mm));
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.34em;
+  /* Letter spacing also follows the last letter. */
+  text-indent: 0.34em;
+  text-transform: uppercase;
+}
+
+.back .dice {
+  margin-block-start: calc(20.45 * var(--mm));
+}
+
+.backContent {
+  position: absolute;
+  inset: 0 calc(15 * var(--mm)) auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.backContent h2 {
+  margin: calc(7.5 * var(--mm)) 0 0;
+  font-size: calc(12.4 * var(--mm));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.backBody {
+  max-inline-size: calc(145.4 * var(--mm));
+  margin-block-start: calc(6.2 * var(--mm));
+  font-size: calc(4.72 * var(--mm));
+  line-height: calc(7 * var(--mm));
+}
+
+.backBody p {
+  margin: 0 0 calc(4.7 * var(--mm));
+  white-space: pre-line;
+}
+
+.explore {
+  display: grid;
+  margin: calc(12 * var(--mm)) 0 0;
+  font-size: calc(4.72 * var(--mm));
+  line-height: calc(7.4 * var(--mm));
+}
+
+.explore a {
+  color: var(--cover-gold);
+  text-decoration: none;
+}
+
+.nameLine {
+  margin: calc(10 * var(--mm)) 0 0;
+  font-size: calc(4.72 * var(--mm));
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+
+.badge {
+  display: block;
+  margin-block-start: calc(3.5 * var(--mm));
+  padding: calc(1 * var(--mm)) calc(2.6 * var(--mm));
+  border-radius: calc(1.6 * var(--mm));
+  background: var(--cover-cream);
+  color: var(--cover-black);
+  font-size: calc(2.8 * var(--mm));
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.badge img {
+  display: block;
+  block-size: calc(8.1 * var(--mm));
+}
+
+/* The bottom row fades in from the black above it, and stays dimmed. */
+.fade {
+  position: absolute;
+  inset: calc(247.5 * var(--mm)) 0 0;
+  background: linear-gradient(
+    var(--cover-black),
+    color-mix(in srgb, var(--cover-black) 27%, transparent)
+  );
+}
+
+@page cover {
+  margin: 0;
+}
+
+@media print {
+  /* On their named pages the covers fill the paper. */
+  .page {
+    page: cover;
+    inline-size: 210mm;
+    margin: 0;
+  }
+
+  .canvas {
+    block-size: 297mm;
+  }
+}

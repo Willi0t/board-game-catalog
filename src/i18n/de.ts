@@ -274,7 +274,6 @@ export const messages = {
   catalogStartIntro:
     'Erstelle einen Katalog der Spiele zum Drucken oder Speichern als PDF. Er enthält:',
   catalogCoverFeature: 'Titelseite',
-  catalogCoverText: 'Eine Collage aus den Covern der Spiele.',
   catalogIndexText:
     'Alle Spiele mit Bewertung, Komplexität, Spielerzahl und Spieldauer.',
   catalogStatsText:
@@ -293,9 +292,15 @@ export const messages = {
   catalogPreview: 'Vorschau',
   catalogBack: 'Zurück',
   catalogPageCount: '{0} Seiten',
+  catalogCoverText: 'Eine Vorder- und Rückseite mit Bildern aus den Spielen.',
+  coverTitle: 'Spelhyllan',
+  coverSubtitle: 'BRETTSPIELKATALOG',
+  coverBackTitle: 'Jedes Spiel erzählt eine Geschichte.',
+  coverBackBody:
+    'Von epischen Abenteuern und strategischen Herausforderungen bis zu schnellen Kartenspielen und unvergesslichen Momenten am Spieltisch.\n\nDieser Katalog versammelt meine persönliche Brettspielsammlung, sorgfältig zusammengestellt, damit du dein nächstes Lieblingsspiel entdeckst.\n\nOb du eine kompetitive Herausforderung, ein kooperatives Abenteuer oder einfach einen schönen Abend mit Freunden suchst – hier ist für alle etwas dabei.',
+  coverExplore: 'Entdecke die ganze Sammlung online',
+  coverNameLine: '{0} · Ausgabe {1}',
   catalogTitle: 'Brettspielkatalog',
-  catalogDate: 'Datum',
-  catalogGames: 'Spiele',
   catalogOwned: 'Spiele im Besitz',
   catalogVisible: 'Aktuelle Auswahl',
   catalogAllGames: 'Alle Spiele',

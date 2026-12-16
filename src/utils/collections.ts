@@ -6,6 +6,8 @@ export type Collection = {
   name: string;
   gameIds: string[];
   bggOnly?: boolean;
+  /** The BGG user whose games were imported; kept when the name changes. */
+  bggUser?: string;
   importedGames?: Game[];
 };
 export type SavedCollection = Collection & { id: string };
@@ -50,6 +52,33 @@ export function readSaved(): SavedCollection[] {
 export function shareFragment({ name, gameIds, bggOnly }: Collection) {
   return (
     prefix + encodeURIComponent(JSON.stringify({ name, gameIds, bggOnly }))
+  );
+}
+
+/** The link that opens a collection; imports refer to their games on BGG. */
+export function collectionShareUrl(
+  {
+    name,
+    bggOnly,
+    games,
+  }: {
+    name: string;
+    bggOnly?: boolean;
+    games: readonly Pick<GameSummary, 'id' | 'bggId'>[];
+  },
+  gameIds = games.map((game) => game.id),
+) {
+  return (
+    location.origin +
+    location.pathname +
+    shareFragment({
+      name,
+      gameIds:
+        bggOnly === undefined
+          ? gameIds
+          : games.flatMap((game) => (game.bggId ? ['bgg-' + game.bggId] : [])),
+      bggOnly,
+    })
   );
 }
 
@@ -127,6 +156,9 @@ export function resolveCollection(
     ...(collection.bggOnly === undefined
       ? {}
       : { bggOnly: collection.bggOnly }),
+    ...(typeof collection.bggUser === 'string' && {
+      bggUser: collection.bggUser,
+    }),
     name: collection.name,
     games,
     missing: ids.size - games.length,

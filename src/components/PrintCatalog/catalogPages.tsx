@@ -14,7 +14,6 @@ import {
   getHeroImage,
 } from '../../utils/gameImages';
 import { useGameDescription } from '../GameDescription/GameDescription';
-import GameImage from '../GameImage/GameImage';
 import styles from './PrintCatalog.module.css';
 
 type CatalogFacts = Pick<
@@ -98,29 +97,6 @@ function cardTitle(game: Game) {
   return [game.title, game.edition].filter(Boolean).join(': ');
 }
 
-export function Banner({ game, className }: { game: Game; className: string }) {
-  const { t } = useLanguage();
-  const hero = getCarouselStill(getHeroImage(game, t));
-  return (
-    <div
-      className={`${styles.bannerFrame} ${className}`}
-      data-cover-fallback={!hero.src}
-    >
-      <GameImage
-        image={hero.src ? hero : getCoverImage(game, t)}
-        loading="eager"
-      />
-      {hero.src && game.bannerLogo && (
-        <img
-          className={styles.logo}
-          src={game.bannerLogo.src}
-          alt={game.bannerLogo.alt}
-        />
-      )}
-    </div>
-  );
-}
-
 function DetailBanner({ game }: { game: Game }) {
   const { t } = useLanguage();
   const cover = getCoverImage(game, t);
@@ -151,140 +127,6 @@ function DetailBanner({ game }: { game: Game }) {
         />
       )}
     </div>
-  );
-}
-
-function CollageCover({ game }: { game: Game }) {
-  const { t } = useLanguage();
-  const [aspect, setAspect] = useState(0.78);
-  const image = getCoverImage(game, t);
-  return (
-    <div
-      className={styles.mosaicTile}
-      data-orientation="cover"
-      style={{ '--tile-ratio': aspect } as CSSProperties}
-      onLoadCapture={({ target }) => {
-        if (target instanceof HTMLImageElement && target.naturalHeight) {
-          setAspect(
-            Math.min(
-              1.25,
-              Math.max(0.55, target.naturalWidth / target.naturalHeight),
-            ),
-          );
-        }
-      }}
-    >
-      <GameImage image={image} loading="eager" />
-    </div>
-  );
-}
-
-function CollageEdge({
-  rows,
-  side,
-}: {
-  rows: { tiles: Game[] }[];
-  side: 'left' | 'right';
-}) {
-  return rows.slice(2).map(({ tiles }, index) => {
-    const sourceRow = index + 2;
-    const game =
-      side === 'right' ? tiles[0] : (tiles[1] ?? rows[sourceRow + 1]?.tiles[0]);
-    if (!game) return null;
-    return (
-      <div
-        key={sourceRow}
-        className={styles.mosaicEdge}
-        data-side={side}
-        style={{ '--source-row': sourceRow } as CSSProperties}
-        aria-hidden="true"
-      >
-        <CollageCover game={game} />
-      </div>
-    );
-  });
-}
-
-export function CoverCollage({ games }: { games: Game[] }) {
-  const rows: { banner: boolean; tiles: Game[] }[] = [];
-  for (let start = 0; start < games.length;) {
-    const remaining = games.length - start;
-    const banner =
-      (rows.length % 2 === 0 || remaining <= 3) &&
-      !!games[start].hero &&
-      games[start].hero !== games[start].cover;
-    const capacity = banner
-      ? rows.length % 4 === 2
-        ? 2
-        : 3
-      : rows.length % 4 === 1
-        ? 5
-        : 4;
-    // Leave at least two games for the last row when a full row would leave one.
-    const size =
-      capacity > 2 && remaining === capacity + 1 ? capacity - 1 : capacity;
-    const tiles = games.slice(start, start + size);
-    rows.push({ banner, tiles });
-    start += tiles.length;
-  }
-
-  return (
-    <div className={styles.mosaicSpace}>
-      <div className={styles.mosaic}>
-        {rows.map(({ banner, tiles }, index) => (
-          <div className={styles.mosaicRow} key={tiles[0].id}>
-            {tiles.map((game, index) =>
-              banner && index === 0 ? (
-                <Banner
-                  className={`${styles.mosaicTile} ${styles.mosaicBanner}`}
-                  game={game}
-                  key={game.id}
-                />
-              ) : (
-                <CollageCover game={game} key={game.id} />
-              ),
-            )}
-            {index === 1 && <CollageEdge rows={rows} side="right" />}
-            {index === 3 && <CollageEdge rows={rows} side="left" />}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** The catalog's first page: title, date, collection and the collage. */
-export function CatalogCover({
-  games,
-  count = games.length,
-  collectionName,
-}: {
-  games: Game[];
-  /** The number of games in the catalog, when only some are drawn. */
-  count?: number;
-  collectionName: string;
-}) {
-  const { language, t } = useLanguage();
-  return (
-    <section className={`${styles.sheet} ${styles.cover}`}>
-      <h1 className={styles.pageTitle}>{t('catalogTitle')}</h1>
-      <div className={styles.coverMeta}>
-        <span>
-          <strong>{t('catalogDate')}</strong>{' '}
-          {new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(
-            new Date(),
-          )}
-        </span>
-        <span>
-          <strong>{t('collection')}</strong> {collectionName}
-        </span>
-        <span>
-          <strong>{t('catalogGames')}</strong>{' '}
-          {new Intl.NumberFormat(language).format(count)}
-        </span>
-      </div>
-      <CoverCollage games={games} />
-    </section>
   );
 }
 

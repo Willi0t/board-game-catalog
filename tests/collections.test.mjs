@@ -537,3 +537,23 @@ test('covers that give no colours keep the defaults, and each cover is analysed 
   );
   assert.equal(stale, saved);
 });
+
+test('imports keep the BGG user name when they are renamed', () => {
+  const games = [{ id: 'bgg-1', title: 'One', mechanics: [], gameTypes: [] }];
+  const resolved = resolveCollection(
+    {
+      name: 'Renamed',
+      gameIds: ['bgg-1'],
+      bggOnly: true,
+      bggUser: 'wsinclair',
+      importedGames: games,
+    },
+    [],
+  );
+  assert.equal(resolved.name, 'Renamed');
+  assert.equal(resolved.bggUser, 'wsinclair');
+  assert.equal(
+    resolveCollection({ name: 'Mine', gameIds: ['a'] }, [{ id: 'a' }]).bggUser,
+    undefined,
+  );
+});

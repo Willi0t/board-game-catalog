@@ -261,7 +261,6 @@ export const messages = {
   catalogStartIntro:
     'Create a catalog of the games to print or save as a PDF. It contains:',
   catalogCoverFeature: 'Cover',
-  catalogCoverText: 'A collage of the games’ covers.',
   catalogIndexText:
     'Every game with its rating, complexity, player count and playing time.',
   catalogStatsText:
@@ -280,9 +279,15 @@ export const messages = {
   catalogPreview: 'Preview',
   catalogBack: 'Back',
   catalogPageCount: '{0} pages',
+  catalogCoverText: 'A front and back cover with art from the games.',
+  coverTitle: 'Spelhyllan',
+  coverSubtitle: 'BOARD GAME CATALOG',
+  coverBackTitle: 'Every game tells a story.',
+  coverBackBody:
+    'From epic adventures and strategic challenges to quick card games and unforgettable moments around the table.\n\nThis catalogue brings together my personal board game collection, carefully curated to help you discover your next favourite game.\n\nWhether you’re looking for a competitive challenge, a cooperative adventure or simply a great evening with friends, there’s something here for everyone.',
+  coverExplore: 'Explore the full collection online',
+  coverNameLine: '{0} · {1} Edition',
   catalogTitle: 'Board game catalog',
-  catalogDate: 'Date',
-  catalogGames: 'Games',
   catalogOwned: 'Owned games',
   catalogVisible: 'Current selection',
   catalogAllGames: 'All games',

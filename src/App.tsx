@@ -270,6 +270,7 @@ function Library({
         <Suspense fallback={null}>
           <PrintCatalog
             collection={collections.collection}
+            collectionKey={collections.active}
             games={games}
             visibleGames={catalog.visibleGames}
             openerRef={printOpener}

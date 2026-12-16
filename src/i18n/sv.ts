@@ -264,7 +264,6 @@ export const messages = {
   catalogStartIntro:
     'Skapa en katalog över spelen att skriva ut eller spara som PDF. Den innehåller:',
   catalogCoverFeature: 'Omslag',
-  catalogCoverText: 'Ett kollage av spelens omslag.',
   catalogIndexText:
     'Alla spel med betyg, komplexitet, antal spelare och speltid.',
   catalogStatsText:
@@ -283,9 +282,15 @@ export const messages = {
   catalogPreview: 'Förhandsvisa',
   catalogBack: 'Tillbaka',
   catalogPageCount: '{0} sidor',
+  catalogCoverText: 'En fram- och baksida med bilder ur spelen.',
+  coverTitle: 'Spelhyllan',
+  coverSubtitle: 'BRÄDSPELSKATALOG',
+  coverBackTitle: 'Varje spel berättar en historia.',
+  coverBackBody:
+    'Från episka äventyr och strategiska utmaningar till snabba kortspel och oförglömliga stunder runt bordet.\n\nDen här katalogen samlar min personliga brädspelssamling, noga utvald för att hjälpa dig att hitta ditt nästa favoritspel.\n\nOavsett om du letar efter en utmaning att tävla i, ett äventyr att klara tillsammans eller bara en härlig kväll med vänner finns det något här för alla.',
+  coverExplore: 'Utforska hela samlingen på nätet',
+  coverNameLine: '{0} · Utgåva {1}',
   catalogTitle: 'Brädspelskatalog',
-  catalogDate: 'Datum',
-  catalogGames: 'Spel',
   catalogOwned: 'Ägda spel',
   catalogVisible: 'Aktuellt urval',
   catalogAllGames: 'Alla spel',

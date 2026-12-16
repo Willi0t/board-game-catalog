@@ -273,7 +273,6 @@ export const messages = {
   catalogStartIntro:
     'Crea un catálogo de los juegos para imprimir o guardar como PDF. Contiene:',
   catalogCoverFeature: 'Portada',
-  catalogCoverText: 'Un collage con las portadas de los juegos.',
   catalogIndexText:
     'Todos los juegos con su puntuación, complejidad, número de jugadores y duración.',
   catalogStatsText:
@@ -292,9 +291,16 @@ export const messages = {
   catalogPreview: 'Vista previa',
   catalogBack: 'Volver',
   catalogPageCount: '{0} páginas',
+  catalogCoverText:
+    'Una portada y una contraportada con imágenes de los juegos.',
+  coverTitle: 'Spelhyllan',
+  coverSubtitle: 'CATÁLOGO DE JUEGOS DE MESA',
+  coverBackTitle: 'Cada juego cuenta una historia.',
+  coverBackBody:
+    'Desde aventuras épicas y desafíos estratégicos hasta juegos de cartas rápidos y momentos inolvidables alrededor de la mesa.\n\nEste catálogo reúne mi colección personal de juegos de mesa, cuidadosamente seleccionada para ayudarte a descubrir tu próximo juego favorito.\n\nTanto si buscas un desafío competitivo como una aventura cooperativa o simplemente una gran noche con amigos, aquí hay algo para todos.',
+  coverExplore: 'Explora toda la colección en línea',
+  coverNameLine: '{0} · Edición {1}',
   catalogTitle: 'Catálogo de juegos de mesa',
-  catalogDate: 'Fecha',
-  catalogGames: 'Juegos',
   catalogOwned: 'Juegos en propiedad',
   catalogVisible: 'Selección actual',
   catalogAllGames: 'Todos los juegos',

@@ -21,7 +21,6 @@ import useModalDialog from '../../hooks/useModalDialog';
 import type { Game, GameSummary } from '../../types/game';
 import { withAllDetails } from '../../data/gameDetails';
 import {
-  CatalogCover,
   CatalogIndex,
   CatalogStats,
   getPrintFacts,
@@ -30,6 +29,13 @@ import {
   PrintCard,
   type BggGame,
 } from './catalogPages';
+import { BackCover, FrontCover } from './PrintCover';
+import {
+  coverOwnerName,
+  defaultCoverSlots,
+  parseCoverUrl,
+} from '../../utils/printCover';
+import { collectionShareUrl } from '../../utils/collections';
 import styles from './PrintCatalog.module.css';
 
 type BggResponse = {
@@ -49,7 +55,10 @@ interface PrintCatalogProps {
     name: string;
     games: GameSummary[];
     bggOnly?: boolean;
+    bggUser?: string;
   } | null;
+  /** The open collection: '' for the owner's catalog, or 'shared' for a link. */
+  collectionKey: string;
   games: GameSummary[];
   visibleGames: GameSummary[];
   openerRef: RefObject<HTMLElement | null>;
@@ -58,11 +67,6 @@ interface PrintCatalogProps {
 }
 
 type Scope = 'owned' | 'visible' | 'all' | 'collection';
-
-// The start page's cover shows only the first rows of the collage. Its rows
-// depend only on the games before them and a few after, so a prefix gives
-// the same rows with fewer images.
-const coverPreviewGames = 40;
 
 function usesImportedData(game: Game, local?: Game) {
   if (!local) return true;
@@ -117,6 +121,7 @@ async function imagesReady(content: RefObject<HTMLDivElement | null>) {
 
 export default function PrintCatalog({
   collection,
+  collectionKey,
   games: gameSummaries,
   visibleGames: visibleSummaries,
   openerRef,
@@ -217,7 +222,8 @@ export default function PrintCatalog({
   }));
   // Cover and statistics each occupy one page in addition to the index.
   const firstGamePage = indexPageCount(entries.length) + 3;
-  const pageCount = firstGamePage - 1 + entries.length;
+  // The back cover follows the game pages.
+  const pageCount = firstGamePage + entries.length;
   const pending = selected.filter(
     (game) =>
       !imported &&
@@ -225,10 +231,31 @@ export default function PrintCatalog({
       !bgg.has(game.id) &&
       !unmatched.has(game.id),
   );
-  const collectionName =
+  const inCollection =
     collection && (scope === 'collection' || scope === 'visible')
-      ? collection.name
-      : 'Spelhyllan';
+      ? collection
+      : null;
+  const coverSlots = defaultCoverSlots(selected);
+  // Imported and shared collections link to themselves, so that whoever
+  // scans the code sees the same games.
+  const coverLink = parseCoverUrl(
+    inCollection &&
+      (inCollection.bggOnly !== undefined || collectionKey === 'shared')
+      ? collectionShareUrl(inCollection)
+      : location.origin + '/',
+  );
+  const nameLine = t(
+    'coverNameLine',
+    coverOwnerName(inCollection, t('ownerCollection')),
+    String(new Date().getFullYear()),
+  );
+  const frontCover = (
+    <FrontCover
+      slots={coverSlots}
+      title={t('coverTitle')}
+      subtitle={t('coverSubtitle')}
+    />
+  );
   const bggAvailable = badge !== null && !bggMissing;
   const busy = loading || printing;
   const numbers = new Intl.NumberFormat(language);
@@ -242,6 +269,37 @@ export default function PrintCatalog({
     } else if (returnToPreview.current) previewButton.current?.focus();
     else startTitle.current?.focus({ preventScroll: true });
   }, [view, dialog.ref]);
+
+  // A modal dialog is in the top layer, outside the document's flow, where
+  // the covers' named pages have no effect. While printing it stays open
+  // as an ordinary dialog in the flow.
+  useEffect(() => {
+    const element = dialog.ref.current;
+    if (!element) return;
+    let focused: Element | null = null;
+    let scrollTop = 0;
+    const beforePrint = () => {
+      if (!element.matches(':modal')) return;
+      focused = document.activeElement;
+      scrollTop = element.scrollTop;
+      element.close();
+      element.show();
+    };
+    const afterPrint = () => {
+      if (!element.open || element.matches(':modal')) return;
+      element.close();
+      element.showModal();
+      element.scrollTop = scrollTop;
+      if (focused instanceof HTMLElement && focused.isConnected)
+        focused.focus({ preventScroll: true });
+    };
+    window.addEventListener('beforeprint', beforePrint);
+    window.addEventListener('afterprint', afterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', beforePrint);
+      window.removeEventListener('afterprint', afterPrint);
+    };
+  }, [dialog.ref]);
 
   // The pages are rendered for printing first; print once their images are in.
   useEffect(() => {
@@ -484,13 +542,7 @@ export default function PrintCatalog({
           bannerClassName={styles.coverBanner}
           banner={
             <div className={styles.coverThumbnail} aria-hidden="true" inert>
-              <div className={styles.coverThumbnailPage}>
-                <CatalogCover
-                  games={selected.slice(0, coverPreviewGames)}
-                  count={selected.length}
-                  collectionName={collectionName}
-                />
-              </div>
+              {frontCover}
             </div>
           }
           closeLabel={t('closeCatalog')}
@@ -568,7 +620,7 @@ export default function PrintCatalog({
             view === 'preview' ? '' : styles.printOnly
           }`}
         >
-          <CatalogCover games={selected} collectionName={collectionName} />
+          {frontCover}
           <CatalogIndex entries={entries} firstGamePage={firstGamePage} />
           <CatalogStats entries={entries} />
           {entries.map((entry, index) => (
@@ -578,6 +630,13 @@ export default function PrintCatalog({
               page={firstGamePage + index}
             />
           ))}
+          <BackCover
+            slots={coverSlots}
+            title={t('coverBackTitle')}
+            body={t('coverBackBody')}
+            link={coverLink}
+            nameLine={nameLine}
+          />
         </div>
       )}
     </dialog>,
