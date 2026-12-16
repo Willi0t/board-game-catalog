@@ -1,10 +1,10 @@
-import type { Game } from '../types/game';
+import type { GameSummary } from '../types/game';
 
 // Call with the visible grid after filtering and sorting.
 export default function resolveSelectedGame(
-  visibleGames: readonly Game[],
+  visibleGames: readonly GameSummary[],
   selectedGameId: string | null,
-): Game | undefined {
+): GameSummary | undefined {
   return (
     visibleGames.find((game) => game.id === selectedGameId) ?? visibleGames[0]
   );

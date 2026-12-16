@@ -5,17 +5,17 @@ import Icon from '../Icon/Icon';
 import GameCard from '../GameCard/GameCard';
 
 import { priorityCoverCount } from '../../utils/coverLoading';
-import type { Game } from '../../types/game';
+import type { GameSummary } from '../../types/game';
 import styles from './GameCollection.module.css';
 
 interface GameCollectionProps {
-  games: Game[];
-  selectedGame: Game | undefined;
+  games: GameSummary[];
+  selectedGame: GameSummary | undefined;
   favorites: string[];
   sort: string;
   onSortChange?: (sort: string) => void;
-  onSelectGame: (game: Game, trigger: HTMLButtonElement) => void;
-  onOpenDetails: (game: Game, trigger: HTMLButtonElement) => void;
+  onSelectGame: (game: GameSummary, trigger: HTMLButtonElement) => void;
+  onOpenDetails: (game: GameSummary, trigger: HTMLButtonElement) => void;
   onReset: (trigger: HTMLButtonElement) => void;
   isPickerResult?: boolean;
 }

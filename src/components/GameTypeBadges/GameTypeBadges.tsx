@@ -1,11 +1,11 @@
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { Game } from '../../types/game';
+import type { GameSummary } from '../../types/game';
 import styles from './GameTypeBadges.module.css';
 
 export default function GameTypeBadges({
   gameTypes,
   appearance = 'default',
-}: Pick<Game, 'gameTypes'> & { appearance?: 'default' | 'banner' }) {
+}: Pick<GameSummary, 'gameTypes'> & { appearance?: 'default' | 'banner' }) {
   const { t, tagLabel } = useLanguage();
   if (!gameTypes.length) return null;
   return (

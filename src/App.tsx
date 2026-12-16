@@ -2,10 +2,17 @@ import type { PrintProgress } from './components/PrintCatalog/PrintCatalog';
 import { fetchOwned } from './utils/fetchOwned';
 import useCollections from './hooks/useCollections';
 import { useLanguage } from './i18n/LanguageContext';
-import { lazy, Suspense, useState, useRef, type CSSProperties } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  useRef,
+  type CSSProperties,
+} from 'react';
 import games from './data/games';
 import { resolveGameColors } from './constants/placeholderThemes';
-import type { Game } from './types/game';
+import type { GameSummary } from './types/game';
 import styles from './App.module.css';
 
 import useFavorites from './hooks/useFavorites';
@@ -19,9 +26,18 @@ import Sidebar from './components/Sidebar/Sidebar';
 import Header from './components/Header/Header';
 import CatalogToolbar from './components/CatalogToolbar/CatalogToolbar';
 import GameCollection from './components/GameCollection/GameCollection';
-import GameDetails from './components/GameDetails/GameDetails';
 import ImageModal from './components/ImageModal/ImageModal';
-import GameDetailDrawer from './components/GameDetailDrawer/GameDetailDrawer';
+const loadDetailViews = () => import('./components/DetailViews/DetailViews');
+const GameDetails = lazy(() =>
+  loadDetailViews().then(({ GameDetailsView }) => ({
+    default: GameDetailsView,
+  })),
+);
+const GameDetailDrawer = lazy(() =>
+  loadDetailViews().then(({ GameDetailDrawerView }) => ({
+    default: GameDetailDrawerView,
+  })),
+);
 const PrintCatalog = lazy(
   () => import('./components/PrintCatalog/PrintCatalog'),
 );
@@ -58,6 +74,16 @@ function Library({
     picker.close();
   };
   const isMobile = useMediaQuery('(max-width: 900px)');
+  // Phones open the details only on request; fetch them once the page is idle.
+  useEffect(() => {
+    const prefetch = () => void loadDetailViews();
+    if (document.readyState === 'complete') {
+      const timer = setTimeout(prefetch, 1000);
+      return () => clearTimeout(timer);
+    }
+    window.addEventListener('load', prefetch, { once: true });
+    return () => window.removeEventListener('load', prefetch);
+  }, []);
   const { mobilePanel, detailDrawer, imageModal, tab, setTab, showGameInfo } =
     useGamePanels(catalog.selectedGame?.id ?? null, isMobile);
   const libraryRef = useRef<HTMLElement>(null);
@@ -95,11 +121,11 @@ function Library({
     picker.clearResults();
     catalog.updateFilter(field, value);
   };
-  const selectGame = (game: Game, trigger: HTMLButtonElement) => {
+  const selectGame = (game: GameSummary, trigger: HTMLButtonElement) => {
     catalog.selectGame(game);
     showGameInfo(game, trigger);
   };
-  const openDetails = (game: Game, trigger: HTMLButtonElement) => {
+  const openDetails = (game: GameSummary, trigger: HTMLButtonElement) => {
     catalog.selectGame(game);
     detailDrawer.open(game, trigger);
   };
@@ -214,16 +240,18 @@ function Library({
               panelRef={mobilePanel.panelRef}
             >
               {selectedGame && (
-                <GameDetails
-                  game={selectedGame}
-                  isFavorite={favorites.includes(selectedGame.id)}
-                  onToggleFavorite={toggleFavorite}
-                  tab={tab}
-                  onTabChange={setTab}
-                  onOpenImage={imageModal.open}
-                  onShowMore={isMobile ? undefined : openDetails}
-                  collectionIndex={library.indexOf(selectedGame) + 1}
-                />
+                <Suspense fallback={null}>
+                  <GameDetails
+                    game={selectedGame}
+                    isFavorite={favorites.includes(selectedGame.id)}
+                    onToggleFavorite={toggleFavorite}
+                    tab={tab}
+                    onTabChange={setTab}
+                    onOpenImage={imageModal.open}
+                    onShowMore={isMobile ? undefined : openDetails}
+                    collectionIndex={library.indexOf(selectedGame) + 1}
+                  />
+                </Suspense>
               )}
             </GameInfoPanel>
           </div>
@@ -263,18 +291,20 @@ function Library({
         </Suspense>
       )}
       {detailDrawer.game && (
-        <GameDetailDrawer
-          game={detailDrawer.game}
-          isFavorite={favorites.includes(detailDrawer.game.id)}
-          onToggleFavorite={toggleFavorite}
-          onClose={detailDrawer.close}
-          onOpenImage={imageModal.open}
-          openerRef={detailDrawer.openerRef}
-          fallbackRef={
-            isMobile && mobilePanel.isOpen ? mobilePanel.panelRef : libraryRef
-          }
-          panelRef={detailDrawer.panelRef}
-        />
+        <Suspense fallback={null}>
+          <GameDetailDrawer
+            game={detailDrawer.game}
+            isFavorite={favorites.includes(detailDrawer.game.id)}
+            onToggleFavorite={toggleFavorite}
+            onClose={detailDrawer.close}
+            onOpenImage={imageModal.open}
+            openerRef={detailDrawer.openerRef}
+            fallbackRef={
+              isMobile && mobilePanel.isOpen ? mobilePanel.panelRef : libraryRef
+            }
+            panelRef={detailDrawer.panelRef}
+          />
+        </Suspense>
       )}
       {imageModal.image && (
         <ImageModal

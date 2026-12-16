@@ -1,5 +1,5 @@
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { Game } from '../../types/game';
+import type { GameSummary } from '../../types/game';
 import GameStatus from '../GameStatus/GameStatus';
 import styles from './GameMetadata.module.css';
 
@@ -7,7 +7,7 @@ export default function GameMetadata({
   game,
   showStatus = true,
 }: {
-  game: Game;
+  game: GameSummary;
   showStatus?: boolean;
 }) {
   const { t, tagLabel } = useLanguage();

@@ -1,4 +1,4 @@
-import type { Game } from '../types/game';
+import type { GameSummary } from '../types/game';
 
 export const priorityCoverCount = 2;
 
@@ -11,7 +11,7 @@ export const coverSizes = [
   'calc((100vw - 341px) * 0.58 / 3 - 18.67px)',
 ].join(', ');
 
-export function getCoverSrcSet(game: Game) {
+export function getCoverSrcSet(game: GameSummary) {
   return game.coverVariants
     ?.map(({ src, width }) => `${src} ${width}w`)
     .join(', ');

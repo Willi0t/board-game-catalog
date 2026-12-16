@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { tagSearchText } from '../i18n/translations';
-import type { Game } from '../types/game';
+import type { GameSummary } from '../types/game';
 import filterGames, {
   defaultCatalogSort,
   type GameFilters,
@@ -20,9 +20,9 @@ const initialFilters: CatalogFilters = {
 };
 
 export default function useCatalog(
-  games: readonly Game[],
+  games: readonly GameSummary[],
   favorites: readonly string[],
-  pickerGames: Game[] | null,
+  pickerGames: GameSummary[] | null,
   recommendationIds: readonly string[] | null = null,
 ) {
   const [filters, setFilters] = useState(initialFilters);
@@ -53,6 +53,6 @@ export default function useCatalog(
     setSort,
     visibleGames,
     selectedGame,
-    selectGame: (game: Game) => setSelectedGameId(game.id),
+    selectGame: (game: GameSummary) => setSelectedGameId(game.id),
   };
 }

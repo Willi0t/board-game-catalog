@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import type useCollections from '../../hooks/useCollections';
 import useModalDialog from '../../hooks/useModalDialog';
 import games from '../../data/games';
+import loadGameDetails from '../../data/loadGameDetails';
+import { hasDetails } from '../../data/gameRecords';
 import filterGames from '../../utils/filterGames';
 import Icon from '../Icon/Icon';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -174,16 +176,17 @@ function Editor({
     setBusy(true);
     setMessage(undefined);
     try {
-      const { games: owned } = await model.fetchOwned(
-        username.trim(),
-        controller.signal,
-        (status) => setMessage([status]),
-      );
+      const [{ games: owned }, { withAllDetails }] = await Promise.all([
+        model.fetchOwned(username.trim(), controller.signal, (status) =>
+          setMessage([status]),
+        ),
+        loadGameDetails(),
+      ]);
       if (controller.signal.aborted) return;
       const result = prepareOwnedCollection(
         username.trim(),
         owned,
-        games,
+        withAllDetails(games),
         bggOnly,
       );
       if (!result.games.length) {
@@ -325,7 +328,8 @@ function Editor({
                           ? {}
                           : {
                               bggOnly: source.bggOnly,
-                              importedGames: source.games,
+                              // Imported games keep their own details.
+                              importedGames: source.games.filter(hasDetails),
                             }),
                       },
                       mode === 'edit' ? model.active : undefined,

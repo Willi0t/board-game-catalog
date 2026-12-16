@@ -1,11 +1,12 @@
 import BggBadge from '../BggBadge/BggBadge';
 import { lookupGame } from './lookupGame';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { formatNotice, type MessageSpec } from '../../i18n/translations';
 import useModalDialog from '../../hooks/useModalDialog';
-import type { Game } from '../../types/game';
+import type { Game, GameSummary } from '../../types/game';
+import { withAllDetails } from '../../data/gameDetails';
 import {
   CoverCollage,
   CatalogIndex,
@@ -33,11 +34,11 @@ interface PrintCatalogProps {
   progress?: PrintProgress;
   collection: {
     name: string;
-    games: Game[];
+    games: GameSummary[];
     bggOnly?: boolean;
   } | null;
-  games: Game[];
-  visibleGames: Game[];
+  games: GameSummary[];
+  visibleGames: GameSummary[];
   openerRef: RefObject<HTMLElement | null>;
   fallbackRef: RefObject<HTMLElement | null>;
   onClose: (progress: PrintProgress) => void;
@@ -71,8 +72,8 @@ function usesImportedData(game: Game, local?: Game) {
 
 export default function PrintCatalog({
   collection,
-  games,
-  visibleGames,
+  games: gameSummaries,
+  visibleGames: visibleSummaries,
   openerRef,
   fallbackRef,
   progress,
@@ -95,9 +96,19 @@ export default function PrintCatalog({
   const [printing, setPrinting] = useState(false);
   const lookup = useRef<AbortController | null>(null);
   const content = useRef<HTMLDivElement>(null);
+  // The print catalog loads with the details bundle, so every game is complete.
+  const games = useMemo(() => withAllDetails(gameSummaries), [gameSummaries]);
+  const visibleGames = useMemo(
+    () => withAllDetails(visibleSummaries),
+    [visibleSummaries],
+  );
+  const collectionGames = useMemo(
+    () => collection && withAllDetails(collection.games),
+    [collection],
+  );
   const selected =
-    scope === 'collection' && collection
-      ? collection.games
+    scope === 'collection' && collectionGames
+      ? collectionGames
       : scope === 'visible'
         ? visibleGames
         : (scope === 'all'

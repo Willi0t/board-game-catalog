@@ -1,4 +1,4 @@
-import type { Game } from '../types/game';
+import type { GameSummary } from '../types/game';
 import { useRef, useState } from 'react';
 import {
   defaultPickerCriteria,
@@ -11,7 +11,7 @@ export default function useGamePicker() {
   // must not silently change the catalog's current results.
   const [result, setResult] = useState<{
     criteria: PickerCriteria;
-    games: Game[];
+    games: GameSummary[];
   } | null>(null);
   const appliedCriteria = result?.criteria ?? null;
   const [isOpen, setIsOpen] = useState(false);
@@ -25,7 +25,7 @@ export default function useGamePicker() {
     if (appliedCriteria) setCriteria({ ...appliedCriteria, ...changes });
     setIsOpen(true);
   };
-  const apply = (games: Game[]) => {
+  const apply = (games: GameSummary[]) => {
     setResult({ criteria, games });
     setIsOpen(false);
   };

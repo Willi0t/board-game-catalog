@@ -13,7 +13,8 @@ import {
   type FetchOwnedGames,
 } from '../utils/ownedGames';
 import type { MessageSpec, Notice } from '../i18n/translations';
-import type { Game } from '../types/game';
+import loadGameDetails from '../data/loadGameDetails';
+import type { GameSummary } from '../types/game';
 
 function initial() {
   let saved: SavedCollection[] = [];
@@ -40,7 +41,7 @@ function initial() {
   };
 }
 export default function useCollections(
-  games: Game[],
+  games: GameSummary[],
   fetchOwned: FetchOwnedGames,
 ) {
   const [state, setState] = useState(initial);
@@ -67,13 +68,16 @@ export default function useCollections(
           prev.shared === shared ? { ...prev, warning: [message] } : prev,
         );
     };
-    fetchDetails(ids, controller.signal, status)
-      .then((result) => {
+    Promise.all([
+      fetchDetails(ids, controller.signal, status),
+      loadGameDetails(),
+    ])
+      .then(([result, { withAllDetails }]) => {
         if (controller.signal.aborted) return;
         const { collection } = prepareOwnedCollection(
           shared.name,
           result.games,
-          games,
+          withAllDetails(games),
           shared.bggOnly,
         );
         const missing = shared.gameIds.length - collection.gameIds.length;

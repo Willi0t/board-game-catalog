@@ -52,6 +52,21 @@ export interface Game {
   gallery?: (string | GameGalleryEntry)[];
 }
 
+/** Fields that only the detail views and the print catalog need. */
+export const gameDetailFields = [
+  'description',
+  'publishers',
+  'designers',
+  'artists',
+  'themes',
+  'gallery',
+  'heroAlt',
+] as const;
+export type GameDetailField = (typeof gameDetailFields)[number];
+/** The catalog card, filter and search data, loaded at startup. */
+export type GameSummary = Omit<Game, GameDetailField | 'longDescription'> &
+  Partial<Pick<Game, 'longDescription'>>;
+
 export interface CoverVariant {
   src: string;
   width: number;

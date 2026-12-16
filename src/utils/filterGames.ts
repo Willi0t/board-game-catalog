@@ -1,4 +1,4 @@
-import type { Game } from '../types/game';
+import type { GameSummary } from '../types/game';
 
 export const defaultCatalogSort = 'bggRating';
 
@@ -19,7 +19,7 @@ export interface GameFilters {
 }
 
 export default function filterGames(
-  games: readonly Game[],
+  games: readonly GameSummary[],
   {
     libraryView = 'all',
     favorites = [],

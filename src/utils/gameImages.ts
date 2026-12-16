@@ -1,6 +1,7 @@
 import { swedish, type Translate } from '../i18n/translations';
 import type {
   Game,
+  GameSummary,
   GalleryImage,
   GameImageKind,
   GameGalleryEntry,
@@ -12,7 +13,7 @@ const stillBySource: Readonly<Record<string, string | undefined>> =
   carouselStills;
 
 export function getGameImage(
-  game: Game,
+  game: GameSummary,
   kind: GameImageKind,
   src?: string,
   title?: string,
@@ -41,7 +42,7 @@ export function getGameImage(
   };
 }
 
-export function getCoverImage(game: Game, t?: Translate) {
+export function getCoverImage(game: GameSummary, t?: Translate) {
   return getGameImage(game, 'cover', game.cover, undefined, game.coverAlt, t);
 }
 

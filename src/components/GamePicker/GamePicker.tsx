@@ -7,7 +7,7 @@ import {
   type RefObject,
   type FormEvent,
 } from 'react';
-import type { Game } from '../../types/game';
+import type { GameSummary } from '../../types/game';
 import {
   gameTypeOptions,
   mechanicOptions,
@@ -33,11 +33,11 @@ import OptionCount from '../OptionCount/OptionCount';
 import styles from './GamePicker.module.css';
 
 interface GamePickerProps {
-  games: readonly Game[];
+  games: readonly GameSummary[];
   onClose: () => void;
   criteria: PickerCriteria;
   onCriteriaChange: (criteria: PickerCriteria) => void;
-  onApply: (games: Game[]) => void;
+  onApply: (games: GameSummary[]) => void;
   onRecommend: (ids: string[]) => void;
   openerRef: RefObject<HTMLElement | null>;
   fallbackRef: RefObject<HTMLElement | null>;
