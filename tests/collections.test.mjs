@@ -110,6 +110,8 @@ for (const bggOnly of [false, true]) {
       playerInteraction: 0,
       minimumAge: 0,
       minutes: null,
+      minMinutes: 45,
+      maxMinutes: null,
       designers: [],
       publishers: ['Local'],
     };
@@ -120,6 +122,8 @@ for (const bggOnly of [false, true]) {
       description: 'BGG description',
       cover: 'image',
       minutes: 100,
+      minMinutes: 60,
+      maxMinutes: 120,
       playerInteraction: 4,
       minimumAge: 8,
       designers: ['Designer'],
@@ -148,6 +152,8 @@ for (const bggOnly of [false, true]) {
     assert.equal(matched.playerInteraction, bggOnly ? 4 : 0);
     assert.equal(matched.minimumAge, bggOnly ? 8 : 0);
     assert.equal(matched.minutes, 100);
+    assert.equal(matched.minMinutes, bggOnly ? 60 : 45);
+    assert.equal(matched.maxMinutes, 120);
     assert.deepEqual(matched.designers, ['Designer']);
     assert.deepEqual(
       matched.publishers,
