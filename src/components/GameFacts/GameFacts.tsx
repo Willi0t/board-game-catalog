@@ -1,6 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { Game } from '../../types/game';
 import BggRating from '../BggRating/BggRating';
+import { formatPlayTime } from '../../utils/playTime';
 import styles from './GameFacts.module.css';
 
 function difficultyColor(weight: number) {
@@ -14,15 +15,16 @@ function difficultyColor(weight: number) {
 
 export default function GameFacts({
   game,
-  showCardHeaderFacts = false,
+  ratingInTitle = false,
   printLayout = false,
 }: {
   game: Game;
-  showCardHeaderFacts?: boolean;
+  /** The detail view shows the BGG rating beside its title. */
+  ratingInTitle?: boolean;
   printLayout?: boolean;
 }) {
   const { t, language } = useLanguage();
-  const headerHasFacts = showCardHeaderFacts || printLayout;
+  const compact = ratingInTitle || printLayout;
   const players =
     game.playersMin == null || game.playersMax == null
       ? t('unknown')
@@ -33,10 +35,9 @@ export default function GameFacts({
     values
       ?.map((value) => value.trim())
       .filter(Boolean)
-      .slice(0, headerHasFacts ? 2 : undefined)
+      .slice(0, compact ? 2 : undefined)
       .join(', ');
   const info = [
-    [t('publicationYear'), headerHasFacts ? undefined : game.publishedYear],
     [t('publisher'), formatCredits(game.publishers)],
     [t('designer'), formatCredits(game.designers)],
     [t('illustrator'), formatCredits(game.artists)],
@@ -47,13 +48,7 @@ export default function GameFacts({
     .join(', ');
   return (
     <div className={printLayout ? styles.printFacts : styles.panel}>
-      <dl className={styles.facts}>
-        {!headerHasFacts && (
-          <div>
-            <dt>{t('players')}</dt>
-            <dd>{players}</dd>
-          </div>
-        )}
+      <dl className={`${styles.facts} ${styles.factGrid}`}>
         <div>
           <dt>{t('bestWith')}</dt>
           <dd>{game.bestWith ?? t('unknown')}</dd>
@@ -101,17 +96,22 @@ export default function GameFacts({
             )}
           </dd>
         </div>
-        {!headerHasFacts && <BggRating value={game.bggRating} />}
-        {!printLayout && game.minutes != null && (
-          <div>
-            <dt>{t('playTime')}</dt>
-            <dd>
-              {t(
-                'minutesValue',
-                new Intl.NumberFormat(language).format(game.minutes),
-              )}
-            </dd>
-          </div>
+        {/* The print card shows these in its title row. */}
+        {!printLayout && (
+          <>
+            <div>
+              <dt>{t('players')}</dt>
+              <dd>{players}</dd>
+            </div>
+            <div>
+              <dt>{t('playTime')}</dt>
+              <dd>{formatPlayTime(game, t, language) ?? t('unknown')}</dd>
+            </div>
+            <div>
+              <dt>{t('publicationYear')}</dt>
+              <dd>{game.publishedYear ?? t('unknown')}</dd>
+            </div>
+          </>
         )}
         {!printLayout && game.minimumAge != null && (
           <div>
@@ -119,6 +119,7 @@ export default function GameFacts({
             <dd>{t('minimumAge', game.minimumAge)}</dd>
           </div>
         )}
+        {!compact && <BggRating value={game.bggRating} />}
       </dl>
       {(info.length > 0 || themes) && (
         <div className={styles.publication}>
@@ -130,7 +131,7 @@ export default function GameFacts({
               </div>
             ))}
             {themes && (
-              <div className={headerHasFacts ? styles.themes : undefined}>
+              <div className={compact ? styles.themes : undefined}>
                 <dt>{t('theme')}</dt>
                 <dd>{themes}</dd>
               </div>

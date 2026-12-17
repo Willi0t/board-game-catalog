@@ -15,6 +15,8 @@ export type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
       | 'playersMin'
       | 'playersMax'
       | 'minutes'
+      | 'minMinutes'
+      | 'maxMinutes'
       | 'publishedYear'
       | 'designers'
       | 'artists'
@@ -174,6 +176,8 @@ function resolveGame(
     playersMin: local?.playersMin ?? remote.playersMin ?? null,
     playersMax: local?.playersMax ?? remote.playersMax ?? null,
     minutes: local?.minutes ?? remote.minutes ?? null,
+    minMinutes: local?.minMinutes ?? remote.minMinutes ?? null,
+    maxMinutes: local?.maxMinutes ?? remote.maxMinutes ?? null,
     publishedYear:
       local?.publishedYear === undefined
         ? remote.publishedYear

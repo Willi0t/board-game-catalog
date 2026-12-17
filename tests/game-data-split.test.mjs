@@ -56,6 +56,8 @@ test('summaries keep the fields the cards, filters and search use', () => {
     'playersMin',
     'playersMax',
     'minutes',
+    'minMinutes',
+    'maxMinutes',
     'bggRating',
     'upcoming',
     'catalogMetadata',
@@ -67,4 +69,8 @@ test('invalid summaries are rejected', () => {
   const [summary] = splitGameRecords(games).summaries;
   assert.throws(() => toGameSummary({ ...summary, playerInteraction: 9 }));
   assert.throws(() => toGameSummary({ ...summary, descriptionStatus: 'x' }));
+  assert.throws(() => toGameSummary({ ...summary, minutes: 0 }));
+  assert.throws(() =>
+    toGameSummary({ ...summary, minMinutes: 90, maxMinutes: 30 }),
+  );
 });

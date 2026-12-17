@@ -15,7 +15,10 @@ export interface Game {
   expansions?: string[];
   playersMin: number | null;
   playersMax: number | null;
+  /** BGG playingtime: the typical play time in minutes. */
   minutes: number | null;
+  minMinutes: number | null;
+  maxMinutes: number | null;
   weight: number | null;
   bggId?: number;
   bggMetadata?: boolean;

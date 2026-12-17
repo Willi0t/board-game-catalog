@@ -49,7 +49,19 @@ function isInteractionScore(
   );
 }
 
+function isPlayTime(value: number | null) {
+  return value === null || (Number.isFinite(value) && value > 0);
+}
+
 export function toGameSummary(record: SummaryRecord): GameSummary {
+  const { minutes, minMinutes, maxMinutes } = record;
+  if (
+    !isPlayTime(minutes) ||
+    !isPlayTime(minMinutes) ||
+    !isPlayTime(maxMinutes) ||
+    (minMinutes !== null && maxMinutes !== null && minMinutes > maxMinutes)
+  )
+    throw new Error(`Invalid play time for ${record.id}`);
   const playerInteraction = record.playerInteraction;
   if (!isInteractionScore(playerInteraction))
     throw new Error(`Invalid interaction score for ${record.id}`);

@@ -13,6 +13,9 @@ const importedFields = [
   'upcoming',
 ];
 
+const playTimeFields = ['minutes', 'minMinutes', 'maxMinutes'];
+const isPlayTime = (value) => Number.isFinite(value) && value > 0;
+
 export function normalizeGameTypes(tags) {
   return [
     ...new Set(
@@ -68,10 +71,16 @@ export function mergeCatalog(existing, source) {
     )
       game.playerInteraction = original.playerInteraction;
     game.gameTypes = normalizeGameTypes(row.gameTypes);
-    // All legacy times were explicitly demo content. Never promote them to facts.
-    if (row.minutes !== undefined) game.minutes = row.minutes;
-    else if (!original || original.metadataStatus === 'placeholder')
-      game.minutes = null;
+    // A real Sheets time wins, but an empty cell never erases a known time
+    // (such as one fetched from BGG). Legacy placeholder times were demo
+    // content and are never promoted to facts.
+    const knownTimes = original && original.metadataStatus !== 'placeholder';
+    for (const field of playTimeFields)
+      game[field] = isPlayTime(row[field])
+        ? row[field]
+        : knownTimes && isPlayTime(original[field])
+          ? original[field]
+          : null;
     game.descriptionStatus =
       original?.descriptionStatus ??
       (original?.description ? 'draft' : 'missing');
@@ -115,6 +124,8 @@ export function mergeCatalog(existing, source) {
       playersMax: null,
       weight: null,
       minutes: null,
+      minMinutes: null,
+      maxMinutes: null,
       bestWith: null,
       playerInteraction: null,
       mechanics: [],
