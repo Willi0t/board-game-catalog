@@ -1,6 +1,11 @@
 import type { FetchOwnedGames, OwnedGame } from './ownedGames';
+import {
+  createProgress,
+  type ProgressTracker,
+  type ReportProgress,
+} from './bggProgress';
 
-import type { Message, MessageSpec, Notice } from '../i18n/translations';
+import type { Message, Notice } from '../i18n/translations';
 
 export class ImportError extends Error {
   readonly notice: Notice;
@@ -9,6 +14,8 @@ export class ImportError extends Error {
     this.notice = messages.map((message) => [message]);
   }
 }
+
+export type Wait = (ms: number, signal: AbortSignal) => Promise<void>;
 
 function pause(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -25,10 +32,13 @@ function pause(ms: number, signal: AbortSignal) {
   });
 }
 
+const batchSize = 20;
+
 async function request(
   params: Record<string, string>,
   signal: AbortSignal,
-  status: (message: MessageSpec) => void,
+  progress: ProgressTracker,
+  wait: Wait,
 ): Promise<{ games: OwnedGame[] }> {
   const url = '/api/catalog-bgg?' + new URLSearchParams(params);
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -45,37 +55,72 @@ async function request(
     if (data?.error === 'bgg-authorization')
       throw new ImportError('bggAuthorization');
     if (attempt < 4) {
-      status([params.username ? 'bggCollectionQueued' : 'bggDetailsRetry']);
-      await pause(Math.min(3000 * 2 ** attempt, 12000), signal);
+      // BGG queues collections (202) and throttles (429): count down each
+      // second so the wait is visible, keeping the percentage where it was.
+      let seconds = Math.min(3 * 2 ** attempt, 12);
+      for (; seconds > 0; seconds--) {
+        progress.waiting(seconds);
+        await wait(1000, signal);
+      }
+      progress.resume();
     }
   }
   throw new ImportError('bggUnavailable', 'tryAgainLater');
 }
 
-export const fetchOwned: FetchOwnedGames = async (username, signal, status) => {
-  status(['bggOwnedLoading']);
-  const { games } = await request({ username }, signal, status);
-  const result = await fetchDetails(
+export async function fetchOwned(
+  username: string,
+  signal: AbortSignal,
+  report: ReportProgress,
+  wait: Wait = pause,
+) {
+  const progress = createProgress('import', report);
+  progress.step({ phase: 'collection' });
+  const { games } = await request({ username }, signal, progress, wait);
+  const result = await loadDetails(
     games.map((game) => game.bggId),
     signal,
-    status,
+    progress,
+    wait,
     games,
   );
   return { games: result.games };
-};
+}
+fetchOwned satisfies FetchOwnedGames;
 
-export async function fetchDetails(
+/** Details for the games of a shared link. */
+export function fetchDetails(
   ids: number[],
   signal: AbortSignal,
-  status: (message: MessageSpec) => void,
+  report: ReportProgress,
+  wait: Wait = pause,
+) {
+  return loadDetails(ids, signal, createProgress('shared', report), wait);
+}
+
+async function loadDetails(
+  ids: number[],
+  signal: AbortSignal,
+  progress: ProgressTracker,
+  wait: Wait,
   games: OwnedGame[] = [],
 ) {
   const owned = new Map(games.map((game) => [game.bggId, game]));
-  for (let start = 0; start < ids.length; start += 20) {
-    const batch = ids.slice(start, start + 20);
-    status(['bggDetailsProgress', start + 1, start + batch.length, ids.length]);
-    await pause(2000, signal);
-    const details = await request({ ids: batch.join(',') }, signal, status);
+  const total = ids.length;
+  let first = 0;
+  let last = 0;
+  for (let start = 0; start < total; start += batchSize) {
+    const batch = ids.slice(start, start + batchSize);
+    first = start + 1;
+    last = start + batch.length;
+    progress.step({ phase: 'details', done: start, total, first, last });
+    await wait(2000, signal);
+    const details = await request(
+      { ids: batch.join(',') },
+      signal,
+      progress,
+      wait,
+    );
     for (const game of details.games) {
       const item = owned.get(game.bggId);
       if (!batch.includes(game.bggId)) continue;
@@ -87,5 +132,7 @@ export async function fetchDetails(
       });
     }
   }
+  // 100 % only now that every group has arrived.
+  progress.step({ phase: 'details', done: total, total, first, last });
   return { games: [...owned.values()] };
 }

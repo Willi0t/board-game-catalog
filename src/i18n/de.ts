@@ -216,7 +216,6 @@ export const messages = {
   chooseGames: 'Spiele manuell auswählen',
   importFromBgg: 'Von BoardGameGeek importieren',
   bggUsername: 'BGG-Benutzername',
-  importingCollection: 'Wird importiert…',
   importCollection: 'Sammlung importieren',
   collectionName: 'Name der Sammlung',
   collectionSearchPlaceholder: 'Titel, Kategorie oder Mechanik',
@@ -255,7 +254,18 @@ export const messages = {
   bggDataKept: 'Bereits geladene Daten bleiben verfügbar.',
   retryIn: 'Neuer Versuch in {0}.',
   bggOwnedLoading: 'Spiele im Besitz werden von BoardGameGeek geladen…',
-  bggDetailsProgress: 'Spieldaten werden von BGG geladen ({0}–{1} von {2})…',
+  bggDetailsGamesProgress:
+    'Spieldaten werden von BGG geladen – Spiele {0}–{1} von {2}',
+  bggDetailsGameProgress:
+    'Spieldaten werden von BGG geladen – Spiel {0} von {1}',
+  bggCollectionQueuedIn:
+    'BGG bereitet die Sammlung vor. Neuer Versuch in {0} s …',
+  bggDetailsRetryIn: 'BGG braucht mehr Zeit. Neuer Versuch in {0} s …',
+  bggProgressLabel: 'Laden von BGG',
+  bggProgressValue: '{0}, {1}',
+  loadingCollectionNamed: '{0} wird geladen',
+  tryAgain: 'Erneut versuchen',
+  cancelImport: 'Import abbrechen',
   catalogDialog: 'Druckkatalog',
   catalogTitle: 'Brettspielkatalog',
   catalogDate: 'Datum',

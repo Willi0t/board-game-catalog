@@ -12,7 +12,8 @@ import {
   prepareOwnedCollection,
   type FetchOwnedGames,
 } from '../utils/ownedGames';
-import type { MessageSpec, Notice } from '../i18n/translations';
+import type { Notice } from '../i18n/translations';
+import type { BggProgress } from '../utils/bggProgress';
 import loadGameDetails from '../data/loadGameDetails';
 import type { GameSummary } from '../types/game';
 
@@ -38,6 +39,7 @@ function initial() {
     warning,
     importedCount: undefined as number | undefined,
     sharedFailed: false,
+    sharedProgress: undefined as BggProgress | undefined,
   };
 }
 export default function useCollections(
@@ -46,6 +48,7 @@ export default function useCollections(
 ) {
   const [state, setState] = useState(initial);
   const [revision, refresh] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     function navigate() {
       setState(initial());
@@ -62,14 +65,14 @@ export default function useCollections(
       .map((id) => Number(id.slice(4)));
     if (!ids.length) return;
     const controller = new AbortController();
-    const status = (message: MessageSpec) => {
+    const report = (progress: BggProgress) => {
       if (!controller.signal.aborted)
         setState((prev) =>
-          prev.shared === shared ? { ...prev, warning: [message] } : prev,
+          prev.shared === shared ? { ...prev, sharedProgress: progress } : prev,
         );
     };
     Promise.all([
-      fetchDetails(ids, controller.signal, status),
+      fetchDetails(ids, controller.signal, report),
       loadGameDetails(),
     ])
       .then(([result, { withAllDetails }]) => {
@@ -86,6 +89,7 @@ export default function useCollections(
             ? {
                 ...prev,
                 shared: collection,
+                sharedProgress: undefined,
                 warning: missing ? [['sharedBggMissing', missing]] : undefined,
               }
             : prev,
@@ -98,6 +102,7 @@ export default function useCollections(
               ? {
                   ...prev,
                   sharedFailed: true,
+                  sharedProgress: undefined,
                   warning:
                     error instanceof ImportError
                       ? error.notice
@@ -107,14 +112,37 @@ export default function useCollections(
           );
       });
     return () => controller.abort();
-  }, [shared, games]);
+  }, [shared, games, attempt]);
   const current = shared ?? saved.find((item) => item.id === active);
   const collection = current ? resolveCollection(current, games) : null;
-  const loadingShared =
-    !state.sharedFailed &&
-    shared?.bggOnly !== undefined &&
-    !shared.importedGames &&
-    shared.gameIds.some((id) => /^bgg-[1-9]\d{0,9}$/.test(id));
+  const bggIds =
+    shared?.bggOnly !== undefined && !shared.importedGames
+      ? shared.gameIds.filter((id) => /^bgg-[1-9]\d{0,9}$/.test(id)).length
+      : 0;
+  const loadingShared = !state.sharedFailed && bggIds > 0;
+  const failedShared = state.sharedFailed && bggIds > 0;
+  // Before the first report the first group is about to be fetched.
+  const sharedProgress: BggProgress | undefined = loadingShared
+    ? (state.sharedProgress ?? {
+        step: {
+          phase: 'details',
+          done: 0,
+          total: bggIds,
+          first: 1,
+          last: Math.min(20, bggIds),
+        },
+        percent: 0,
+      })
+    : undefined;
+  function retryShared() {
+    setState((prev) => ({
+      ...prev,
+      sharedFailed: false,
+      sharedProgress: undefined,
+      warning: undefined,
+    }));
+    setAttempt((n) => n + 1);
+  }
   function open(id: string, items = saved, importedCount?: number) {
     if (location.hash.startsWith('#samling'))
       history.replaceState(null, '', location.pathname + location.search);
@@ -132,6 +160,7 @@ export default function useCollections(
       warning: message,
       importedCount,
       sharedFailed: false,
+      sharedProgress: undefined,
     });
   }
   function save(data: Collection, id?: string, importedCount?: number) {
@@ -152,6 +181,9 @@ export default function useCollections(
     shared: !!shared,
     collection,
     loadingShared,
+    failedShared,
+    sharedProgress,
+    retryShared,
     warning,
     importedCount: state.importedCount,
     open,
