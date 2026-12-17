@@ -67,6 +67,12 @@ const ExploreNavigation = await component(
   'src/components/ExploreNavigation/ExploreNavigation.tsx',
 );
 const ImageModal = await component('src/components/ImageModal/ImageModal.tsx');
+const CollectionDialog = await component(
+  'src/components/Collections/CollectionDialog.tsx',
+);
+const { firstView } = await import(
+  await loadComponent('src/components/Collections/CollectionDialog.tsx')
+);
 const { getBannerCrop, getBannerMask } = await import(
   await loadComponent('src/utils/bannerMask.ts')
 );
@@ -416,4 +422,99 @@ test('shared game type badges show every type and omit missing types without a c
     assert(html.includes(`<li>${tag}</li>`));
   assert.equal((html.match(/<li>/g) || []).length, 3);
   assert.equal(render(GameTypeBadges, { gameTypes: [] }), '');
+});
+
+const collectionDialog = (props) =>
+  render(CollectionDialog, {
+    games: games.slice(0, 5),
+    model: { collection: null, active: '', save() {}, startImport() {} },
+    openerRef: { current: null },
+    fallbackRef: { current: null },
+    onClose() {},
+    ...props,
+  });
+const checkedTitles = (html) =>
+  [...html.matchAll(/<li><label><input type="checkbox"( checked="")?/g)].map(
+    (match) => !!match[1],
+  );
+
+test('a new collection starts on a page with both ways, import first', () => {
+  assert.equal(firstView('new'), 'start');
+  const html = collectionDialog({ mode: 'new' });
+  assert.match(html, /<h2[^>]*>Add your own collection<\/h2>/);
+  const importAt = html.indexOf('Import from BoardGameGeek<span');
+  assert(importAt > 0 && html.includes('Recommended', importAt));
+  assert(html.indexOf('Choose games manually</button>') > importAt);
+  assert(!html.includes('type="checkbox"'));
+});
+
+test('a collection chosen by hand starts with no games and cannot be created yet', () => {
+  const html = collectionDialog({ mode: 'new', startAt: 'choose' });
+  assert.equal(checkedTitles(html).length, 5);
+  assert(checkedTitles(html).every((checked) => !checked));
+  assert.match(html, /0 games of 5 selected/);
+  assert.match(html, /<button disabled="">Create collection<\/button>/);
+  assert.match(html, />Back</);
+});
+
+test('editing and copying open the manual view with the collection filled in', () => {
+  const own = games.slice(0, 5);
+  const collection = { name: 'Fredagsspel', games: [own[1], own[3]] };
+  for (const [mode, button] of [
+    ['edit', 'Save'],
+    ['copy', 'Save copy'],
+  ]) {
+    assert.equal(firstView(mode), 'choose');
+    const html = collectionDialog({
+      mode,
+      model: { collection, active: 'x', save() {}, startImport() {} },
+    });
+    assert.match(html, /value="Fredagsspel"/);
+    const sorted = [...own].sort((a, b) =>
+      a.title.localeCompare(b.title, 'en'),
+    );
+    assert.deepEqual(
+      checkedTitles(html),
+      sorted.map((game) => collection.games.includes(game)),
+    );
+    assert.match(html, /2 games of 5 selected/);
+    assert.match(html, new RegExp(`<button>${button}</button>`));
+    // No start page to go back to.
+    assert(!html.includes('>Back<'));
+  }
+});
+
+test('an imported collection offers only its own games', () => {
+  const own = games.slice(0, 2).map((game) => ({ ...game, bggId: 1 }));
+  const html = collectionDialog({
+    mode: 'edit',
+    model: {
+      collection: { name: 'BGG', bggOnly: false, games: own },
+      active: 'x',
+      save() {},
+      startImport() {},
+    },
+  });
+  assert.equal(checkedTitles(html).length, 2);
+  assert.match(html, /2 games of 2 selected/);
+});
+
+test('sharing shows the name, a read-only link and the copy button', (t) => {
+  assert.equal(firstView('share'), 'share');
+  // The link is built on the page's own address.
+  globalThis.location = new URL('https://example.test/');
+  t.after(() => delete globalThis.location);
+  const html = collectionDialog({
+    mode: 'share',
+    model: {
+      collection: { name: 'Fredagsspel', games: games.slice(0, 2) },
+      active: 'x',
+      save() {},
+      startImport() {},
+    },
+  });
+  assert.match(html, />Share collection</);
+  assert.match(html, /Fredagsspel/);
+  assert.match(html, /<input readOnly="" value="[^"]+#samling/);
+  assert.match(html, /Copy link<\/button>/);
 });

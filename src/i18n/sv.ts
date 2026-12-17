@@ -227,10 +227,15 @@ export const messages = {
   bggUsername: 'BGG-användarnamn',
   importCollection: 'Importera samling',
   collectionName: 'Samlingens namn',
-  collectionSearchPlaceholder: 'Titel, kategori eller mekanik',
-  selectedGameOne: '{0} valt spel',
-  selectedGameMany: '{0} valda spel',
-  saveCollection: 'Spara samling',
+  collectionIntro:
+    'Bläddra i din egen samling, välj spel åt dig och skriv ut den som en katalog.',
+  collectionImportFeature: 'Hämta spelen du äger på BGG med ditt användarnamn.',
+  collectionChooseFeature:
+    'Bocka för spel ur katalogen och ge samlingen ett namn.',
+  bggOnlyHelp:
+    'Spelen visas med BGG:s uppgifter och bilder i stället för katalogens egna.',
+  saveChanges: 'Spara',
+  saveCopy: 'Spara kopia',
   collectionLocalOnly: 'Samlingen sparas bara i den här webbläsaren.',
   saveCollectionFailed:
     'Kunde inte spara samlingen. Kontrollera webbläsarens lagringsutrymme och inställningar.',

@@ -1,24 +1,14 @@
-import BggBadge from '../BggBadge/BggBadge';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type useCollections from '../../hooks/useCollections';
-import useModalDialog from '../../hooks/useModalDialog';
 import games from '../../data/games';
-import { hasDetails } from '../../data/gameRecords';
-import filterGames from '../../utils/filterGames';
 import Icon from '../Icon/Icon';
 import { useLanguage } from '../../i18n/LanguageContext';
-import {
-  formatNotice,
-  tagSearchText,
-  type Notice,
-} from '../../i18n/translations';
-
-import { collectionShareUrl } from '../../utils/collections';
+import { formatNotice } from '../../i18n/translations';
+import CollectionDialog, { type CollectionMode } from './CollectionDialog';
 import styles from './Collections.module.css';
 
 type Model = ReturnType<typeof useCollections>;
-type Mode = 'new' | 'edit' | 'share' | 'copy';
 
 export function CreateCollection({
   model,
@@ -44,9 +34,10 @@ export function CreateCollection({
       </button>
       {open &&
         createPortal(
-          <Editor
+          <CollectionDialog
             mode="new"
             model={model}
+            games={games}
             openerRef={opener}
             fallbackRef={opener}
             onClose={() => setOpen(false)}
@@ -67,13 +58,13 @@ export default function Collections({
   const { t, language } = useLanguage();
   const ownerTitle = t('ownerCollection');
   const { collection, shared, active, saved, warning, open } = model;
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [mode, setMode] = useState<CollectionMode | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const fallback = useRef<HTMLSelectElement>(null);
   useEffect(() => {
     if (model.revision > 0) fallback.current?.focus({ preventScroll: true });
   }, [model.revision]);
-  function show(button: HTMLButtonElement, next: Mode) {
+  function show(button: HTMLButtonElement, next: CollectionMode) {
     opener.current = button;
     setMode(next);
   }
@@ -172,233 +163,18 @@ export default function Collections({
       )}
       {mode &&
         createPortal(
-          <Editor
-            {...{ mode, model, openerRef: opener, fallbackRef: fallback }}
+          <CollectionDialog
+            {...{
+              mode,
+              model,
+              games,
+              openerRef: opener,
+              fallbackRef: fallback,
+            }}
             onClose={() => setMode(null)}
           />,
           document.body,
         )}
     </section>
-  );
-}
-
-function Editor({
-  mode,
-  model,
-  ...options
-}: {
-  mode: Mode;
-  model: Model;
-  openerRef: RefObject<HTMLButtonElement | null>;
-  fallbackRef: RefObject<HTMLElement | null>;
-  onClose: () => void;
-}) {
-  const dialog = useModalDialog(options);
-  const { t, language } = useLanguage();
-  const [bggOnly, setBggOnly] = useState(false);
-  const [username, setUsername] = useState('');
-  /** The catalog shows the import while it loads; the dialog closes. */
-  function importOwned() {
-    model.startImport(username.trim(), bggOnly);
-    options.onClose();
-  }
-
-  const source = mode === 'new' ? null : model.collection;
-  const [name, setName] = useState(source?.name ?? '');
-  const [gameIds, setIds] = useState(
-    () => source?.games.map((g) => g.id) ?? [],
-  );
-  const [query, setQuery] = useState('');
-  const [importing, setImporting] = useState(false);
-  const [message, setMessage] = useState<Notice>();
-  const matches = filterGames(
-    source?.bggOnly !== undefined ? source.games : games,
-    { query: query.trim(), sort: 'name' },
-    tagSearchText,
-    language,
-  );
-  const url = collectionShareUrl(
-    { name, bggOnly: source?.bggOnly, games: source?.games ?? [] },
-    gameIds,
-  );
-  const titles = {
-    new: t('createCollection'),
-    edit: t('editCollection'),
-    copy: t('copyCollection'),
-    share: t('shareCollection'),
-  };
-  return (
-    <dialog {...dialog} className={styles.dialog} aria-label={titles[mode]}>
-      <div className={styles.content}>
-        <header>
-          <h2>{titles[mode]}</h2>
-          <button onClick={options.onClose}>{t('close')}</button>
-        </header>
-        {mode === 'share' ? (
-          <>
-            <strong>{name}</strong>
-            <p>{t('shareHelp')}</p>
-            <label>
-              {t('shareLink')}
-              <input readOnly value={url} onFocus={(e) => e.target.select()} />
-            </label>
-            <button
-              className={styles.primary}
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(url);
-                  setMessage([['linkCopied']]);
-                } catch {
-                  setMessage([['copyLinkHelp']]);
-                }
-              }}
-            >
-              {t('copyLink')}
-            </button>
-          </>
-        ) : (
-          <>
-            {mode === 'new' && (
-              <div className={styles.actions}>
-                <button
-                  aria-pressed={!importing}
-                  onClick={() => setImporting(false)}
-                >
-                  {t('chooseGames')}
-                </button>
-                <button
-                  aria-pressed={importing}
-                  onClick={() => setImporting(true)}
-                >
-                  {t('importFromBgg')}
-                </button>
-              </div>
-            )}
-            {importing ? (
-              <>
-                <label>
-                  {t('bggUsername')}
-                  <input
-                    placeholder="acheaphigh"
-                    autoComplete="off"
-                    maxLength={60}
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                  />
-                </label>
-                <label className={styles.sourceChoice}>
-                  <input
-                    type="checkbox"
-                    checked={bggOnly}
-                    onChange={(e) => setBggOnly(e.target.checked)}
-                  />
-                  {t('bggOnly')}
-                </label>
-                <button
-                  className={styles.primary}
-                  disabled={!username.trim()}
-                  onClick={importOwned}
-                >
-                  {t('importCollection')}
-                </button>
-              </>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  try {
-                    model.save(
-                      {
-                        name: name.trim(),
-                        gameIds,
-                        ...(source?.bggOnly === undefined
-                          ? {}
-                          : {
-                              bggOnly: source.bggOnly,
-                              ...(source.bggUser && {
-                                bggUser: source.bggUser,
-                              }),
-                              // Imported games keep their own details.
-                              importedGames: source.games.filter(hasDetails),
-                            }),
-                      },
-                      mode === 'edit' ? model.active : undefined,
-                    );
-                    options.onClose();
-                  } catch {
-                    setMessage([['saveCollectionFailed']]);
-                  }
-                }}
-              >
-                <label>
-                  {t('collectionName')}
-                  <input
-                    required
-                    maxLength={60}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                  />
-                </label>
-                <label>
-                  {t('search')}
-                  <input
-                    type="search"
-                    value={query}
-                    placeholder={t('collectionSearchPlaceholder')}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                </label>
-                <div className={styles.list}>
-                  {matches.length === 0 && (
-                    <p role="status">{t('noGamesFound')}</p>
-                  )}
-                  {matches.map((game) => (
-                    <label key={game.id}>
-                      <input
-                        type="checkbox"
-                        checked={gameIds.includes(game.id)}
-                        onChange={(e) =>
-                          setIds(
-                            e.target.checked
-                              ? [...gameIds, game.id]
-                              : gameIds.filter((id) => id !== game.id),
-                          )
-                        }
-                      />
-                      {[game.title, game.edition].filter(Boolean).join(' · ')}
-                    </label>
-                  ))}
-                </div>
-                <footer>
-                  <span aria-live="polite">
-                    {formatNotice(t, language, [
-                      [
-                        gameIds.length === 1
-                          ? 'selectedGameOne'
-                          : 'selectedGameMany',
-                        gameIds.length,
-                      ],
-                    ])}
-                  </span>
-                  <button
-                    className={styles.primary}
-                    disabled={!name.trim() || !gameIds.length}
-                  >
-                    {t('saveCollection')}
-                  </button>
-                </footer>
-                <small>{t('collectionLocalOnly')}</small>
-              </form>
-            )}
-          </>
-        )}
-        {message && <p role="status">{formatNotice(t, language, message)}</p>}
-        {mode === 'new' && (
-          <footer className={styles.dialogCredit}>
-            <BggBadge />
-          </footer>
-        )}
-      </div>
-    </dialog>
   );
 }

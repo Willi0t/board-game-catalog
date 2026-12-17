@@ -232,10 +232,16 @@ export const messages = {
   bggUsername: 'Nom d’utilisateur BGG',
   importCollection: 'Importer la collection',
   collectionName: 'Nom de la collection',
-  collectionSearchPlaceholder: 'Titre, catégorie ou mécanique',
-  selectedGameOne: '{0} jeu sélectionné',
-  selectedGameMany: '{0} jeux sélectionnés',
-  saveCollection: 'Enregistrer la collection',
+  collectionIntro:
+    'Parcourez votre propre collection, laissez-la choisir des jeux pour vous et imprimez-la sous forme de catalogue.',
+  collectionImportFeature:
+    'Récupérez les jeux que vous possédez sur BGG avec votre nom d’utilisateur.',
+  collectionChooseFeature:
+    'Cochez des jeux du catalogue et donnez un nom à la collection.',
+  bggOnlyHelp:
+    'Les jeux affichent les informations et les images de BGG au lieu de celles du catalogue.',
+  saveChanges: 'Enregistrer',
+  saveCopy: 'Enregistrer une copie',
   collectionLocalOnly:
     'La collection est enregistrée uniquement dans ce navigateur.',
   saveCollectionFailed:

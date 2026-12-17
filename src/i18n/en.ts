@@ -225,10 +225,15 @@ export const messages = {
   bggUsername: 'BGG username',
   importCollection: 'Import collection',
   collectionName: 'Collection name',
-  collectionSearchPlaceholder: 'Title, category or mechanic',
-  selectedGameOne: '{0} game selected',
-  selectedGameMany: '{0} games selected',
-  saveCollection: 'Save collection',
+  collectionIntro:
+    'Browse your own collection, let it pick games for you and print it as a catalog.',
+  collectionImportFeature: 'Fetch the games you own on BGG with your username.',
+  collectionChooseFeature:
+    'Tick games from the catalog and give the collection a name.',
+  bggOnlyHelp:
+    'Games show BGG’s details and images instead of the catalog’s own.',
+  saveChanges: 'Save',
+  saveCopy: 'Save copy',
   collectionLocalOnly: 'The collection is saved in this browser only.',
   saveCollectionFailed:
     'Could not save the collection. Check your browser’s storage and settings.',
