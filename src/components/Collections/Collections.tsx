@@ -106,7 +106,7 @@ export default function Collections({
           </select>
         </div>
       </div>
-      {collection && !model.loadingShared && (
+      {collection && !model.loadingShared && !model.failedShared && (
         <>
           {model.importedCount !== undefined && (
             <p role="status" className={styles.note}>
@@ -130,7 +130,8 @@ export default function Collections({
           )}
         </>
       )}
-      {warning && (
+      {/* A failed shared link shows its error in the catalog area. */}
+      {warning && !model.failedShared && (
         <p
           role={model.loadingShared ? 'status' : 'alert'}
           className={model.loadingShared ? styles.note : styles.alert}
@@ -140,7 +141,7 @@ export default function Collections({
       )}
       {collection && (
         <div className={styles.actions}>
-          {!model.loadingShared && (
+          {!model.loadingShared && !model.failedShared && (
             <>
               <button
                 type="button"

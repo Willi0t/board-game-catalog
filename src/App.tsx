@@ -26,6 +26,7 @@ import Sidebar from './components/Sidebar/Sidebar';
 import Header from './components/Header/Header';
 import CatalogToolbar from './components/CatalogToolbar/CatalogToolbar';
 import GameCollection from './components/GameCollection/GameCollection';
+import SharedLoading from './components/BggProgress/SharedLoading';
 import ImageModal from './components/ImageModal/ImageModal';
 const loadDetailViews = () => import('./components/DetailViews/DetailViews');
 const GameDetails = lazy(() =>
@@ -172,89 +173,95 @@ function Library({
           view={view}
           onOpenPicker={picker.open}
         >
-          <div className={styles['collection-layout']}>
-            <div className={styles['catalog-column']}>
-              {aiIds ? (
-                <section
-                  className={styles.aiResults}
-                  aria-label={t('aiResults')}
-                >
-                  <strong>{t('aiResults')}</strong>
-                  <button onClick={clearAi}>{t('clearAi')}</button>
-                </section>
-              ) : picker.appliedCriteria ? (
-                <Suspense fallback={null}>
-                  <GamePickerResult
-                    games={library}
-                    criteria={picker.appliedCriteria}
-                    count={catalog.visibleGames.length}
-                    onEdit={picker.open}
-                    onClear={picker.clearResults}
+          {collections.loadingShared || collections.failedShared ? (
+            <SharedLoading model={collections} />
+          ) : (
+            <div className={styles['collection-layout']}>
+              <div className={styles['catalog-column']}>
+                {aiIds ? (
+                  <section
+                    className={styles.aiResults}
+                    aria-label={t('aiResults')}
+                  >
+                    <strong>{t('aiResults')}</strong>
+                    <button onClick={clearAi}>{t('clearAi')}</button>
+                  </section>
+                ) : picker.appliedCriteria ? (
+                  <Suspense fallback={null}>
+                    <GamePickerResult
+                      games={library}
+                      criteria={picker.appliedCriteria}
+                      count={catalog.visibleGames.length}
+                      onEdit={picker.open}
+                      onClear={picker.clearResults}
+                    />
+                  </Suspense>
+                ) : (
+                  <CatalogToolbar
+                    {...catalog.filters}
+                    onMechanicChange={(value) => changeTag('mechanic', value)}
+                    onGameTypeChange={(value) => changeTag('gameType', value)}
+                    onAvailabilityChange={(value) =>
+                      catalog.updateFilter('availability', value)
+                    }
+                    onReset={reset}
+                    onQueryChange={(value) =>
+                      catalog.updateFilter('query', value)
+                    }
+                    onPlayersChange={(value) =>
+                      catalog.updateFilter('players', value)
+                    }
+                    onDurationChange={(value) =>
+                      catalog.updateFilter('duration', value)
+                    }
                   />
-                </Suspense>
-              ) : (
-                <CatalogToolbar
-                  {...catalog.filters}
-                  onMechanicChange={(value) => changeTag('mechanic', value)}
-                  onGameTypeChange={(value) => changeTag('gameType', value)}
-                  onAvailabilityChange={(value) =>
-                    catalog.updateFilter('availability', value)
+                )}
+                <GameCollection
+                  games={catalog.visibleGames}
+                  selectedGame={selectedGame}
+                  favorites={favorites}
+                  sort={catalog.sort}
+                  onSortChange={
+                    aiIds || picker.appliedCriteria
+                      ? undefined
+                      : catalog.setSort
                   }
-                  onReset={reset}
-                  onQueryChange={(value) =>
-                    catalog.updateFilter('query', value)
+                  onSelectGame={selectGame}
+                  onOpenDetails={openDetails}
+                  onReset={
+                    picker.appliedCriteria
+                      ? (trigger) => picker.open(trigger)
+                      : reset
                   }
-                  onPlayersChange={(value) =>
-                    catalog.updateFilter('players', value)
-                  }
-                  onDurationChange={(value) =>
-                    catalog.updateFilter('duration', value)
-                  }
+                  isPickerResult={picker.appliedCriteria !== null}
                 />
-              )}
-              <GameCollection
-                games={catalog.visibleGames}
-                selectedGame={selectedGame}
-                favorites={favorites}
-                sort={catalog.sort}
-                onSortChange={
-                  aiIds || picker.appliedCriteria ? undefined : catalog.setSort
-                }
-                onSelectGame={selectGame}
-                onOpenDetails={openDetails}
-                onReset={
-                  picker.appliedCriteria
-                    ? (trigger) => picker.open(trigger)
-                    : reset
-                }
-                isPickerResult={picker.appliedCriteria !== null}
-              />
+              </div>
+              <GameInfoPanel
+                gameId={selectedGame?.id}
+                isMobile={isMobile}
+                isOpen={mobilePanel.isOpen}
+                onClose={mobilePanel.close}
+                openerRef={mobilePanel.openerRef}
+                fallbackRef={libraryRef}
+                panelRef={mobilePanel.panelRef}
+              >
+                {selectedGame && (
+                  <Suspense fallback={null}>
+                    <GameDetails
+                      game={selectedGame}
+                      isFavorite={favorites.includes(selectedGame.id)}
+                      onToggleFavorite={toggleFavorite}
+                      tab={tab}
+                      onTabChange={setTab}
+                      onOpenImage={imageModal.open}
+                      onShowMore={isMobile ? undefined : openDetails}
+                      collectionIndex={library.indexOf(selectedGame) + 1}
+                    />
+                  </Suspense>
+                )}
+              </GameInfoPanel>
             </div>
-            <GameInfoPanel
-              gameId={selectedGame?.id}
-              isMobile={isMobile}
-              isOpen={mobilePanel.isOpen}
-              onClose={mobilePanel.close}
-              openerRef={mobilePanel.openerRef}
-              fallbackRef={libraryRef}
-              panelRef={mobilePanel.panelRef}
-            >
-              {selectedGame && (
-                <Suspense fallback={null}>
-                  <GameDetails
-                    game={selectedGame}
-                    isFavorite={favorites.includes(selectedGame.id)}
-                    onToggleFavorite={toggleFavorite}
-                    tab={tab}
-                    onTabChange={setTab}
-                    onOpenImage={imageModal.open}
-                    onShowMore={isMobile ? undefined : openDetails}
-                    collectionIndex={library.indexOf(selectedGame) + 1}
-                  />
-                </Suspense>
-              )}
-            </GameInfoPanel>
-          </div>
+          )}
         </Header>
       </main>
       {printOpen && (
