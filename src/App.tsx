@@ -271,33 +271,35 @@ function Library({
                 }
               />
             </div>
-            {/* Until the games are in there is nothing to show details of. */}
-            {!load && (
-              <GameInfoPanel
-                gameId={selectedGame?.id}
-                isMobile={isMobile}
-                isOpen={mobilePanel.isOpen}
-                onClose={mobilePanel.close}
-                openerRef={mobilePanel.openerRef}
-                fallbackRef={libraryRef}
-                panelRef={mobilePanel.panelRef}
-              >
-                {selectedGame && (
-                  <Suspense fallback={null}>
-                    <GameDetails
-                      game={selectedGame}
-                      isFavorite={favorites.includes(selectedGame.id)}
-                      onToggleFavorite={toggleFavorite}
-                      tab={tab}
-                      onTabChange={setTab}
-                      onOpenImage={imageModal.open}
-                      onShowMore={isMobile ? undefined : openDetails}
-                      collectionIndex={library.indexOf(selectedGame) + 1}
-                    />
-                  </Suspense>
-                )}
-              </GameInfoPanel>
-            )}
+            {/* Until the games are in, the panel shows only its outline. */}
+            <GameInfoPanel
+              gameId={load ? undefined : selectedGame?.id}
+              loading={
+                load && { animated: !load.error, leaving: !!load.leaving }
+              }
+              appear={collections.loadedCount !== undefined}
+              isMobile={isMobile}
+              isOpen={mobilePanel.isOpen}
+              onClose={mobilePanel.close}
+              openerRef={mobilePanel.openerRef}
+              fallbackRef={libraryRef}
+              panelRef={mobilePanel.panelRef}
+            >
+              {selectedGame && (
+                <Suspense fallback={null}>
+                  <GameDetails
+                    game={selectedGame}
+                    isFavorite={favorites.includes(selectedGame.id)}
+                    onToggleFavorite={toggleFavorite}
+                    tab={tab}
+                    onTabChange={setTab}
+                    onOpenImage={imageModal.open}
+                    onShowMore={isMobile ? undefined : openDetails}
+                    collectionIndex={library.indexOf(selectedGame) + 1}
+                  />
+                </Suspense>
+              )}
+            </GameInfoPanel>
           </div>
         </Header>
       </main>

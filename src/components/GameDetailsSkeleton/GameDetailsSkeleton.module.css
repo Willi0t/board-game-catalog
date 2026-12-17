@@ -1,0 +1,160 @@
+/* Mirrors GameDetails, GameBanner and GameFacts: keep the measures in step. */
+.skeleton {
+  --skeleton-surface: #eee7e1;
+  --skeleton-shine: rgb(255 255 255 / 55%);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  background: #fbfaf8e8;
+  transition: opacity 0.3s ease;
+}
+
+.skeleton[data-leaving] {
+  opacity: 0;
+}
+
+.block {
+  background-color: var(--skeleton-surface);
+}
+
+.banner {
+  aspect-ratio: 1200 / 680;
+  width: 100%;
+  background-color: #ebe3dc;
+}
+
+.content {
+  padding: 23px 24px 0;
+}
+
+.edition {
+  width: 34%;
+  height: 8px;
+  margin: 1px 0 8px;
+  border-radius: 3px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  margin-block-end: 15px;
+}
+
+.title {
+  flex: 0 1 58%;
+  height: 26px;
+  margin-block: 3px;
+  border-radius: 5px;
+}
+
+.rating {
+  flex: 0 0 auto;
+  width: 66px;
+  height: 21px;
+  margin-inline-start: auto;
+  border-radius: 4px;
+}
+
+.factPanel {
+  margin: 20px 0 10px;
+  padding: 16px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.publication {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block-start: 14px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid #e1d7dc;
+}
+
+.label {
+  width: 62%;
+  height: 9px;
+  margin-block: 3px 2px;
+  border-radius: 3px;
+}
+
+.value {
+  width: 48%;
+  height: 12px;
+  margin-block: 10px 4px;
+  border-radius: 3px;
+}
+
+.tabs {
+  display: flex;
+  gap: 23px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e4dad5;
+}
+
+.tab {
+  width: 58px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.tab + .tab {
+  width: 44px;
+}
+
+.text {
+  display: grid;
+  gap: 11px;
+  padding-block: 20px 24px;
+}
+
+.line {
+  height: 9px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One slow sweep across the whole panel: on its near-white background it
+     only shows over the surfaces. */
+  .skeleton[data-animated]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 35%,
+      var(--skeleton-shine) 50%,
+      transparent 65%
+    );
+    transform: translateX(-100%);
+    animation: skeleton-shine 2.4s ease-in-out 0.3s infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes skeleton-shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    transition: none;
+  }
+}
+
+@media (max-width: 1150px) {
+  .content {
+    padding: 20px 20px 0;
+  }
+
+  .title {
+    height: 24px;
+  }
+}
