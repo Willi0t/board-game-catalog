@@ -98,7 +98,9 @@ test('owned game adapter matches confirmed IDs, preserves artwork and supports e
   assert.equal(result.games[0].hero, local.hero);
   assert.equal(result.games[0].description, local.description);
   assert.equal(result.games[0].weight, local.weight);
-  assert.equal(result.games[0].minutes, 100);
+  // Local play times win over BGG's once the catalog has them.
+  assert.equal(result.games[0].minutes, local.minutes);
+  assert.equal(result.games[1].minutes, 100);
   assert.equal(result.games[1].hero, 'external');
   assert.equal(resolveCollection(result.collection, result.games).missing, 0);
 });

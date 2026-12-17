@@ -239,7 +239,15 @@ test('simultaneous filters, favorites, tag search and unknown availability', () 
     }).map((game) => game.id),
     ['burgundy'],
   );
-  assert.equal(filterGames(games, { duration: '30' }).length, 0);
+  const short = filterGames(games, { duration: '30' });
+  assert(short.length > 0);
+  assert.deepEqual(
+    short.map((game) => game.id).sort(),
+    games
+      .filter((game) => game.minutes != null && game.minutes <= 30)
+      .map((game) => game.id)
+      .sort(),
+  );
   assert.equal(filterGames(games, { query: 'no-such-game' }).length, 0);
 });
 
