@@ -10,6 +10,11 @@
   margin: 0;
 }
 
+/* Best with · Difficulty · Interaction, then Players · Play time · Year. */
+.panel .factGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .facts > div {
   min-width: 0;
 }
@@ -64,6 +69,12 @@
 .publication {
   margin-block-start: 14px;
   padding-block-start: 14px;
+}
+
+@media (max-width: 900px) {
+  .panel .factGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .printFacts {
