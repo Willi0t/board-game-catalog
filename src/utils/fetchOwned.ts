@@ -1,10 +1,5 @@
 import type { FetchOwnedGames, OwnedGame } from './ownedGames';
-import {
-  createProgress,
-  type BggStep,
-  type ProgressTracker,
-  type ReportProgress,
-} from './bggProgress';
+import type { ReportStep } from './bggLoading';
 import { fetchCoverThemes } from './coverThemes';
 
 import type { Message, Notice } from '../i18n/translations';
@@ -39,7 +34,8 @@ const batchSize = 20;
 async function request(
   params: Record<string, string>,
   signal: AbortSignal,
-  progress: ProgressTracker,
+  phase: 'collection' | 'details',
+  report: ReportStep,
   wait: Wait,
 ): Promise<{ games: OwnedGame[] }> {
   const url = '/api/catalog-bgg?' + new URLSearchParams(params);
@@ -58,69 +54,76 @@ async function request(
       throw new ImportError('bggAuthorization');
     if (attempt < 4) {
       // BGG queues collections (202) and throttles (429): count down each
-      // second so the wait is visible, keeping the percentage where it was.
-      let seconds = Math.min(3 * 2 ** attempt, 12);
-      for (; seconds > 0; seconds--) {
-        progress.waiting(seconds);
+      // second so the wait is visible.
+      for (
+        let seconds = Math.min(3 * 2 ** attempt, 12);
+        seconds > 0;
+        seconds--
+      ) {
+        report({ phase, retryIn: seconds });
         await wait(1000, signal);
       }
-      progress.resume();
+      report({ phase });
     }
   }
   throw new ImportError('bggUnavailable', 'tryAgainLater');
 }
 
+/** An import: the owned list, the details in groups, then the colours. */
 export async function fetchOwned(
   username: string,
   signal: AbortSignal,
-  report: ReportProgress,
+  report: ReportStep,
   wait: Wait = pause,
 ) {
-  const progress = createProgress('import', report);
-  progress.step({ phase: 'collection' });
-  const { games } = await request({ username }, signal, progress, wait);
-  const result = await loadDetails(
+  report({ phase: 'collection' });
+  const { games } = await request(
+    { username },
+    signal,
+    'collection',
+    report,
+    wait,
+  );
+  const details = await loadDetails(
     games.map((game) => game.bggId),
     signal,
-    progress,
+    report,
     wait,
     games,
   );
-  return { games: await withColors(result, signal, progress) };
+  return { games: await withColors(details, signal, report) };
 }
 fetchOwned satisfies FetchOwnedGames;
 
-/** Details for the games of a shared link, then their colours. */
+/** A shared link: the details of its games, then their colours. */
 export async function fetchShared(
   ids: number[],
   signal: AbortSignal,
-  report: ReportProgress,
+  report: ReportStep,
   wait: Wait = pause,
 ) {
-  const progress = createProgress('shared', report);
-  const result = await loadDetails(ids, signal, progress, wait);
-  return { games: await withColors(result, signal, progress) };
+  const details = await loadDetails(ids, signal, report, wait);
+  return { games: await withColors(details, signal, report) };
 }
 
 /** Game details without colours. */
-export function fetchDetails(
+export async function fetchDetails(
   ids: number[],
   signal: AbortSignal,
-  report: ReportProgress = () => {},
   wait: Wait = pause,
 ) {
-  return loadDetails(ids, signal, createProgress('shared', report), wait);
+  return { games: await loadDetails(ids, signal, () => {}, wait) };
 }
 
 /** Adds the colours of each game's thumbnail, one request per game. */
 async function withColors(
-  { games, finished }: { games: OwnedGame[]; finished: BggStep },
+  games: OwnedGame[],
   signal: AbortSignal,
-  progress: ProgressTracker,
+  report: ReportStep,
 ) {
-  const themes = await fetchCoverThemes(games, signal);
-  // 100 % only now that every game and its colours have arrived.
-  progress.step(finished);
+  const themes = await fetchCoverThemes(games, signal, (progress) =>
+    report({ phase: 'colors', ...progress }),
+  );
   return games.map((game) => {
     const coverTheme = themes.get(game.bggId);
     return coverTheme === undefined ? game : { ...game, coverTheme };
@@ -130,24 +133,20 @@ async function withColors(
 async function loadDetails(
   ids: number[],
   signal: AbortSignal,
-  progress: ProgressTracker,
+  report: ReportStep,
   wait: Wait,
   games: OwnedGame[] = [],
 ) {
   const owned = new Map(games.map((game) => [game.bggId, game]));
-  const total = ids.length;
-  let first = 0;
-  let last = 0;
-  for (let start = 0; start < total; start += batchSize) {
+  report({ phase: 'details' });
+  for (let start = 0; start < ids.length; start += batchSize) {
     const batch = ids.slice(start, start + batchSize);
-    first = start + 1;
-    last = start + batch.length;
-    progress.step({ phase: 'details', done: start, total, first, last });
     await wait(2000, signal);
     const details = await request(
       { ids: batch.join(',') },
       signal,
-      progress,
+      'details',
+      report,
       wait,
     );
     for (const game of details.games) {
@@ -161,12 +160,5 @@ async function loadDetails(
       });
     }
   }
-  const finished: BggStep = {
-    phase: 'details',
-    done: total,
-    total,
-    first,
-    last,
-  };
-  return { games: [...owned.values()], finished };
+  return [...owned.values()];
 }

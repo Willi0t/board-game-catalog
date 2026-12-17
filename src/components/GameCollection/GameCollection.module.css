@@ -92,3 +92,20 @@
 .collection-heading p {
   color: #80756e;
 }
+
+/* Cards fade in once a BGG collection has loaded. */
+.appear {
+  animation: appear 0.4s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appear {
+    animation: none;
+  }
+}

@@ -1,4 +1,4 @@
-import type { ReportProgress } from './bggProgress';
+import type { ReportStep } from './bggLoading';
 import type { Game } from '../types/game';
 import type { Collection } from './collections';
 import { deriveBggTags } from '../constants/bggTagMap';
@@ -44,7 +44,7 @@ export type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
 export type FetchOwnedGames = (
   username: string,
   signal: AbortSignal,
-  report: ReportProgress,
+  report: ReportStep,
 ) => Promise<{ games: OwnedGame[] }>;
 
 function text(local?: string, remote?: string) {

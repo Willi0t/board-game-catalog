@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import Icon from '../Icon/Icon';
 
@@ -25,6 +26,8 @@ interface CatalogToolbarProps {
   onQueryChange: (query: string) => void;
   onPlayersChange: (players: string) => void;
   onDurationChange: (duration: string) => void;
+  /** While a collection loads there is nothing to search or filter yet. */
+  disabled?: boolean;
 }
 export default function CatalogToolbar({
   query,
@@ -40,12 +43,24 @@ export default function CatalogToolbar({
   onQueryChange,
   onPlayersChange,
   onDurationChange,
+  disabled = false,
 }: CatalogToolbarProps) {
   const { t, tagLabel, language } = useLanguage();
   // Every game in a BGG collection is owned, so availability does not filter.
   const ownedCollection = useOwnedCollection();
+  const note = useId();
   return (
-    <div className={styles['toolbar']}>
+    <fieldset
+      className={styles['toolbar']}
+      disabled={disabled}
+      title={disabled ? t('filtersWhileLoading') : undefined}
+      aria-describedby={disabled ? note : undefined}
+    >
+      {disabled && (
+        <p id={note} className={styles.loadingNote}>
+          {t('filtersWhileLoading')}
+        </p>
+      )}
       <label className={styles['search']}>
         <Icon name="search" size={19} />
         <input
@@ -129,6 +144,6 @@ export default function CatalogToolbar({
           {t('resetFilters')}
         </button>
       </div>
-    </div>
+    </fieldset>
   );
 }

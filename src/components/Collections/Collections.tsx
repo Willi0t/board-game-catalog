@@ -1,13 +1,9 @@
 import BggBadge from '../BggBadge/BggBadge';
-import BggProgress from '../BggProgress/BggProgress';
-import type { BggProgress as Progress } from '../../utils/bggProgress';
-import { ImportError } from '../../utils/fetchOwned';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type useCollections from '../../hooks/useCollections';
 import useModalDialog from '../../hooks/useModalDialog';
 import games from '../../data/games';
-import loadGameDetails from '../../data/loadGameDetails';
 import { hasDetails } from '../../data/gameRecords';
 import filterGames from '../../utils/filterGames';
 import Icon from '../Icon/Icon';
@@ -18,7 +14,6 @@ import {
   type Notice,
 } from '../../i18n/translations';
 
-import { prepareOwnedCollection } from '../../utils/ownedGames';
 import { collectionShareUrl } from '../../utils/collections';
 import styles from './Collections.module.css';
 
@@ -106,7 +101,7 @@ export default function Collections({
           </select>
         </div>
       </div>
-      {collection && !model.loadingShared && !model.failedShared && (
+      {collection && !model.load && (
         <>
           {model.importedCount !== undefined && (
             <p role="status" className={styles.note}>
@@ -130,18 +125,15 @@ export default function Collections({
           )}
         </>
       )}
-      {/* A failed shared link shows its error in the catalog area. */}
-      {warning && !model.failedShared && (
-        <p
-          role={model.loadingShared ? 'status' : 'alert'}
-          className={model.loadingShared ? styles.note : styles.alert}
-        >
+      {/* A load shows its progress and errors in the catalog area. */}
+      {warning && !model.load && (
+        <p role="alert" className={styles.alert}>
           {formatNotice(t, language, warning)}
         </p>
       )}
       {collection && (
         <div className={styles.actions}>
-          {!model.loadingShared && !model.failedShared && (
+          {!model.load && (
             <>
               <button
                 type="button"
@@ -205,70 +197,10 @@ function Editor({
   const { t, language } = useLanguage();
   const [bggOnly, setBggOnly] = useState(false);
   const [username, setUsername] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState<Progress>();
-  const [failed, setFailed] = useState(false);
-  const request = useRef<AbortController | null>(null);
-  // Starting, cancelling or failing replaces the focused button; move focus
-  // to the button that replaces it instead of losing it to the page.
-  const action = useRef<HTMLButtonElement>(null);
-  useEffect(() => () => request.current?.abort(), []);
-  useEffect(() => {
-    if (!document.activeElement || document.activeElement === document.body)
-      action.current?.focus();
-  }, [busy]);
-  function cancelImport() {
-    request.current?.abort();
-    setBusy(false);
-    setProgress(undefined);
-  }
-  async function importOwned() {
-    if (busy) return;
-    const controller = new AbortController();
-    request.current = controller;
-    setBusy(true);
-    setFailed(false);
-    setMessage(undefined);
-    setProgress({ step: { phase: 'collection' }, percent: 0 });
-    try {
-      const [{ games: owned }, { withAllDetails }] = await Promise.all([
-        model.fetchOwned(username.trim(), controller.signal, (next) => {
-          if (!controller.signal.aborted) setProgress(next);
-        }),
-        loadGameDetails(),
-      ]);
-      if (controller.signal.aborted) return;
-      const result = prepareOwnedCollection(
-        username.trim(),
-        owned,
-        withAllDetails(games),
-        bggOnly,
-      );
-      if (!result.games.length) {
-        setMessage([['bggCollectionEmpty']]);
-        return;
-      }
-      model.save(
-        { ...result.collection, bggUser: username.trim() },
-        undefined,
-        result.games.length,
-      );
-      options.onClose();
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        setFailed(true);
-        setMessage(
-          error instanceof ImportError
-            ? error.notice
-            : [['importCollectionFailed']],
-        );
-      }
-    } finally {
-      if (!controller.signal.aborted) {
-        setBusy(false);
-        setProgress(undefined);
-      }
-    }
+  /** The catalog shows the import while it loads; the dialog closes. */
+  function importOwned() {
+    model.startImport(username.trim(), bggOnly);
+    options.onClose();
   }
 
   const source = mode === 'new' ? null : model.collection;
@@ -329,7 +261,6 @@ function Editor({
             {mode === 'new' && (
               <div className={styles.actions}>
                 <button
-                  disabled={busy}
                   aria-pressed={!importing}
                   onClick={() => setImporting(false)}
                 >
@@ -351,43 +282,25 @@ function Editor({
                     placeholder="acheaphigh"
                     autoComplete="off"
                     maxLength={60}
-                    disabled={busy}
                     value={username}
-                    onChange={(e) => {
-                      setUsername(e.target.value);
-                      setFailed(false);
-                    }}
+                    onChange={(e) => setUsername(e.target.value)}
                   />
                 </label>
                 <label className={styles.sourceChoice}>
                   <input
                     type="checkbox"
                     checked={bggOnly}
-                    disabled={busy}
                     onChange={(e) => setBggOnly(e.target.checked)}
                   />
                   {t('bggOnly')}
                 </label>
-                {busy && progress ? (
-                  <>
-                    <BggProgress
-                      progress={progress}
-                      className={styles.importProgress}
-                    />
-                    <button type="button" ref={action} onClick={cancelImport}>
-                      {t('cancelImport')}
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    ref={action}
-                    className={styles.primary}
-                    disabled={!username.trim()}
-                    onClick={() => void importOwned()}
-                  >
-                    {t(failed ? 'tryAgain' : 'importCollection')}
-                  </button>
-                )}
+                <button
+                  className={styles.primary}
+                  disabled={!username.trim()}
+                  onClick={importOwned}
+                >
+                  {t('importCollection')}
+                </button>
               </>
             ) : (
               <form
@@ -479,12 +392,8 @@ function Editor({
             )}
           </>
         )}
-        {message && (
-          <p role={failed ? 'alert' : 'status'}>
-            {formatNotice(t, language, message)}
-          </p>
-        )}
-        {mode === 'new' && !busy && (
+        {message && <p role="status">{formatNotice(t, language, message)}</p>}
+        {mode === 'new' && (
           <footer className={styles.dialogCredit}>
             <BggBadge />
           </footer>

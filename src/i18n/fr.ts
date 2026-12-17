@@ -263,26 +263,25 @@ export const messages = {
     'BGG n’est pas configuré. Renseignez BGG_API_TOKEN et BGG_BADGE_URL dans .env.local ou Netlify.',
   bggAuthorization:
     'BoardGameGeek a refusé le jeton API. Vérifiez qu’il est approuvé et à jour.',
-  bggCollectionQueued: 'BGG prépare la collection. Nouvelle tentative…',
-  bggDetailsRetry:
-    'BGG a besoin de plus de temps. Nouvelle tentative de récupération des jeux…',
   bggUnavailable: 'BGG n’a pas répondu.',
   tryAgainLater: 'Réessayez plus tard.',
   bggDataKept: 'Les données récupérées restent disponibles.',
   retryIn: 'Nouvel essai dans {0}.',
-  bggOwnedLoading: 'Chargement des jeux possédés depuis BoardGameGeek…',
-  bggDetailsGamesProgress:
-    'Chargement des données BGG – jeux {0} à {1} sur {2}',
-  bggDetailsGameProgress: 'Chargement des données BGG – jeu {0} sur {1}',
+  bggOwnedLoading: 'Chargement de la collection depuis BGG…',
   bggCollectionQueuedIn:
     'BGG prépare la collection. Nouvelle tentative dans {0} s…',
   bggDetailsRetryIn:
     'BGG a besoin de plus de temps. Nouvelle tentative dans {0} s…',
-  bggProgressLabel: 'Chargement depuis BGG',
-  bggProgressValue: '{0}, {1}',
-  loadingCollectionNamed: 'Chargement de {0}',
+  loadingCollectionNamed: 'Chargement de {0}…',
+  bggLoadingDetails: 'Chargement des données de jeu depuis BGG…',
+  bggLoadingGame: 'Chargement de {0} · {1} sur {2}',
+  bggLoadingColors: 'Chargement des couleurs de couverture · {0} sur {1}',
+  cancelLoading: 'Annuler',
+  filtersWhileLoading:
+    'La recherche et les filtres fonctionnent une fois les jeux chargés.',
+  loadedGameOne: '{0} jeu a été chargé',
+  loadedGameMany: '{0} jeux ont été chargés',
   tryAgain: 'Réessayer',
-  cancelImport: 'Annuler l’import',
   catalogDialog: 'Catalogue imprimable',
   closeCatalog: 'Fermer le catalogue imprimable',
   catalogStartTitle: 'Imprimer un catalogue de jeux',

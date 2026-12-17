@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n/LanguageContext';
 import Icon from '../Icon/Icon';
@@ -18,6 +18,10 @@ interface GameCollectionProps {
   onOpenDetails: (game: GameSummary, trigger: HTMLButtonElement) => void;
   onReset: (trigger: HTMLButtonElement) => void;
   isPickerResult?: boolean;
+  /** While a collection loads: its heading, and the view in the grid's place. */
+  loading?: { title: string; view: ReactNode };
+  /** The games just finished loading: fade them in. */
+  appear?: boolean;
 }
 export default function GameCollection({
   games,
@@ -29,6 +33,8 @@ export default function GameCollection({
   onOpenDetails,
   onReset,
   isPickerResult = false,
+  loading,
+  appear = false,
 }: GameCollectionProps) {
   const { t } = useLanguage();
   const grid = useRef<HTMLDivElement>(null);
@@ -65,12 +71,20 @@ export default function GameCollection({
   }, [games, firstRowSize]);
   const canObserve = typeof IntersectionObserver !== 'undefined';
   return (
-    <section className={styles['collection']} aria-label={t('collection')}>
+    <section
+      className={styles['collection']}
+      aria-label={t('collection')}
+      aria-busy={loading ? true : undefined}
+    >
       <div className={styles['collection-heading']}>
-        <p>
-          <strong>{games.length}</strong> {t('gamesToDiscover')}
-        </p>
-        {onSortChange && (
+        {loading ? (
+          <p>{loading.title}</p>
+        ) : (
+          <p>
+            <strong>{games.length}</strong> {t('gamesToDiscover')}
+          </p>
+        )}
+        {onSortChange && !loading && (
           <select
             value={sort}
             aria-label={t('sortGames')}
@@ -83,8 +97,13 @@ export default function GameCollection({
           </select>
         )}
       </div>
-      {games.length ? (
-        <div ref={grid} className={styles['game-grid']}>
+      {loading ? (
+        loading.view
+      ) : games.length ? (
+        <div
+          ref={grid}
+          className={`${styles['game-grid']} ${appear ? styles.appear : ''}`}
+        >
           {games.map((game, index) => (
             <GameCard
               key={game.id}

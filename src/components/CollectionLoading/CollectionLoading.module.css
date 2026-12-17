@@ -1,0 +1,109 @@
+.loading {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(32px, 8vh, 72px) 16px;
+  text-align: center;
+  color: #5c494e;
+  transition: opacity 0.3s ease;
+}
+
+.loading[data-leaving] {
+  opacity: 0;
+}
+
+.picture {
+  display: block;
+  max-width: min(420px, 80%);
+  height: auto;
+}
+
+/* The picture element only chooses the file; the image keeps the layout. */
+.source {
+  display: contents;
+}
+
+.line {
+  margin: 0;
+  max-inline-size: 32rem;
+  min-block-size: 1.5em;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.track {
+  position: relative;
+  inline-size: min(260px, 70%);
+  block-size: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent, #735366) 14%, #f1ece8);
+}
+
+.track > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent, #735366);
+  transform: scaleX(var(--progress));
+  transform-origin: left;
+  transition: transform 0.3s ease-out;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.primary,
+.quiet {
+  min-block-size: 44px;
+  padding: 8px 16px;
+  border-radius: 6px;
+}
+
+.primary {
+  color: white;
+  background: var(--accent, #735366);
+}
+
+.quiet {
+  color: #6b5a60;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.quiet:hover {
+  color: #3f3035;
+}
+
+.badge {
+  font-size: 11px;
+  color: #746c66;
+  opacity: 0.8;
+}
+
+.badge img {
+  display: block;
+  max-block-size: 22px;
+}
+
+.announcer {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading,
+  .track > span {
+    transition: none;
+  }
+}
