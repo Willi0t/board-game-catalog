@@ -1,4 +1,7 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
+import jpeg from 'jpeg-js';
+import { convertIndexedToRgb, decode as decodePng } from 'fast-png';
+import { themeFromPixels } from '../../src/utils/coverTheme.ts';
 import games from '../../src/games.json' with { type: 'json' };
 
 export const config = {
@@ -18,7 +21,7 @@ const parser = new XMLParser({
 export const MIN_BEST_WITH_VOTES = 10;
 const catalog = new Map(games.map((game) => [game.id, game]));
 
-class BggResponseError extends Error {
+export class BggResponseError extends Error {
   constructor(status, retryAfter) {
     super(`BGG HTTP ${status}`);
     this.status = status;
@@ -26,7 +29,7 @@ class BggResponseError extends Error {
   }
 }
 
-async function bggRequest(endpoint, params, token, gameId) {
+export async function bggRequest(endpoint, params, token, gameId) {
   const started = Date.now();
   let response;
   let failure = null;
@@ -86,6 +89,15 @@ async function bggRequest(endpoint, params, token, gameId) {
 function positive(value) {
   const number = Number(value?.['@_value']);
   return Number.isFinite(number) && number > 0 ? number : undefined;
+}
+
+/** BGG's typical play time and its range; 0 or a missing value stays unknown. */
+export function playTime(item) {
+  return {
+    minutes: positive(item.playingtime),
+    minMinutes: positive(item.minplaytime),
+    maxMinutes: positive(item.maxplaytime),
+  };
 }
 
 function normalize(title) {
@@ -156,7 +168,7 @@ function metadata(item) {
     playersMin,
     playersMax,
     bestWith: bestWith(item, playersMin, playersMax),
-    minutes: positive(item.playingtime),
+    ...playTime(item),
     weight: positive(rating?.averageweight),
     bggRating: positive(rating?.average),
     minimumAge: positive(item.minage),
@@ -167,6 +179,71 @@ function imageUrl(value) {
   return typeof value === 'string' && value.startsWith('https://')
     ? value
     : undefined;
+}
+
+// BGG's image server sends no CORS headers, so browsers cannot read cover
+// pixels. The cover colours are worked out here from the small thumbnail.
+const THUMBNAIL_HOST = 'cf.geekdo-images.com';
+const MAX_THUMBNAIL_BYTES = 1024 * 1024;
+
+// Grey, grey + alpha, RGB or RGBA samples of 8 or 16 bits to 8-bit RGBA.
+function toRgba(data, channels, max) {
+  const rgba = new Uint8Array((data.length / channels) * 4);
+  const grey = channels < 3;
+  for (let i = 0, p = 0; i < data.length; i += channels, p += 4) {
+    const value = (c) => Math.round((data[i + c] * 255) / max);
+    rgba[p] = value(0);
+    rgba[p + 1] = grey ? rgba[p] : value(1);
+    rgba[p + 2] = grey ? rgba[p] : value(2);
+    rgba[p + 3] = channels === 2 ? value(1) : channels === 4 ? value(3) : 255;
+  }
+  return rgba;
+}
+
+function decodeThumbnail(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8)
+    return jpeg.decode(bytes, {
+      useTArray: true,
+      formatAsRGBA: true,
+      maxResolutionInMP: 4,
+      maxMemoryUsageInMB: 64,
+    }).data;
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e) {
+    const png = decodePng(bytes);
+    if (png.width * png.height > 4_000_000) return null;
+    if (png.palette) {
+      const data = convertIndexedToRgb(png);
+      return toRgba(data, data.length / (png.width * png.height), 255);
+    }
+    return png.depth === 8 || png.depth === 16
+      ? toRgba(png.data, png.channels, 2 ** png.depth - 1)
+      : null;
+  }
+  return null;
+}
+
+// Returns the theme, null when the thumbnail cannot give one (missing,
+// unsupported or without a usable hue), or undefined when it could not be
+// fetched, so that the app can try again later.
+export async function thumbnailTheme(url) {
+  if (!url || URL.parse(url)?.hostname !== THUMBNAIL_HOST) return null;
+  let bytes;
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return response.status === 404 ? null : undefined;
+    if (Number(response.headers.get('content-length')) > MAX_THUMBNAIL_BYTES)
+      return null;
+    bytes = new Uint8Array(await response.arrayBuffer());
+  } catch {
+    return undefined;
+  }
+  if (bytes.length > MAX_THUMBNAIL_BYTES) return null;
+  try {
+    const pixels = decodeThumbnail(bytes);
+    return pixels ? themeFromPixels(pixels) : null;
+  } catch {
+    return null;
+  }
 }
 
 async function ownedGames(username, token, badge) {
@@ -203,10 +280,13 @@ async function gameDetails(ids, token, badge) {
   if (!/^[1-9]\d{0,9}(,[1-9]\d{0,9}){0,19}$/.test(ids))
     return Response.json({ error: 'invalid-ids' }, { status: 400 });
   const items = await bggRequest('thing', { id: ids, stats: '1' }, token);
+  const themes = await Promise.all(
+    items.map((item) => thumbnailTheme(imageUrl(item.thumbnail))),
+  );
   return Response.json(
     {
       badge,
-      games: items.map((item) => ({
+      games: items.map((item, index) => ({
         bggId: Number(item['@_id']),
         title: item.name?.find((name) => name['@_type'] === 'primary')?.[
           '@_value'
@@ -217,9 +297,17 @@ async function gameDetails(ids, token, badge) {
             ? item.description.replaceAll('&#10;', '\n')
             : undefined,
         ...metadata(item),
+        ...(themes[index] === undefined ? {} : { coverTheme: themes[index] }),
       })),
     },
-    { headers: { 'Cache-Control': 'public, max-age=3600' } },
+    {
+      headers: {
+        // A thumbnail that failed to load is tried again on the next request.
+        'Cache-Control': themes.includes(undefined)
+          ? 'no-store'
+          : 'public, max-age=3600',
+      },
+    },
   );
 }
 

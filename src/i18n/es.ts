@@ -1,4 +1,5 @@
 export const messages = {
+  documentTitle: 'Spelhyllan · La colección de juegos de mesa de William',
   guideResultNote:
     'Juegos que coinciden con tus elecciones: {0}. Los filtros de la guía sustituyen a los filtros habituales de la biblioteca.',
   pause: 'Pausar',
@@ -34,6 +35,19 @@ export const messages = {
   chatIntro:
     'Cuéntanos cómo es el grupo y la noche de juegos para encontrar algo en Spelhyllan.',
   aiFeature: 'Describe qué os apetece y recibe sugerencias de la IA.',
+  simpleMode: 'Sencillo',
+  advancedMode: 'Avanzado',
+  recommended: 'Recomendado',
+  pickerModes: 'Modo',
+  simpleFeature:
+    'Elige el número de jugadores, la dificultad y el tipo de juego.',
+  advancedFeature:
+    'Añade la interacción entre jugadores, las mecánicas y los próximos juegos.',
+  simpleIntro:
+    'Tres preguntas rápidas, y solo el número de jugadores es obligatorio. Los resultados aparecen en la biblioteca.',
+  simpleModeCleared:
+    'El modo sencillo no usa la interacción entre jugadores, las mecánicas ni los próximos juegos, así que se han quitado esas opciones.',
+  moreOptionsAdvanced: 'Más opciones en el modo avanzado',
   draftDescription: 'Esta descripción es un borrador.',
   libraryCaption: 'BIBLIOTECA',
   imageMissing: 'Imagen no disponible',
@@ -94,10 +108,10 @@ export const messages = {
   removeInteraction: 'Permitir cualquier nivel de interacción',
   addFavorite: 'Añadir a favoritos',
   chatPassword: 'Contraseña del chat con IA',
-  manual: 'Manual',
   weightMedium: 'Media (2 ≤ peso < 3)',
   interactionMedium: 'Media (2–3/5)',
   minutesValue: '{0} min',
+  minutesRange: '{0}–{1} min',
   myLibrary: 'Mi biblioteca',
   sortName: 'Nombre A–Z',
   upcomingHelp:
@@ -124,8 +138,6 @@ export const messages = {
   sortBggRating: 'Mayor puntuación en BGG',
   sortDefault: 'Orden de la colección',
   choiceSummary: 'Resumen de tus elecciones',
-  catalogFeature:
-    'Consulta los juegos que coinciden directamente en el catálogo.',
   conflictHelp:
     'Revisa las siguientes opciones. Las elecciones anteriores las dejan sin coincidencias. Seguirán seleccionadas hasta que las cambies o desmarques.',
   quickPlayers: 'Selección rápida del número de jugadores',
@@ -185,8 +197,12 @@ export const messages = {
   conflictingChoices: 'Algunas elecciones ya no coinciden',
   weightHelp:
     'Elige uno o más niveles. Sin selección, vale cualquiera. Los juegos de dificultad desconocida solo coinciden sin filtro de dificultad.',
+  weightHelpSimple:
+    'Elige uno o varios niveles, o ninguno para ver todos los juegos.',
+  weightLowShort: 'Baja',
+  weightMediumShort: 'Media',
+  weightHighShort: 'Alta',
   playerError: 'Elige el número de jugadores con la selección rápida.',
-  manualFeature: 'Elige el número de jugadores, la dificultad y las mecánicas.',
   pickForMe: 'Elige por mí',
   pleaseWait: 'Espera…',
   bggOnly: 'Usar solo datos de BoardGameGeek',
@@ -263,12 +279,108 @@ export const messages = {
   tryAgain: 'Reintentar',
   cancelImport: 'Cancelar importación',
   catalogDialog: 'Catálogo imprimible',
+  closeCatalog: 'Cerrar el catálogo imprimible',
+  catalogStartTitle: 'Imprimir un catálogo de juegos',
+  catalogStartIntro:
+    'Crea un catálogo de los juegos para imprimir o guardar como PDF. Contiene:',
+  catalogCoverFeature: 'Portada',
+  catalogIndexText:
+    'Todos los juegos con su puntuación, complejidad, número de jugadores y duración.',
+  catalogStatsText:
+    'Los autores, ilustradores y editoriales más frecuentes, y la distribución de puntuaciones y complejidad.',
+  catalogGamePages: 'Una página por juego',
+  catalogGamePagesText: 'Imagen, datos y descripción.',
+  catalogScope: '¿Qué juegos?',
+  catalogChooseGames: 'Elegir juegos',
+  catalogPickerDone: 'Listo',
+  catalogChooseAll: 'Marcar todos',
+  catalogChooseNone: 'Desmarcar todos',
+  catalogChooseView: 'Elegir solo los juegos de la selección actual ({0})',
+  catalogChosenOne: '{0} juego seleccionado de {1}',
+  catalogChosenMany: '{0} juegos seleccionados de {1}',
+  catalogNoneChosen: 'Elige al menos un juego.',
+  catalogBggHeading: 'Completar con BoardGameGeek',
+  catalogBggHelp:
+    'Obtiene de BoardGameGeek los datos que faltan en el catálogo, como el año de publicación, los autores, los ilustradores, la duración, la complejidad y la puntuación. Tarda unos dos segundos por juego porque BGG limita el tráfico. Tus propios datos nunca se sobrescriben y lo obtenido solo se usa en el catálogo.',
+  catalogBggUnavailable:
+    'BoardGameGeek no está conectado aquí, así que los datos que faltan no se pueden completar. Aun así puedes imprimir el catálogo.',
+  catalogBggPending: 'Juegos con datos que faltan: {0}.',
+  catalogBggNothing:
+    'A ningún juego de la selección le faltan datos que BGG pueda completar.',
+  catalogPreview: 'Vista previa',
+  catalogBack: 'Volver',
+  catalogPageCount: '{0} páginas',
+  catalogCoverText:
+    'Una portada y una contraportada con imágenes de los juegos.',
+  coverTitle: 'Spelhyllan',
+  coverSubtitle: 'CATÁLOGO DE JUEGOS DE MESA',
+  coverBackTitle: 'Cada juego cuenta una historia.',
+  coverBackBody:
+    'Desde aventuras épicas y desafíos estratégicos hasta juegos de cartas rápidos y momentos inolvidables alrededor de la mesa.\n\nEste catálogo reúne mi colección personal de juegos de mesa, cuidadosamente seleccionada para ayudarte a descubrir tu próximo juego favorito.\n\nTanto si buscas un desafío competitivo como una aventura cooperativa o simplemente una gran noche con amigos, aquí hay algo para todos.',
+  coverExplore: 'Explora toda la colección en línea',
+  coverNameLine: '{0} · Edición {1}',
+  coverQrLabel: 'ESCANEA PARA EXPLORAR',
+  coverStaticNote: 'Se usa la portada estándar hasta que cambies algo aquí.',
+  coverFrontAlt: 'Portada del catálogo: Spelhyllan, catálogo de juegos de mesa',
+  coverBackAlt: 'Contraportada del catálogo: cada juego cuenta una historia.',
+  coverQr: 'Enlace y código QR',
+  coverQrShow: 'Mostrar código QR',
+  coverQrUrl: 'Dirección',
+  coverUrlDefaultSite:
+    'El enlace y el código QR llevan a esta dirección. Por defecto es la dirección del sitio.',
+  coverQrUrlInvalid:
+    'Escribe una dirección válida que empiece por http:// o https://. Mientras tanto se usa la dirección predeterminada.',
+  coverQrLabelField: 'Etiqueta bajo el código',
+  coverQrDense:
+    'La dirección es larga, así que el código es denso y puede costar escanearlo. Una dirección más corta da un código más claro.',
+  coverQrTooLong:
+    'La dirección es demasiado larga para un código QR, así que no se muestra ningún código.',
+  coverQrAlt: 'Código QR para {0}',
+  coverCustomize: 'Personalizar portada',
+  coverFront: 'Portada',
+  coverBack: 'Contraportada',
+  coverPreviewSide: 'Mostrar cara',
+  coverHeading: 'Título',
+  coverSubtitleField: 'Subtítulo',
+  coverImages: 'Imágenes',
+  coverImagesHelp:
+    'Haz clic en un hexágono de la vista previa o elige un juego para una posición abajo.',
+  coverSlot: 'Posición {0}',
+  coverSlotBanner: 'Posición {0}: {1} (banner)',
+  coverSlotCover: 'Posición {0}: {1} (portada)',
+  coverChooseGame: 'Elegir juego para la posición {0}',
+  coverChange: 'Cambiar',
+  coverImageFor: 'Imagen de la posición {0}',
+  coverBanner: 'Banner',
+  coverCoverImage: 'Portada',
+  coverOneImage: 'Este juego solo tiene una imagen, así que se usa su portada.',
+  coverResetSlot: 'Restablecer la posición {0}',
+  coverReset: 'Restablecer',
+  coverMissing:
+    'El juego elegido para la posición {0} ya no está en la selección, así que se usa el juego predeterminado.',
+  coverMissingMany:
+    'Los juegos elegidos para las posiciones {0} ya no están en la selección, así que se usan los juegos predeterminados.',
+  coverBodyField: 'Texto',
+  coverBodyHelp: 'Deja una línea en blanco entre párrafos.',
+  coverNameLineField: 'Línea del nombre',
+  coverBottomRowNote:
+    'Los cuatro juegos de abajo son la fila inferior de la portada (posiciones 11–14) y cambian con ella.',
+  coverResetAll: 'Restablecer valores predeterminados',
+  coverResetConfirm:
+    '¿Restablecer toda la portada a los valores predeterminados? Se perderán tus cambios.',
+  coverResetConfirmButton: 'Sí, restablecer',
+  coverKeep: 'Cancelar',
+  coverPickerSearch: 'Buscar juegos',
+  coverPickerEmpty: 'Ningún juego coincide con la búsqueda.',
+  coverPickerClose: 'Cerrar el selector de juegos',
+  coverPickerCurrent: 'Elegido',
+  coverStorageFailed:
+    'Los ajustes de la portada no se pueden guardar en este navegador. Tus cambios duran hasta que cierres el catálogo.',
+  coverSharedNotSaved:
+    'Los cambios de portada de una colección compartida no se guardan.',
+  coverSavedHere:
+    'Los cambios se guardan para esta colección en este navegador.',
   catalogTitle: 'Catálogo de juegos de mesa',
-  catalogDate: 'Fecha',
-  catalogGames: 'Juegos',
-  catalogOwned: 'Juegos en propiedad',
-  catalogVisible: 'Selección actual',
-  catalogAllGames: 'Todos los juegos ({0})',
   catalogSavePdf: 'Imprimir / guardar PDF',
   catalogPreparing: 'Preparando…',
   catalogIndex: 'Índice de juegos',
@@ -315,7 +427,7 @@ export const messages = {
   printCatalog: 'Imprimir catálogo',
   addCollection: 'Añadir tu propia colección',
   ownerCollection: 'La colección de William',
-  resetCollection: 'Volver a «{0}»',
+  resetCollection: 'Restablecer por defecto',
   age: 'Edad',
   resetFilters: 'Restablecer filtros',
   emptyGameInfo:

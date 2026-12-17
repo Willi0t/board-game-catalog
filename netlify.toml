@@ -3,3 +3,6 @@
   publish = "dist"
 [build.environment]
   NODE_VERSION = "22.23.4"
+[functions]
+  # catalog-bgg imports the shared colour logic from src/utils/coverTheme.ts.
+  node_bundler = "esbuild"

@@ -1,4 +1,7 @@
-import { messages as svMessages } from './sv';
+// Swedish is where new texts are written first, so it defines the keys;
+// only its type is imported, keeping its texts out of the startup bundle.
+import type { messages as svMessages } from './sv';
+import { messages as enMessages } from './en';
 import { tags as svTags } from './tags/sv';
 import { tags as enTags } from './tags/en';
 import { tags as frTags } from './tags/fr';
@@ -24,15 +27,17 @@ const tagsByLanguage: Record<Language, Record<Tag, string>> = {
   es: esTags,
 };
 
-// Swedish is the default. Other languages load when they are first used.
+const english: Messages = enMessages;
+
+// English is the default. Other languages load when they are first used.
 const messageLoaders: Record<Language, () => Promise<Messages>> = {
-  sv: () => Promise.resolve(svMessages),
-  en: () => import('./en').then(({ messages }) => messages),
+  sv: () => import('./sv').then(({ messages }) => messages),
+  en: () => Promise.resolve(english),
   fr: () => import('./fr').then(({ messages }) => messages),
   de: () => import('./de').then(({ messages }) => messages),
   es: () => import('./es').then(({ messages }) => messages),
 };
-const loadedMessages = new Map<Language, Messages>([['sv', svMessages]]);
+const loadedMessages = new Map<Language, Messages>([['en', english]]);
 
 export async function loadLanguage(language: Language) {
   if (!loadedMessages.has(language))
@@ -68,7 +73,8 @@ export function getTranslations(language: Language) {
   return { t, tagLabel };
 }
 
-export const swedish = getTranslations('sv');
+/** The default language's texts, for code outside the language context. */
+export const englishTexts = getTranslations('en');
 
 // Search also accepts translated tags from any language, so a saved query
 // keeps matching the same titles after a language switch.

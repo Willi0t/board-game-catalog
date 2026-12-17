@@ -2,18 +2,20 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { Game } from '../../types/game';
 import { resolveGameColors } from '../../constants/placeholderThemes';
+import { withContrast } from '../../utils/coverTheme';
 import BggRating from '../BggRating/BggRating';
 import GameFacts from '../GameFacts/GameFacts';
 import factsStyles from '../GameFacts/GameFacts.module.css';
 import GameStatus from '../GameStatus/GameStatus';
+import { useShowsStatus } from '../../hooks/useOwnedCollection';
 import {
   getCarouselStill,
   getCoverImage,
   getHeroImage,
 } from '../../utils/gameImages';
 import { useGameDescription } from '../GameDescription/GameDescription';
-import GameImage from '../GameImage/GameImage';
 import styles from './PrintCatalog.module.css';
+import { formatPlayTime } from '../../utils/playTime';
 
 type CatalogFacts = Pick<
   Game,
@@ -21,6 +23,8 @@ type CatalogFacts = Pick<
   | 'playersMax'
   | 'bestWith'
   | 'minutes'
+  | 'minMinutes'
+  | 'maxMinutes'
   | 'weight'
   | 'bggRating'
   | 'publishedYear'
@@ -41,6 +45,8 @@ export function getPrintFacts(game: Game, bgg?: BggGame): CatalogFacts {
     playersMax: game.playersMax ?? bgg?.playersMax ?? null,
     bestWith: game.bestWith ?? bgg?.bestWith ?? null,
     minutes: game.minutes ?? bgg?.minutes ?? null,
+    minMinutes: game.minMinutes ?? bgg?.minMinutes ?? null,
+    maxMinutes: game.maxMinutes ?? bgg?.maxMinutes ?? null,
     weight: game.weight ?? bgg?.weight ?? null,
     bggRating: game.bggRating ?? bgg?.bggRating,
     // An explicit null leaves the edition's year blank even when BGG lists a year for the base game.
@@ -58,7 +64,7 @@ export function getPrintFacts(game: Game, bgg?: BggGame): CatalogFacts {
 export function needsBgg(game: Game) {
   return (
     !game.description.trim() ||
-    !game.mechanics.length ||
+    !(game.mechanics.length || game.otherMechanics?.length) ||
     game.publishedYear === undefined ||
     [
       game.playersMin,
@@ -96,29 +102,6 @@ function cardTitle(game: Game) {
   return [game.title, game.edition].filter(Boolean).join(': ');
 }
 
-export function Banner({ game, className }: { game: Game; className: string }) {
-  const { t } = useLanguage();
-  const hero = getCarouselStill(getHeroImage(game, t));
-  return (
-    <div
-      className={`${styles.bannerFrame} ${className}`}
-      data-cover-fallback={!hero.src}
-    >
-      <GameImage
-        image={hero.src ? hero : getCoverImage(game, t)}
-        loading="eager"
-      />
-      {hero.src && game.bannerLogo && (
-        <img
-          className={styles.logo}
-          src={game.bannerLogo.src}
-          alt={game.bannerLogo.alt}
-        />
-      )}
-    </div>
-  );
-}
-
 function DetailBanner({ game }: { game: Game }) {
   const { t } = useLanguage();
   const cover = getCoverImage(game, t);
@@ -148,105 +131,6 @@ function DetailBanner({ game }: { game: Game }) {
           alt={game.bannerLogo.alt}
         />
       )}
-    </div>
-  );
-}
-
-function CollageCover({ game }: { game: Game }) {
-  const { t } = useLanguage();
-  const [aspect, setAspect] = useState(0.78);
-  const image = getCoverImage(game, t);
-  return (
-    <div
-      className={styles.mosaicTile}
-      data-orientation="cover"
-      style={{ '--tile-ratio': aspect } as CSSProperties}
-      onLoadCapture={({ target }) => {
-        if (target instanceof HTMLImageElement && target.naturalHeight) {
-          setAspect(
-            Math.min(
-              1.25,
-              Math.max(0.55, target.naturalWidth / target.naturalHeight),
-            ),
-          );
-        }
-      }}
-    >
-      <GameImage image={image} loading="eager" />
-    </div>
-  );
-}
-
-function CollageEdge({
-  rows,
-  side,
-}: {
-  rows: { tiles: Game[] }[];
-  side: 'left' | 'right';
-}) {
-  return rows.slice(2).map(({ tiles }, index) => {
-    const sourceRow = index + 2;
-    const game =
-      side === 'right' ? tiles[0] : (tiles[1] ?? rows[sourceRow + 1]?.tiles[0]);
-    if (!game) return null;
-    return (
-      <div
-        key={sourceRow}
-        className={styles.mosaicEdge}
-        data-side={side}
-        style={{ '--source-row': sourceRow } as CSSProperties}
-        aria-hidden="true"
-      >
-        <CollageCover game={game} />
-      </div>
-    );
-  });
-}
-
-export function CoverCollage({ games }: { games: Game[] }) {
-  const rows: { banner: boolean; tiles: Game[] }[] = [];
-  for (let start = 0; start < games.length;) {
-    const remaining = games.length - start;
-    const banner =
-      (rows.length % 2 === 0 || remaining <= 3) &&
-      !!games[start].hero &&
-      games[start].hero !== games[start].cover;
-    const capacity = banner
-      ? rows.length % 4 === 2
-        ? 2
-        : 3
-      : rows.length % 4 === 1
-        ? 5
-        : 4;
-    // Leave at least two games for the last row when a full row would leave one.
-    const size =
-      capacity > 2 && remaining === capacity + 1 ? capacity - 1 : capacity;
-    const tiles = games.slice(start, start + size);
-    rows.push({ banner, tiles });
-    start += tiles.length;
-  }
-
-  return (
-    <div className={styles.mosaicSpace}>
-      <div className={styles.mosaic}>
-        {rows.map(({ banner, tiles }, index) => (
-          <div className={styles.mosaicRow} key={tiles[0].id}>
-            {tiles.map((game, index) =>
-              banner && index === 0 ? (
-                <Banner
-                  className={`${styles.mosaicTile} ${styles.mosaicBanner}`}
-                  game={game}
-                  key={game.id}
-                />
-              ) : (
-                <CollageCover game={game} key={game.id} />
-              ),
-            )}
-            {index === 1 && <CollageEdge rows={rows} side="right" />}
-            {index === 3 && <CollageEdge rows={rows} side="left" />}
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -331,11 +215,7 @@ export function CatalogIndex({
                   )}
                 </span>
               </td>
-              <td>
-                {facts.minutes == null
-                  ? missing
-                  : t('minutesValue', format.format(facts.minutes))}
-              </td>
+              <td>{formatPlayTime(facts, t, language) ?? missing}</td>
               <td>{format.format(firstGamePage + index)}</td>
             </tr>
           ))}
@@ -549,15 +429,20 @@ export function PrintCard({
   page,
 }: Entry & { page: number }) {
   const { tagLabel, t, language: locale } = useLanguage();
+  const showsStatus = useShowsStatus(game);
   const local = useGameDescription(game, 'full');
   const text = local.text.trim() || bgg?.description?.trim() || '';
   const language = local.text.trim() ? local.language : 'en';
+  const ownMechanics = [
+    ...game.mechanics.map(tagLabel),
+    ...(game.otherMechanics ?? []),
+  ];
   const supplemented =
     bgg &&
     (Object.entries(getPrintFacts(game)).some(
       ([key, value]) => value !== facts[key as keyof CatalogFacts],
     ) ||
-      (!game.mechanics.length && !!bgg.mechanics?.length) ||
+      (!ownMechanics.length && !!bgg.mechanics?.length) ||
       (!local.text.trim() && !!bgg.description?.trim()));
   const sourceId =
     importedBggId ??
@@ -571,21 +456,29 @@ export function PrintCard({
         )
       : undefined,
     facts.publishedYear ?? undefined,
+    formatPlayTime(facts, t, locale) ?? undefined,
   ].filter((value) => value !== undefined);
-  const mechanics = (
-    game.mechanics.length ? game.mechanics.map(tagLabel) : bgg?.mechanics
-  )
+  const mechanics = (ownMechanics.length ? ownMechanics : bgg?.mechanics)
     ?.map((value) => value.trim())
     .filter(Boolean)
     .slice(0, 3)
     .join(', ');
   const [sourceBefore, sourceAfter] = t('catalogBggSource').split('{0}');
   const pageLabel = new Intl.NumberFormat(locale).format(page);
+  const { accent } = resolveGameColors(game);
+  // The white initial needs 4.5:1 on its background; light accents get a
+  // darker shade of their own hue there.
+  const initial = withContrast(accent);
   return (
     <article
       id={`print-game-${game.id}`}
       className={`${styles.sheet} ${styles.card}`}
-      style={{ '--accent': resolveGameColors(game).accent } as CSSProperties}
+      style={
+        {
+          '--accent': accent,
+          ...(initial === accent ? {} : { '--initial-background': initial }),
+        } as CSSProperties
+      }
     >
       <DetailBanner game={game} />
       <header className={styles.cardHeader}>
@@ -598,9 +491,7 @@ export function PrintCard({
           <GameStatus game={game} />
           {titleFacts.map((value, index) => (
             <span className={styles.headerFact} key={index}>
-              {(game.upcoming !== undefined || index > 0) && (
-                <span aria-hidden="true">·</span>
-              )}
+              {(showsStatus || index > 0) && <span aria-hidden="true">·</span>}
               {value}
             </span>
           ))}

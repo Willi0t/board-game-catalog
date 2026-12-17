@@ -67,7 +67,7 @@ const ExploreNavigation = await component(
   'src/components/ExploreNavigation/ExploreNavigation.tsx',
 );
 const ImageModal = await component('src/components/ImageModal/ImageModal.tsx');
-const { getBannerMask } = await import(
+const { getBannerCrop, getBannerMask } = await import(
   await loadComponent('src/utils/bannerMask.ts')
 );
 const { getCarouselNeighbors } = await import(
@@ -115,6 +115,27 @@ test('banner masks start at the contained image edges, on the axis with visible 
   assert.equal(getBannerMask(400, 300, 0, 0), undefined);
 });
 
+test('banner crops fit the ratio in the box and fade their own edges like a banner', () => {
+  // 1200 × 680 banner, 12:5 crop: full width, centred vertically.
+  assert.deepEqual(getBannerCrop(1200, 680, 12 / 5), {
+    width: 1200,
+    height: 500,
+    mask: 'linear-gradient(to bottom, transparent 0px, #000 6px, #000 494px, transparent 500px)',
+  });
+  // The fade equals the banner mask, shifted to the crop's own top edge.
+  assert.equal(
+    getBannerMask(1200, 680, 2400, 1000),
+    'linear-gradient(to bottom, transparent 90px, #000 96px, #000 584px, transparent 590px)',
+  );
+  assert.deepEqual(getBannerCrop(500, 100, 2), {
+    width: 200,
+    height: 100,
+    mask: 'linear-gradient(to right, transparent 0px, #000 6px, #000 194px, transparent 200px)',
+  });
+  assert.deepEqual(getBannerCrop(240, 100, 2.4), { width: 240, height: 100 });
+  assert.equal(getBannerCrop(0, 100, 2.4), undefined);
+});
+
 test('carousel layers select unique nearest images, including wrapping and small galleries', () => {
   for (let count = 1; count <= 8; count++) {
     for (let current = 0; current < count; current++) {
@@ -160,11 +181,11 @@ test('image dialog starts on the selected thumbnail and hides navigation for a s
   const html = render(ImageModal, props);
   assert(html.includes('aria-label="Andra"'));
   assert(html.includes('src="/images/test-1.png"'));
-  assert(html.includes('2 av 3'));
-  assert(html.includes('aria-label="Föregående bild"'));
-  assert(html.includes('aria-label="Nästa bild"'));
-  assert(html.includes('aria-label="Visa föregående bild: Första"'));
-  assert(html.includes('aria-label="Visa nästa bild: Tredje"'));
+  assert(html.includes('2 of 3'));
+  assert(html.includes('aria-label="Previous image"'));
+  assert(html.includes('aria-label="Next image"'));
+  assert(html.includes('aria-label="Show previous image: Första"'));
+  assert(html.includes('aria-label="Show next image: Tredje"'));
   // Offscreen buffers support seamless animation; visible layers remain unique.
   const visibleLayers = (markup) =>
     [
@@ -179,8 +200,8 @@ test('image dialog starts on the selected thumbnail and hides navigation for a s
       )
       .join('');
   const twoHtml = render(ImageModal, { ...props, images: images.slice(0, 2) });
-  assert(!twoHtml.includes('Visa föregående bild:'));
-  assert(twoHtml.includes('aria-label="Visa nästa bild: Första"'));
+  assert(!twoHtml.includes('Show previous image:'));
+  assert(twoHtml.includes('aria-label="Show next image: Första"'));
   assert.equal(
     (visibleLayers(twoHtml).match(/src="\/images\/test-0.png"/g) ?? []).length,
     1,
@@ -208,7 +229,7 @@ test('image dialog starts on the selected thumbnail and hides navigation for a s
   for (const single of [undefined, [], [images[1]]]) {
     const singleHtml = render(ImageModal, { ...props, images: single });
     assert(singleHtml.includes('src="/images/test-1.png"'));
-    assert(!singleHtml.includes('Bläddra bland bilder'));
+    assert(!singleHtml.includes('Browse images'));
   }
 });
 
@@ -224,7 +245,7 @@ test('mobile and full descriptions prefer long text and retain draft caveats; su
     const html = render(GameDescription, { game, presentation });
     assert(html.includes('Lång text'));
     assert(!html.includes('Kort text'));
-    assert(html.includes('Beskrivningen är ett utkast.'));
+    assert(html.includes('This description is a draft.'));
   }
   assert(render(GameDescription, { game }).includes('Kort text'));
   assert(
@@ -266,17 +287,17 @@ test('expansion counts stay compact and disappear when empty', () => {
     render(GameExpansions, { expansions, compact: true });
   assert.equal(renderCount([]), '');
   assert.match(renderCount(['Expansion A']), />1 expansion</);
-  assert.match(renderCount(['Expansion A', 'Expansion B']), />2 expansioner</);
+  assert.match(renderCount(['Expansion A', 'Expansion B']), />2 expansions</);
   assert(!renderCount(['Expansion A']).includes('Expansion A'));
 });
 
 test('difficulty uses its numeric value along the green-to-red scale', () => {
   const renderFacts = (weight) =>
     render(GameFacts, { game: { ...games[0], weight } });
-  assert.match(renderFacts(1), /#286529.*1,00/);
-  assert.match(renderFacts(3), /#7a5c00.*3,00/);
-  assert.match(renderFacts(5), /#a62223 100%.*5,00/);
-  assert.match(renderFacts(null), /Svårighetsgrad<\/dt><dd>Uppgift saknas/);
+  assert.match(renderFacts(1), /#286529.*1\.00/);
+  assert.match(renderFacts(3), /#7a5c00.*3\.00/);
+  assert.match(renderFacts(5), /#a62223 100%.*5\.00/);
+  assert.match(renderFacts(null), /Complexity<\/dt><dd>Unknown/);
   assert(!renderFacts(null).includes('color-mix'));
 });
 
@@ -294,7 +315,7 @@ test('desktop and mobile game details show the edition only once and retain expa
   }
 });
 
-test('banners built from an imported cover fill the frame without a blurred backdrop', () => {
+test('banners built from an imported cover are cropped and keep the blurred backdrop', () => {
   const base = { ...games[0], hero: 'cover.jpg', cover: 'cover.jpg' };
   const backdrops = (html) =>
     html.match(/<img[^>]*alt=""[^>]*aria-hidden="true"[^>]*>/g) ?? [];
@@ -305,10 +326,13 @@ test('banners built from an imported cover fill the frame without a blurred back
       game: { ...base, heroFromCover: true },
     });
     const regular = render(view, { ...props, game: base });
-    assert(filled.includes('data-banner-fit="cover"'));
+    assert(filled.includes('data-banner-fit="crop"'));
     assert(!regular.includes('data-banner-fit'));
-    assert(backdrops(regular).some((img) => img.includes('src="cover.jpg"')));
-    assert(!backdrops(filled).some((img) => img.includes('src="cover.jpg"')));
+    for (const html of [filled, regular])
+      assert(backdrops(html).some((img) => img.includes('src="cover.jpg"')));
+    // The full-size cover is cropped to the catalog's 12:5 banner ratio.
+    assert.match(filled, /<img[^>]*aspect-ratio:2\.4[^>]*src="cover\.jpg"/);
+    assert.doesNotMatch(regular, /aspect-ratio:2\.4/);
   }
 });
 
@@ -327,8 +351,14 @@ test('counted checkbox disables only unselected zero options and keeps selected 
     });
     assert.equal(html.includes('disabled=""'), disabled);
     assert.equal(html.includes('checked=""'), checked);
-    assert(html.includes(`${count} spel`));
-    assert.equal(html.includes('matchar inte'), checked && count === 0);
+    assert(
+      html.includes(
+        checked && count === 0
+          ? `${count} games – no match`
+          : `Games: ${count}`,
+      ),
+    );
+    assert.equal(html.includes('no match'), checked && count === 0);
     assert.equal(html.includes('aria-invalid="true"'), checked && count === 0);
   }
 });
@@ -347,12 +377,12 @@ test('Explore shows five mechanics and reveals all mechanics then types for hidd
     onMechanicChange: () => {},
   };
   const collapsed = render(ExploreNavigation, props);
-  assert(collapsed.includes('Spelmekanik'));
+  assert(collapsed.includes('>Mechanic<'));
   assert(collapsed.includes('Mechanic 5'));
   assert(!collapsed.includes('Mechanic 6'));
-  assert(!collapsed.includes('Speltyp'));
+  assert(!collapsed.includes('>Game type<'));
   assert(collapsed.includes('aria-expanded="false"'));
-  assert(collapsed.includes('Visa fler'));
+  assert(collapsed.includes('Show more'));
   const listId = collapsed.match(/<div id="([^"]+)"/)[1];
   assert(collapsed.includes(`aria-controls="${listId}"`));
   const visibleSelection = render(ExploreNavigation, {
@@ -366,11 +396,11 @@ test('Explore shows five mechanics and reveals all mechanics then types for hidd
   ]) {
     const expanded = render(ExploreNavigation, { ...props, ...selection });
     assert(expanded.includes('Mechanic 7'));
-    assert(expanded.includes('Tävlingsspel'));
-    assert(expanded.indexOf('Spelmekanik') < expanded.indexOf('Speltyp'));
+    assert(expanded.includes('>Competitive<'));
+    assert(expanded.indexOf('>Mechanic<') < expanded.indexOf('>Game type<'));
     assert(expanded.includes('aria-expanded="true"'));
     assert(expanded.includes('aria-pressed="true"'));
-    assert(expanded.includes('Visa färre'));
+    assert(expanded.includes('Show fewer'));
   }
 });
 
@@ -381,8 +411,8 @@ test('shared game type badges show every type and omit missing types without a c
   const html = render(GameTypeBadges, {
     gameTypes: ['Competitive', 'Party', 'Social'],
   });
-  assert(html.includes('aria-label="Speltyper"'));
-  for (const tag of ['Tävlingsspel', 'Partyspel', 'Socialt spel'])
+  assert(html.includes('aria-label="Game types"'));
+  for (const tag of ['Competitive', 'Party', 'Social'])
     assert(html.includes(`<li>${tag}</li>`));
   assert.equal((html.match(/<li>/g) || []).length, 3);
   assert.equal(render(GameTypeBadges, { gameTypes: [] }), '');

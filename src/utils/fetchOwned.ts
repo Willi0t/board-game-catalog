@@ -4,6 +4,7 @@ import {
   type ProgressTracker,
   type ReportProgress,
 } from './bggProgress';
+import { isCoverTheme } from './coverTheme';
 
 import type { Message, Notice } from '../i18n/translations';
 
@@ -124,11 +125,15 @@ async function loadDetails(
     for (const game of details.games) {
       const item = owned.get(game.bggId);
       if (!batch.includes(game.bggId)) continue;
+      const { coverTheme, ...details } = game;
       owned.set(game.bggId, {
         ...item,
-        ...game,
+        ...details,
         title: game.title || item?.title || '',
         cover: game.cover ?? item?.cover,
+        ...(coverTheme === null || isCoverTheme(coverTheme)
+          ? { coverTheme }
+          : {}),
       });
     }
   }

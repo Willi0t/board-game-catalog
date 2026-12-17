@@ -49,3 +49,21 @@ test('every configured language labels the same tags', () => {
       assert.ok(label.trim(), `${locale}.${tag} is empty`);
   }
 });
+
+test('simple-mode difficulty texts name the levels without weight numbers', () => {
+  for (const [locale, messages] of Object.entries({ sv, en, fr, de, es })) {
+    for (const key of [
+      'weightLowShort',
+      'weightMediumShort',
+      'weightHighShort',
+      'weightHelpSimple',
+    ])
+      assert.doesNotMatch(messages[key], /\d/, `${locale}.${key}`);
+    for (const level of ['Low', 'Medium', 'High'])
+      assert.match(
+        messages[`weight${level}`],
+        /\d/,
+        `${locale}.weight${level}`,
+      );
+  }
+});

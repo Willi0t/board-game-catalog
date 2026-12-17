@@ -19,7 +19,7 @@ import {
 } from '../../i18n/translations';
 
 import { prepareOwnedCollection } from '../../utils/ownedGames';
-import { shareFragment } from '../../utils/collections';
+import { collectionShareUrl } from '../../utils/collections';
 import styles from './Collections.module.css';
 
 type Model = ReturnType<typeof useCollections>;
@@ -174,7 +174,7 @@ export default function Collections({
             onClick={() => open('')}
           >
             <Icon name="reset" />
-            <span>{t('resetCollection', ownerTitle)}</span>
+            <span>{t('resetCollection')}</span>
           </button>
         </div>
       )}
@@ -248,7 +248,11 @@ function Editor({
         setMessage([['bggCollectionEmpty']]);
         return;
       }
-      model.save(result.collection, undefined, result.games.length);
+      model.save(
+        { ...result.collection, bggUser: username.trim() },
+        undefined,
+        result.games.length,
+      );
       options.onClose();
     } catch (error) {
       if (!controller.signal.aborted) {
@@ -279,18 +283,12 @@ function Editor({
     source?.bggOnly !== undefined ? source.games : games,
     { query: query.trim(), sort: 'name' },
     tagSearchText,
+    language,
   );
-  const url =
-    location.origin +
-    location.pathname +
-    shareFragment({
-      name,
-      gameIds:
-        source?.bggOnly === undefined
-          ? gameIds
-          : source.games.map((game) => 'bgg-' + game.bggId),
-      bggOnly: source?.bggOnly,
-    });
+  const url = collectionShareUrl(
+    { name, bggOnly: source?.bggOnly, games: source?.games ?? [] },
+    gameIds,
+  );
   const titles = {
     new: t('createCollection'),
     edit: t('editCollection'),
@@ -404,6 +402,9 @@ function Editor({
                           ? {}
                           : {
                               bggOnly: source.bggOnly,
+                              ...(source.bggUser && {
+                                bggUser: source.bggUser,
+                              }),
                               // Imported games keep their own details.
                               importedGames: source.games.filter(hasDetails),
                             }),

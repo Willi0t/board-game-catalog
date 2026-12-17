@@ -11,6 +11,7 @@ import GameGallery from '../GameGallery/GameGallery';
 import { getDetailGalleryImages } from '../../utils/gameImages';
 
 import type { Game, GalleryImage, DetailTab } from '../../types/game';
+import { useShowsStatus } from '../../hooks/useOwnedCollection';
 import styles from './GameDetails.module.css';
 
 interface GameDetailsProps {
@@ -38,25 +39,7 @@ export default function GameDetails({
   onShowMore,
 }: GameDetailsProps) {
   const { t } = useLanguage();
-  const { playersMin, playersMax, publishedYear } = game;
-  const playerCount =
-    playersMin != null && playersMax != null
-      ? playersMin === playersMax
-        ? String(playersMin)
-        : `${playersMin}–${playersMax}`
-      : playersMin != null
-        ? `≥ ${playersMin}`
-        : playersMax != null
-          ? `≤ ${playersMax}`
-          : null;
-  const headerFacts = [
-    playerCount &&
-      t(
-        playerCount === '1' ? 'playerCountSingle' : 'playerCountMany',
-        playerCount,
-      ),
-    publishedYear != null ? String(publishedYear) : null,
-  ].filter(Boolean);
+  const showsStatus = useShowsStatus(game);
   const galleryImages = getDetailGalleryImages(game, t);
   const tabs: DetailTab[] = ['about', 'images'];
   return (
@@ -78,18 +61,12 @@ export default function GameDetails({
           <h2>{game.title}</h2>
           <BggRating value={game.bggRating} inline />
         </div>
-        <div className={styles.status}>
-          <GameStatus game={game} />
-          {headerFacts.map((value, index) => (
-            <span className={styles.headerFact} key={index}>
-              {(game.upcoming !== undefined || index > 0) && (
-                <span aria-hidden="true">·</span>
-              )}
-              {value}
-            </span>
-          ))}
-        </div>
-        <GameFacts game={game} showCardHeaderFacts />
+        {showsStatus && (
+          <div className={styles.status}>
+            <GameStatus game={game} />
+          </div>
+        )}
+        <GameFacts game={game} ratingInTitle />
         <div
           className={styles['detail-tabs']}
           role="tablist"

@@ -12,7 +12,7 @@ import {
   getTranslations,
   isLanguage,
   loadLanguage,
-  swedish,
+  englishTexts,
   type Language,
 } from './translations';
 
@@ -24,9 +24,9 @@ type LanguageContextValue = ReturnType<typeof getTranslations> & {
 };
 
 const LanguageContext = createContext<LanguageContextValue>({
-  language: 'sv',
+  language: 'en',
   setLanguage: () => {},
-  ...swedish,
+  ...englishTexts,
 });
 
 export function storedLanguage(): Language {
@@ -36,12 +36,12 @@ export function storedLanguage(): Language {
   } catch {
     // The selector still works when storage is unavailable.
   }
-  return 'sv';
+  return 'en';
 }
 
 /** The initial language must already be loaded with loadLanguage. */
 export function LanguageProvider({
-  initialLanguage = 'sv',
+  initialLanguage = 'en',
   children,
 }: {
   initialLanguage?: Language;
@@ -62,15 +62,6 @@ export function LanguageProvider({
     );
   }, []);
 
-  useEffect(() => {
-    document.documentElement.lang = language;
-    try {
-      localStorage.setItem(storageKey, language);
-    } catch {
-      // The current language remains active for this visit.
-    }
-  }, [language]);
-
   const value = useMemo(
     () => ({
       language,
@@ -79,6 +70,17 @@ export function LanguageProvider({
     }),
     [language, setLanguage],
   );
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = value.t('documentTitle');
+    try {
+      localStorage.setItem(storageKey, language);
+    } catch {
+      // The current language remains active for this visit.
+    }
+  }, [language, value]);
+
   return (
     <LanguageContext.Provider value={value}>
       {children}

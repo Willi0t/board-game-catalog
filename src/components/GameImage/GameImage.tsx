@@ -11,7 +11,8 @@ import type { GalleryImage } from '../../types/game';
 import styles from './GameImage.module.css';
 import { ImageSkeleton } from '../ImageSkeleton/ImageSkeleton';
 import { layoutCoverTitle } from '../../utils/coverTitle';
-import { getBannerMask } from '../../utils/bannerMask';
+import { getBannerCrop, getBannerMask } from '../../utils/bannerMask';
+import { bannerImageAspect } from '../../constants/banner';
 
 interface GameImageProps {
   image: GalleryImage;
@@ -22,8 +23,8 @@ interface GameImageProps {
   srcSet?: string;
   sizes?: string;
   blurredBackdrop?: boolean;
-  /** Fill the banner with a cover image instead of centering it on a blurred backdrop. */
-  coverFill?: boolean;
+  /** Crop a cover to the catalog's banner ratio, then show it like any banner. */
+  cropToBanner?: boolean;
   bannerControls?: ReactNode;
   placeholderLabel?: string;
   label?: string;
@@ -41,7 +42,7 @@ function ResolvedGameImage({
   srcSet,
   sizes,
   blurredBackdrop = false,
-  coverFill = false,
+  cropToBanner = false,
   bannerControls,
   placeholderLabel,
   label,
@@ -55,7 +56,7 @@ function ResolvedGameImage({
   );
   const [useOriginal, setUseOriginal] = useState(false);
   const isPlaceholder = stage !== 'image';
-  const fillsBanner = blurredBackdrop && coverFill && !isPlaceholder;
+  const cropsCover = blurredBackdrop && cropToBanner && !isPlaceholder;
   const responsiveSources = !isPlaceholder && !useOriginal ? srcSet : undefined;
   const visualRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -64,11 +65,21 @@ function ResolvedGameImage({
   const [readySource, setReadySource] = useState<string>();
   const ready = readySource === sourceKey;
   const [mask, setMask] = useState<string>();
+  const [cropSize, setCropSize] = useState<{ width: number; height: number }>();
   const updateMask = useCallback(() => {
     const visual = visualRef.current;
     const img = imageRef.current;
-    if (!blurredBackdrop || coverFill || stage !== 'image' || !visual || !img)
+    if (!blurredBackdrop || stage !== 'image' || !visual || !img) return;
+    if (cropToBanner) {
+      const crop = getBannerCrop(
+        visual.clientWidth,
+        visual.clientHeight,
+        bannerImageAspect,
+      );
+      setCropSize(crop && { width: crop.width, height: crop.height });
+      setMask(crop?.mask);
       return;
+    }
     setMask(
       getBannerMask(
         visual.clientWidth,
@@ -77,7 +88,7 @@ function ResolvedGameImage({
         img.naturalHeight,
       ),
     );
-  }, [blurredBackdrop, coverFill, stage]);
+  }, [blurredBackdrop, cropToBanner, stage]);
   const markReady = useCallback(
     (img: HTMLImageElement) => {
       if (img !== imageRef.current || !img.naturalWidth) return;
@@ -118,9 +129,9 @@ function ResolvedGameImage({
       style={placeholderStyle}
       data-placeholder={isPlaceholder}
       data-image-kind={image.kind}
-      data-banner-fit={fillsBanner ? 'cover' : undefined}
+      data-banner-fit={cropsCover ? 'crop' : undefined}
     >
-      {blurredBackdrop && !isPlaceholder && !fillsBanner && (
+      {blurredBackdrop && !isPlaceholder && (
         <img
           className={styles.backdrop}
           src={image.src}
@@ -152,12 +163,20 @@ function ResolvedGameImage({
               data-image-ready={ready}
               className={
                 blurredBackdrop
-                  ? `${styles.foreground} ${fillsBanner ? styles.coverFill : ''}`
+                  ? `${styles.foreground} ${cropsCover ? styles.coverCrop : ''}`
                   : undefined
               }
               style={
-                blurredBackdrop && !isPlaceholder && !fillsBanner
-                  ? { maskImage: mask, WebkitMaskImage: mask }
+                blurredBackdrop && !isPlaceholder
+                  ? {
+                      maskImage: mask,
+                      WebkitMaskImage: mask,
+                      ...(cropsCover && {
+                        aspectRatio: bannerImageAspect,
+                        width: cropSize?.width,
+                        height: cropSize?.height,
+                      }),
+                    }
                   : undefined
               }
               sizes={responsiveSources ? sizes : undefined}

@@ -3,11 +3,13 @@ import Icon from '../Icon/Icon';
 
 import styles from './CatalogToolbar.module.css';
 import {
+  byLabel,
   mechanicOptions,
   gameTypeOptions,
   playerOptions,
 } from '../../constants/catalogOptions';
 import type { Availability } from '../../utils/filterGames';
+import useOwnedCollection from '../../hooks/useOwnedCollection';
 
 interface CatalogToolbarProps {
   query: string;
@@ -39,7 +41,9 @@ export default function CatalogToolbar({
   onPlayersChange,
   onDurationChange,
 }: CatalogToolbarProps) {
-  const { t, tagLabel } = useLanguage();
+  const { t, tagLabel, language } = useLanguage();
+  // Every game in a BGG collection is owned, so availability does not filter.
+  const ownedCollection = useOwnedCollection();
   return (
     <div className={styles['toolbar']}>
       <label className={styles['search']}>
@@ -88,7 +92,7 @@ export default function CatalogToolbar({
           onChange={(event) => onMechanicChange(event.target.value)}
         >
           <option value="">{t('allMechanics')}</option>
-          {mechanicOptions.map((tag) => (
+          {byLabel(mechanicOptions, tagLabel, language).map((tag) => (
             <option key={tag} value={tag}>
               {tagLabel(tag)}
             </option>
@@ -100,25 +104,27 @@ export default function CatalogToolbar({
           onChange={(event) => onGameTypeChange(event.target.value)}
         >
           <option value="">{t('allTypes')}</option>
-          {gameTypeOptions.map((tag) => (
+          {byLabel(gameTypeOptions, tagLabel, language).map((tag) => (
             <option key={tag} value={tag}>
               {tagLabel(tag)}
             </option>
           ))}
         </select>
-        <select
-          aria-label={t('filterAvailability')}
-          value={availability}
-          onChange={(event) => {
-            const value = event.target.value;
-            if (value === 'all' || value === 'owned' || value === 'upcoming')
-              onAvailabilityChange(value);
-          }}
-        >
-          <option value="all">{t('all')}</option>
-          <option value="owned">{t('owned')}</option>
-          <option value="upcoming">{t('upcoming')}</option>
-        </select>
+        {!ownedCollection && (
+          <select
+            aria-label={t('filterAvailability')}
+            value={availability}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === 'all' || value === 'owned' || value === 'upcoming')
+                onAvailabilityChange(value);
+            }}
+          >
+            <option value="all">{t('all')}</option>
+            <option value="owned">{t('owned')}</option>
+            <option value="upcoming">{t('upcoming')}</option>
+          </select>
+        )}
         <button className={styles.reset} onClick={onReset}>
           {t('resetFilters')}
         </button>
