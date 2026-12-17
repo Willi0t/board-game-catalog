@@ -405,6 +405,50 @@ test('empty Sheets interaction preserves the locally approved Terraforming Mars 
   assert.deepEqual(mergeCatalog(games, emptySource), games);
 });
 
+test('empty Sheets play times keep known values; real Sheets values win', () => {
+  const fields = ['minutes', 'minMinutes', 'maxMinutes'];
+  assert(games.some((game) => game.minutes != null && game.minMinutes != null));
+  const empty = (value) => ({
+    ...source,
+    games: source.games.map((row) => ({
+      ...row,
+      minutes: value,
+      minMinutes: value,
+      maxMinutes: value,
+    })),
+  });
+  for (const value of [undefined, null, ''])
+    assert.deepEqual(mergeCatalog(games, empty(value)), games, String(value));
+  const sanJuan = source.games.find((row) => row.title === 'San Juan');
+  const updated = {
+    ...source,
+    games: source.games.map((row) =>
+      row === sanJuan
+        ? { ...row, minutes: 50, minMinutes: 40, maxMinutes: 70 }
+        : row,
+    ),
+  };
+  const merged = mergeCatalog(games, updated);
+  const game = merged.find((entry) => entry.id === 'san-juan');
+  assert.deepEqual(
+    fields.map((field) => game[field]),
+    [50, 40, 70],
+  );
+  const placeholder = {
+    ...games[0],
+    id: 'legacy',
+    metadataStatus: 'placeholder',
+    minutes: 45,
+    minMinutes: 30,
+    maxMinutes: 60,
+  };
+  const reset = mergeCatalog([...games, placeholder], source).at(-1);
+  assert.deepEqual(
+    fields.map((field) => reset[field]),
+    [null, null, null],
+  );
+});
+
 test('BGG order ranks matches after filtering and preserves catalog order for ties and missing ratings', () => {
   const base = { ...games[0], title: 'Match', playersMin: 2, playersMax: 4 };
   const fixture = [
