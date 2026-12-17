@@ -1,10 +1,11 @@
 import type { FetchOwnedGames, OwnedGame } from './ownedGames';
 import {
   createProgress,
+  type BggStep,
   type ProgressTracker,
   type ReportProgress,
 } from './bggProgress';
-import { isCoverTheme } from './coverTheme';
+import { fetchCoverThemes } from './coverThemes';
 
 import type { Message, Notice } from '../i18n/translations';
 
@@ -85,18 +86,45 @@ export async function fetchOwned(
     wait,
     games,
   );
-  return { games: result.games };
+  return { games: await withColors(result, signal, progress) };
 }
 fetchOwned satisfies FetchOwnedGames;
 
-/** Details for the games of a shared link. */
-export function fetchDetails(
+/** Details for the games of a shared link, then their colours. */
+export async function fetchShared(
   ids: number[],
   signal: AbortSignal,
   report: ReportProgress,
   wait: Wait = pause,
 ) {
+  const progress = createProgress('shared', report);
+  const result = await loadDetails(ids, signal, progress, wait);
+  return { games: await withColors(result, signal, progress) };
+}
+
+/** Game details without colours. */
+export function fetchDetails(
+  ids: number[],
+  signal: AbortSignal,
+  report: ReportProgress = () => {},
+  wait: Wait = pause,
+) {
   return loadDetails(ids, signal, createProgress('shared', report), wait);
+}
+
+/** Adds the colours of each game's thumbnail, one request per game. */
+async function withColors(
+  { games, finished }: { games: OwnedGame[]; finished: BggStep },
+  signal: AbortSignal,
+  progress: ProgressTracker,
+) {
+  const themes = await fetchCoverThemes(games, signal);
+  // 100 % only now that every game and its colours have arrived.
+  progress.step(finished);
+  return games.map((game) => {
+    const coverTheme = themes.get(game.bggId);
+    return coverTheme === undefined ? game : { ...game, coverTheme };
+  });
 }
 
 async function loadDetails(
@@ -125,19 +153,20 @@ async function loadDetails(
     for (const game of details.games) {
       const item = owned.get(game.bggId);
       if (!batch.includes(game.bggId)) continue;
-      const { coverTheme, ...details } = game;
       owned.set(game.bggId, {
         ...item,
-        ...details,
+        ...game,
         title: game.title || item?.title || '',
         cover: game.cover ?? item?.cover,
-        ...(coverTheme === null || isCoverTheme(coverTheme)
-          ? { coverTheme }
-          : {}),
       });
     }
   }
-  // 100 % only now that every group has arrived.
-  progress.step({ phase: 'details', done: total, total, first, last });
-  return { games: [...owned.values()] };
+  const finished: BggStep = {
+    phase: 'details',
+    done: total,
+    total,
+    first,
+    last,
+  };
+  return { games: [...owned.values()], finished };
 }

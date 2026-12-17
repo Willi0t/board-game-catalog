@@ -61,6 +61,8 @@ export interface Game {
    * so that each cover is only analysed once.
    */
   coverThemeSource?: string;
+  /** The BGG thumbnail of an imported cover, analysed for its colours. */
+  coverThumbnail?: string;
   bannerVideo?: { youtubeId: string };
   bannerLogo?: { src: string; alt: string };
   gallery?: (string | GameGalleryEntry)[];

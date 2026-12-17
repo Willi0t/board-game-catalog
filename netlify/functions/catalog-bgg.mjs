@@ -225,6 +225,12 @@ function decodeThumbnail(bytes) {
 // Returns the theme, null when the thumbnail cannot give one (missing,
 // unsupported or without a usable hue), or undefined when it could not be
 // fetched, so that the app can try again later.
+/** A BGG thumbnail address the colour request may fetch, or undefined. */
+export function thumbnailUrl(value) {
+  const url = imageUrl(value);
+  return url && URL.parse(url)?.hostname === THUMBNAIL_HOST ? url : undefined;
+}
+
 export async function thumbnailTheme(url) {
   if (!url || URL.parse(url)?.hostname !== THUMBNAIL_HOST) return null;
   let bytes;
@@ -280,13 +286,12 @@ async function gameDetails(ids, token, badge) {
   if (!/^[1-9]\d{0,9}(,[1-9]\d{0,9}){0,19}$/.test(ids))
     return Response.json({ error: 'invalid-ids' }, { status: 400 });
   const items = await bggRequest('thing', { id: ids, stats: '1' }, token);
-  const themes = await Promise.all(
-    items.map((item) => thumbnailTheme(imageUrl(item.thumbnail))),
-  );
+  // Colours come from /api/cover-theme, one game at a time, so the details
+  // never wait for thumbnails.
   return Response.json(
     {
       badge,
-      games: items.map((item, index) => ({
+      games: items.map((item) => ({
         bggId: Number(item['@_id']),
         title: item.name?.find((name) => name['@_type'] === 'primary')?.[
           '@_value'
@@ -296,18 +301,11 @@ async function gameDetails(ids, token, badge) {
           typeof item.description === 'string'
             ? item.description.replaceAll('&#10;', '\n')
             : undefined,
+        thumbnail: thumbnailUrl(item.thumbnail),
         ...metadata(item),
-        ...(themes[index] === undefined ? {} : { coverTheme: themes[index] }),
       })),
     },
-    {
-      headers: {
-        // A thumbnail that failed to load is tried again on the next request.
-        'Cache-Control': themes.includes(undefined)
-          ? 'no-store'
-          : 'public, max-age=3600',
-      },
-    },
+    { headers: { 'Cache-Control': 'public, max-age=3600' } },
   );
 }
 

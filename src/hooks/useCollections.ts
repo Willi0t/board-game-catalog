@@ -7,17 +7,51 @@ import {
   type Collection,
   type SavedCollection,
 } from '../utils/collections';
-import { fetchDetails, ImportError } from '../utils/fetchOwned';
+import { fetchDetails, fetchShared, ImportError } from '../utils/fetchOwned';
+import { fetchCoverThemes } from '../utils/coverThemes';
 import {
   needsCoverTheme,
   prepareOwnedCollection,
   withCoverThemes,
   type FetchOwnedGames,
+  type OwnedGame,
 } from '../utils/ownedGames';
 import type { Notice } from '../i18n/translations';
 import type { BggProgress } from '../utils/bggProgress';
 import loadGameDetails from '../data/loadGameDetails';
-import type { GameSummary } from '../types/game';
+import type { Game, GameSummary } from '../types/game';
+
+/**
+ * Colours for saved imported games, from the colour request alone. Imports
+ * saved before thumbnails were kept fetch their details once to learn them.
+ */
+async function coverDetails(
+  games: (Game & { bggId: number })[],
+  signal: AbortSignal,
+): Promise<OwnedGame[]> {
+  const missing = games.filter((game) => !game.coverThumbnail);
+  const thumbnails = new Map(
+    missing.length
+      ? await fetchDetails(
+          missing.map((game) => game.bggId),
+          signal,
+        ).then(({ games: details }) =>
+          details.map((game) => [game.bggId, game.thumbnail]),
+        )
+      : [],
+  );
+  const owned = games.map((game) => ({
+    bggId: game.bggId,
+    title: game.title,
+    cover: game.cover,
+    thumbnail: game.coverThumbnail ?? thumbnails.get(game.bggId),
+  }));
+  const themes = await fetchCoverThemes(owned, signal);
+  return owned.map((game) => {
+    const coverTheme = themes.get(game.bggId);
+    return coverTheme === undefined ? game : { ...game, coverTheme };
+  });
+}
 
 function initial() {
   let saved: SavedCollection[] = [];
@@ -74,7 +108,7 @@ export default function useCollections(
         );
     };
     Promise.all([
-      fetchDetails(ids, controller.signal, report),
+      fetchShared(ids, controller.signal, report),
       loadGameDetails(),
     ])
       .then(([result, { withAllDetails }]) => {
@@ -125,15 +159,16 @@ export default function useCollections(
     const imported = savedCurrent?.importedGames;
     const tried = coverThemesTried.current;
     if (!savedCurrent || !imported || tried.has(active)) return;
-    const ids = imported
-      .filter(needsCoverTheme)
-      .flatMap((game) => (game.bggId ? [game.bggId] : []));
-    if (!ids.length) return;
+    const pending = imported.filter(
+      (game): game is typeof game & { bggId: number } =>
+        needsCoverTheme(game) && !!game.bggId,
+    );
+    if (!pending.length) return;
     tried.add(active);
     let done = false;
     const controller = new AbortController();
-    fetchDetails(ids, controller.signal, () => {})
-      .then((result) => {
+    coverDetails(pending, controller.signal)
+      .then((details) => {
         if (controller.signal.aborted) return;
         done = true;
         const items = readSaved().map((item) =>
@@ -142,7 +177,7 @@ export default function useCollections(
                 ...item,
                 importedGames: withCoverThemes(
                   item.importedGames,
-                  result.games,
+                  details,
                   savedCurrent.bggOnly ? games : [],
                 ),
               }

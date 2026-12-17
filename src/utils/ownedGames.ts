@@ -38,6 +38,8 @@ export type OwnedGame = Pick<Game, 'title'> & { bggId: number } & Partial<
      * missing when it could not be loaded.
      */
     coverTheme?: CoverTheme | null;
+    /** The BGG thumbnail, which the colour request analyses. */
+    thumbnail?: string;
   };
 export type FetchOwnedGames = (
   username: string,
@@ -115,6 +117,7 @@ export function withCoverThemes(
       return game;
     return {
       ...game,
+      ...(detail.thumbnail ? { coverThumbnail: detail.thumbnail } : {}),
       ...bggCoverColors(
         game.cover,
         detail.coverTheme,
@@ -158,6 +161,8 @@ function resolveGame(
     edition: text(local?.edition, remote.edition) ?? '',
     category: text(local?.category, remote.category) ?? '',
     cover,
+    // Kept so that colours can be asked for again without the details.
+    coverThumbnail: remote.thumbnail ?? local?.coverThumbnail,
     hero,
     ...(hero && !ownHero ? { heroFromCover: true } : {}),
     coverVariants: local?.cover?.trim() ? local.coverVariants : undefined,

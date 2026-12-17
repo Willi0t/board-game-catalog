@@ -14,7 +14,7 @@ const code = buildSync({
   platform: 'node',
   write: false,
 }).outputFiles[0].text;
-const { fetchOwned, fetchDetails, bggPercent, ImportError } = await import(
+const { fetchOwned, fetchShared, bggPercent, ImportError } = await import(
   `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
 );
 
@@ -103,7 +103,7 @@ test('import percentages follow the finished games', () => {
 test('a shared link goes from 0 to 100 % over the details', async (t) => {
   mockBgg(t, []);
   const reports = [];
-  await fetchDetails(
+  await fetchShared(
     ids(85),
     new AbortController().signal,
     (report) => reports.push(report),
