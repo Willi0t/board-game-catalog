@@ -1,6 +1,4 @@
 <div align="center">
-
-<div align="center">
  
 # Spelhyllan
  
@@ -18,8 +16,14 @@ Find the right board game for your next game night with friends.
  
 </div>
  
+<div align="center">
+
 ## Contents
- 
+
+<table>
+<tr>
+<td>
+
 - [About the project](#about-the-project)
 - [Getting started](#getting-started)
 - [Usage](#usage)
@@ -36,6 +40,12 @@ Find the right board game for your next game night with friends.
 - [Development and deployment](#development-and-deployment)
 - [Reuse, design, and image credits](#reuse-design-and-image-credits)
 - [Acknowledgments](#acknowledgments)
+
+</td>
+</tr>
+</table>
+
+</div>
  
 ## About the project
  
