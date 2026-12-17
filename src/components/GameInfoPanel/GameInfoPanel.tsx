@@ -9,6 +9,7 @@ import {
 } from 'react';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import MobileGamePanel from '../MobileGamePanel/MobileGamePanel';
+import GameDetailsSkeleton from '../GameDetailsSkeleton/GameDetailsSkeleton';
 import usePanelViewportHeight from '../../hooks/usePanelViewportHeight';
 import styles from './GameInfoPanel.module.css';
 
@@ -20,14 +21,20 @@ interface GameInfoPanelProps {
   openerRef: RefObject<HTMLElement | null>;
   fallbackRef: RefObject<HTMLElement | null>;
   panelRef: RefObject<HTMLElement | null>;
+  /** While a collection loads: the panel's outline in place of a game. */
+  loading?: { animated: boolean; leaving: boolean };
+  /** Fade the first game in after a load, like the game cards. */
+  appear?: boolean;
   children: ReactNode;
 }
 
 function PanelContent({
   gameId,
+  appear = false,
   children,
 }: {
   gameId: string | undefined;
+  appear?: boolean;
   children: ReactNode;
 }) {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -122,7 +129,7 @@ function PanelContent({
     };
   }, [gameId, reducedMotion]);
   return (
-    <div className={styles.content}>
+    <div className={`${styles.content} ${appear ? styles.appear : ''}`}>
       {content.previous && !reducedMotion && (
         <div
           ref={outgoingRef}
@@ -148,6 +155,8 @@ export default function GameInfoPanel({
   openerRef,
   fallbackRef,
   panelRef,
+  loading,
+  appear,
   children,
 }: GameInfoPanelProps) {
   const { t } = useLanguage();
@@ -169,7 +178,8 @@ export default function GameInfoPanel({
       </MobileGamePanel>
     );
   }
-  if (isMobile && gameId) return null;
+  // Phones show details only on request, so there is no panel to outline.
+  if (isMobile && (gameId || loading)) return null;
   return (
     <section
       ref={(element) => {
@@ -180,8 +190,12 @@ export default function GameInfoPanel({
       className={styles.panel}
       aria-label={t('gameInformation')}
     >
-      {gameId ? (
-        <PanelContent gameId={gameId}>{children}</PanelContent>
+      {loading ? (
+        <GameDetailsSkeleton {...loading} />
+      ) : gameId ? (
+        <PanelContent gameId={gameId} appear={appear}>
+          {children}
+        </PanelContent>
       ) : (
         <div className={styles.empty}>
           <h2>{t('noGamesToDisplay')}</h2>

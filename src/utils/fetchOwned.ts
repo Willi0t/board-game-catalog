@@ -1,7 +1,8 @@
 import type { FetchOwnedGames, OwnedGame } from './ownedGames';
-import { isCoverTheme } from './coverTheme';
+import type { ReportStep } from './bggLoading';
+import { fetchCoverThemes } from './coverThemes';
 
-import type { Message, MessageSpec, Notice } from '../i18n/translations';
+import type { Message, Notice } from '../i18n/translations';
 
 export class ImportError extends Error {
   readonly notice: Notice;
@@ -10,6 +11,8 @@ export class ImportError extends Error {
     this.notice = messages.map((message) => [message]);
   }
 }
+
+export type Wait = (ms: number, signal: AbortSignal) => Promise<void>;
 
 function pause(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -26,10 +29,14 @@ function pause(ms: number, signal: AbortSignal) {
   });
 }
 
+const batchSize = 20;
+
 async function request(
   params: Record<string, string>,
   signal: AbortSignal,
-  status: (message: MessageSpec) => void,
+  phase: 'collection' | 'details',
+  report: ReportStep,
+  wait: Wait,
 ): Promise<{ games: OwnedGame[] }> {
   const url = '/api/catalog-bgg?' + new URLSearchParams(params);
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -46,51 +53,112 @@ async function request(
     if (data?.error === 'bgg-authorization')
       throw new ImportError('bggAuthorization');
     if (attempt < 4) {
-      status([params.username ? 'bggCollectionQueued' : 'bggDetailsRetry']);
-      await pause(Math.min(3000 * 2 ** attempt, 12000), signal);
+      // BGG queues collections (202) and throttles (429): count down each
+      // second so the wait is visible.
+      for (
+        let seconds = Math.min(3 * 2 ** attempt, 12);
+        seconds > 0;
+        seconds--
+      ) {
+        report({ phase, retryIn: seconds });
+        await wait(1000, signal);
+      }
+      report({ phase });
     }
   }
   throw new ImportError('bggUnavailable', 'tryAgainLater');
 }
 
-export const fetchOwned: FetchOwnedGames = async (username, signal, status) => {
-  status(['bggOwnedLoading']);
-  const { games } = await request({ username }, signal, status);
-  const result = await fetchDetails(
+/** An import: the owned list, the details in groups, then the colours. */
+export async function fetchOwned(
+  username: string,
+  signal: AbortSignal,
+  report: ReportStep,
+  wait: Wait = pause,
+) {
+  report({ phase: 'collection' });
+  const { games } = await request(
+    { username },
+    signal,
+    'collection',
+    report,
+    wait,
+  );
+  const details = await loadDetails(
     games.map((game) => game.bggId),
     signal,
-    status,
+    report,
+    wait,
     games,
   );
-  return { games: result.games };
-};
+  return { games: await withColors(details, signal, report) };
+}
+fetchOwned satisfies FetchOwnedGames;
 
+/** A shared link: the details of its games, then their colours. */
+export async function fetchShared(
+  ids: number[],
+  signal: AbortSignal,
+  report: ReportStep,
+  wait: Wait = pause,
+) {
+  const details = await loadDetails(ids, signal, report, wait);
+  return { games: await withColors(details, signal, report) };
+}
+
+/** Game details without colours. */
 export async function fetchDetails(
   ids: number[],
   signal: AbortSignal,
-  status: (message: MessageSpec) => void,
+  wait: Wait = pause,
+) {
+  return { games: await loadDetails(ids, signal, () => {}, wait) };
+}
+
+/** Adds the colours of each game's thumbnail, one request per game. */
+async function withColors(
+  games: OwnedGame[],
+  signal: AbortSignal,
+  report: ReportStep,
+) {
+  const themes = await fetchCoverThemes(games, signal, (progress) =>
+    report({ phase: 'colors', ...progress }),
+  );
+  return games.map((game) => {
+    const coverTheme = themes.get(game.bggId);
+    return coverTheme === undefined ? game : { ...game, coverTheme };
+  });
+}
+
+async function loadDetails(
+  ids: number[],
+  signal: AbortSignal,
+  report: ReportStep,
+  wait: Wait,
   games: OwnedGame[] = [],
 ) {
   const owned = new Map(games.map((game) => [game.bggId, game]));
-  for (let start = 0; start < ids.length; start += 20) {
-    const batch = ids.slice(start, start + 20);
-    status(['bggDetailsProgress', start + 1, start + batch.length, ids.length]);
-    await pause(2000, signal);
-    const details = await request({ ids: batch.join(',') }, signal, status);
+  report({ phase: 'details' });
+  for (let start = 0; start < ids.length; start += batchSize) {
+    const batch = ids.slice(start, start + batchSize);
+    await wait(2000, signal);
+    const details = await request(
+      { ids: batch.join(',') },
+      signal,
+      'details',
+      report,
+      wait,
+    );
     for (const game of details.games) {
       const item = owned.get(game.bggId);
       if (!batch.includes(game.bggId)) continue;
-      const { coverTheme, ...details } = game;
       owned.set(game.bggId, {
         ...item,
-        ...details,
+        ...game,
         title: game.title || item?.title || '',
         cover: game.cover ?? item?.cover,
-        ...(coverTheme === null || isCoverTheme(coverTheme)
-          ? { coverTheme }
-          : {}),
       });
     }
   }
-  return { games: [...owned.values()] };
+  return [...owned.values()];
 }

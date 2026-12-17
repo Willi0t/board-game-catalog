@@ -1,0 +1,139 @@
+.root {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tools {
+  display: grid;
+  gap: 8px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid #e2dbd2;
+}
+
+.search {
+  display: grid;
+  gap: 4px;
+  padding-inline: 18px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.search input {
+  padding: 8px 10px;
+  border: 1px solid #cfc6bc;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-inline: 18px;
+}
+
+.actions button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #d6cec5;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.actions button:disabled {
+  opacity: 0.55;
+}
+
+.counter {
+  margin: 0;
+  padding-inline: 18px;
+  color: #5b524b;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 10px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+/* Rows out of view are not laid out until they scroll in. */
+.list li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+
+.list label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.list label:hover {
+  background: #efe9e1;
+}
+
+.list input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #57432e;
+}
+
+.thumb {
+  flex: none;
+  width: 36px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 4px;
+  --image-box-height: 100%;
+  --image-height: 100%;
+  --image-fit: cover;
+  --image-corner-radius: 0;
+}
+
+.thumb > [data-image-kind] {
+  block-size: 100%;
+}
+
+.name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.name small {
+  color: #6b625b;
+  font-weight: 400;
+}
+
+.empty {
+  margin: 0;
+  padding: 12px 18px 20px;
+  color: #6b625b;
+}
+
+.search input:focus-visible,
+.actions button:focus-visible,
+.list input:focus-visible {
+  outline: 2px solid var(--accent, #57432e);
+  outline-offset: 2px;
+}

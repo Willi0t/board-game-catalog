@@ -155,7 +155,6 @@ test('owned collection route filters private details, unowned games and duplicat
         description: 'Text',
         cover: 'https://example.test/cover',
         playersMin: 2,
-        coverTheme: null,
       },
     ],
   });
@@ -288,9 +287,11 @@ test('best player count follows the BGG community poll', async (t) => {
   );
 });
 
-test('game details carry colours worked out from the BGG thumbnail', async (t) => {
+test('colours are worked out per game from the BGG thumbnail the details name', async (t) => {
   const { handleCatalogBgg } =
     await import('../netlify/functions/catalog-bgg.mjs');
+  const { default: coverTheme } =
+    await import('../netlify/functions/cover-theme.mjs');
   const { default: jpeg } = await import('jpeg-js');
   const { encode: encodePng } = await import('fast-png');
   const env = {
@@ -361,9 +362,33 @@ test('game details carry colours worked out from the BGG thumbnail', async (t) =
     env,
   );
   const { games } = await response.json();
-  const themes = Object.fromEntries(
-    games.map((game) => [game.bggId, game.coverTheme]),
-  );
+  // The details name the thumbnail and wait for none of them.
+  assert.equal(fetched.length, 0);
+  assert(games.every((game) => !('coverTheme' in game)));
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=3600');
+  // Thumbnails on other hosts are never named, so they are never fetched.
+  assert.equal(games[5].thumbnail, undefined);
+  assert.equal(games[8].thumbnail, undefined);
+  const replies = {};
+  const themes = {};
+  for (const game of games) {
+    if (!game.thumbnail) {
+      // Without a thumbnail the app keeps the default colours.
+      themes[game.bggId] = null;
+      continue;
+    }
+    const reply = await coverTheme(
+      new Request(
+        'https://example.test/api/cover-theme?' +
+          new URLSearchParams({
+            bggId: String(game.bggId),
+            thumbnail: game.thumbnail,
+          }),
+      ),
+    );
+    replies[game.bggId] = reply;
+    if (reply.ok) themes[game.bggId] = (await reply.json()).coverTheme;
+  }
   assert.match(themes[1].accent, /^#[0-9a-f]{6}$/);
   assert.match(themes[2].tint, /^#[0-9a-f]{6}$/);
   assert.notEqual(themes[1].accent, themes[2].accent);
@@ -379,10 +404,23 @@ test('game details carry colours worked out from the BGG thumbnail', async (t) =
   );
   assert(g > r && g > b);
   assert.match(themes[8].accent, /^#[0-9a-f]{6}$/);
-  // A thumbnail that could not be fetched is tried again later.
-  assert(!('coverTheme' in games[4]));
-  assert.equal(response.headers.get('cache-control'), 'no-store');
+  // Each answer is cached, except a thumbnail that could not be fetched,
+  // which is tried again later.
+  assert.equal(
+    replies[1].headers.get('cache-control'),
+    'public, max-age=604800',
+  );
+  assert.equal(replies[5].status, 503);
+  assert.equal(replies[5].headers.get('cache-control'), 'no-store');
+  assert(!(5 in themes));
   // Only the small thumbnails are fetched, never the full-size covers.
   assert(fetched.every((url) => !url.endsWith('-original')));
   assert(!fetched.some((url) => url.includes('example.test')));
+  // The colour request only fetches BGG thumbnails.
+  const elsewhere = await coverTheme(
+    new Request(
+      'https://example.test/api/cover-theme?bggId=6&thumbnail=https://example.test/elsewhere',
+    ),
+  );
+  assert.equal(elsewhere.status, 400);
 });

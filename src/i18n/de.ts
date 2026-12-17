@@ -231,13 +231,18 @@ export const messages = {
   chooseGames: 'Spiele manuell auswählen',
   importFromBgg: 'Von BoardGameGeek importieren',
   bggUsername: 'BGG-Benutzername',
-  importingCollection: 'Wird importiert…',
   importCollection: 'Sammlung importieren',
   collectionName: 'Name der Sammlung',
-  collectionSearchPlaceholder: 'Titel, Kategorie oder Mechanik',
-  selectedGameOne: '{0} Spiel ausgewählt',
-  selectedGameMany: '{0} Spiele ausgewählt',
-  saveCollection: 'Sammlung speichern',
+  collectionIntro:
+    'Durchstöbere deine eigene Sammlung, lass dir Spiele auswählen und drucke sie als Katalog aus.',
+  collectionImportFeature:
+    'Hol dir mit deinem Benutzernamen die Spiele, die du auf BGG besitzt.',
+  collectionChooseFeature:
+    'Hake Spiele aus dem Katalog an und gib der Sammlung einen Namen.',
+  bggOnlyHelp:
+    'Die Spiele zeigen die Angaben und Bilder von BGG statt der eigenen des Katalogs.',
+  saveChanges: 'Speichern',
+  saveCopy: 'Kopie speichern',
   collectionLocalOnly: 'Die Sammlung wird nur in diesem Browser gespeichert.',
   saveCollectionFailed:
     'Die Sammlung konnte nicht gespeichert werden. Prüfe den Speicherplatz und die Einstellungen des Browsers.',
@@ -263,14 +268,25 @@ export const messages = {
     'BGG ist nicht konfiguriert. Setze BGG_API_TOKEN und BGG_BADGE_URL in .env.local oder Netlify.',
   bggAuthorization:
     'BoardGameGeek hat das API-Token abgelehnt. Prüfe, ob es freigegeben und aktuell ist.',
-  bggCollectionQueued: 'BGG bereitet die Sammlung vor. Neuer Versuch…',
-  bggDetailsRetry: 'BGG braucht mehr Zeit. Spieldaten werden erneut abgerufen…',
   bggUnavailable: 'BGG hat nicht geantwortet.',
   tryAgainLater: 'Versuche es später erneut.',
   bggDataKept: 'Bereits geladene Daten bleiben verfügbar.',
   retryIn: 'Neuer Versuch in {0}.',
-  bggOwnedLoading: 'Spiele im Besitz werden von BoardGameGeek geladen…',
-  bggDetailsProgress: 'Spieldaten werden von BGG geladen ({0}–{1} von {2})…',
+  bggOwnedLoading: 'Die Sammlung wird von BGG geladen …',
+  bggCollectionQueuedIn:
+    'BGG bereitet die Sammlung vor. Neuer Versuch in {0} s …',
+  bggDetailsRetryIn: 'BGG braucht mehr Zeit. Neuer Versuch in {0} s …',
+  loadingCollectionNamed: '{0} wird geladen …',
+  bggLoadingDetails: 'Spieldaten werden von BGG geladen …',
+  bggLoadingGame: '{0} wird geladen · {1} von {2}',
+  bggLoadingColors: 'Coverfarben werden geladen · {0} von {1}',
+  cancelLoading: 'Abbrechen',
+  filtersWhileLoading:
+    'Suche und Filter funktionieren, sobald die Spiele geladen sind.',
+  loadedGameOne: '{0} Spiel wurde geladen',
+  loadedGameMany: '{0} Spiele wurden geladen',
+  tryAgain: 'Erneut versuchen',
+  catalogDialog: 'Druckkatalog',
   closeCatalog: 'Druckkatalog schließen',
   catalogStartTitle: 'Spielekatalog drucken',
   catalogStartIntro:

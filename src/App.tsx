@@ -27,6 +27,9 @@ import Sidebar from './components/Sidebar/Sidebar';
 import Header from './components/Header/Header';
 import CatalogToolbar from './components/CatalogToolbar/CatalogToolbar';
 import GameCollection from './components/GameCollection/GameCollection';
+import CollectionLoading, {
+  LoadAnnouncer,
+} from './components/CollectionLoading/CollectionLoading';
 import ImageModal from './components/ImageModal/ImageModal';
 const loadDetailViews = () => import('./components/DetailViews/DetailViews');
 const GameDetails = lazy(() =>
@@ -55,6 +58,10 @@ export default function App() {
       value={collections.collection?.bggOnly !== undefined}
     >
       <Library key={collections.revision} collections={collections} />
+      <LoadAnnouncer
+        load={collections.load}
+        loadedCount={collections.loadedCount}
+      />
     </OwnedCollectionContext>
   );
 }
@@ -65,6 +72,7 @@ function Library({
   collections: ReturnType<typeof useCollections>;
 }) {
   const { t, language } = useLanguage();
+  const load = collections.load;
   const { favorites, toggleFavorite } = useFavorites();
   const picker = useGamePicker();
   const [aiIds, setAiIds] = useState<string[] | null>(null);
@@ -229,6 +237,7 @@ function Library({
                   onDurationChange={(value) =>
                     catalog.updateFilter('duration', value)
                   }
+                  disabled={!!load}
                 />
               )}
               <GameCollection
@@ -247,10 +256,28 @@ function Library({
                     : reset
                 }
                 isPickerResult={picker.appliedCriteria !== null}
+                appear={collections.loadedCount !== undefined}
+                loading={
+                  load && {
+                    title: t('loadingCollectionNamed', load.name),
+                    view: (
+                      <CollectionLoading
+                        load={load}
+                        onRetry={collections.retryLoad}
+                        onCancel={collections.cancelLoad}
+                      />
+                    ),
+                  }
+                }
               />
             </div>
+            {/* Until the games are in, the panel shows only its outline. */}
             <GameInfoPanel
-              gameId={selectedGame?.id}
+              gameId={load ? undefined : selectedGame?.id}
+              loading={
+                load && { animated: !load.error, leaving: !!load.leaving }
+              }
+              appear={collections.loadedCount !== undefined}
               isMobile={isMobile}
               isOpen={mobilePanel.isOpen}
               onClose={mobilePanel.close}
