@@ -1,43 +1,30 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import localizedDescription from '../../utils/localizedDescription';
+import localizedDescription, {
+  descriptionsFor,
+  loadDescriptions,
+} from '../../utils/localizedDescription';
 import type { Game } from '../../types/game';
 import styles from './GameDescription.module.css';
-
-const translationLoaders = {
-  de: () => import('../../data/descriptions/de.json'),
-  es: () => import('../../data/descriptions/es.json'),
-  fr: () => import('../../data/descriptions/fr.json'),
-};
 
 type Presentation = 'summary' | 'mobile' | 'full';
 
 export function useGameDescription(game: Game, presentation: Presentation) {
   const { language } = useLanguage();
-  const [loaded, setLoaded] = useState<{
-    language: 'de' | 'es' | 'fr';
-    descriptions: Readonly<Record<string, string>>;
-  }>();
+  const descriptions = descriptionsFor(language);
+  // Render again once the language's descriptions have loaded.
+  const [, setLoaded] = useState<unknown>();
   useEffect(() => {
-    if (language === 'sv' || language === 'en') return;
+    if (descriptions || language === 'en') return;
     let active = true;
-    void translationLoaders[language]()
-      .then(({ default: descriptions }) => {
-        if (active) setLoaded({ language, descriptions });
-      })
-      .catch(() => {
-        // Keep the source description if a translation cannot be loaded.
-      });
+    void loadDescriptions(language).then((loaded) => {
+      if (active && loaded) setLoaded(loaded);
+    });
     return () => {
       active = false;
     };
-  }, [language]);
-  return localizedDescription(
-    game,
-    language,
-    presentation,
-    loaded?.language === language ? loaded.descriptions : undefined,
-  );
+  }, [descriptions, language]);
+  return localizedDescription(game, language, presentation, descriptions);
 }
 
 export default function GameDescription({

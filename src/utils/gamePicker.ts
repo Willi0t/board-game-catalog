@@ -1,4 +1,4 @@
-import { swedish, type Translate } from '../i18n/translations';
+import { englishTexts, type Translate } from '../i18n/translations';
 import type { GameSummary } from '../types/game';
 
 import {
@@ -14,6 +14,15 @@ export const getWeightLabels = (t: Translate): Record<WeightLevel, string> => ({
   low: t('weightLow'),
   medium: t('weightMedium'),
   high: t('weightHigh'),
+});
+
+/** Level names without the weight ranges, for simple mode. */
+export const getShortWeightLabels = (
+  t: Translate,
+): Record<WeightLevel, string> => ({
+  low: t('weightLowShort'),
+  medium: t('weightMediumShort'),
+  high: t('weightHighShort'),
 });
 
 export function weightLevel(weight: number | null): WeightLevel | undefined {
@@ -90,6 +99,31 @@ export function matchPickerGames(
   });
 }
 
+/** Simple mode asks only for players, difficulty and game type. */
+export type PickerMode = 'simple' | 'advanced';
+
+/** Clears the choices that simple mode neither shows nor uses. */
+export function toSimplePickerCriteria(criteria: PickerCriteria): {
+  criteria: PickerCriteria;
+  cleared: boolean;
+} {
+  const cleared =
+    criteria.includeUpcoming ||
+    criteria.interactionLevels.length > 0 ||
+    criteria.mechanics.length > 0;
+  return {
+    criteria: cleared
+      ? {
+          ...criteria,
+          includeUpcoming: false,
+          interactionLevels: [],
+          mechanics: [],
+        }
+      : criteria,
+    cleared,
+  };
+}
+
 export interface PickerSuggestion {
   label: string;
   changes: Partial<PickerCriteria>;
@@ -99,8 +133,14 @@ export interface PickerSuggestion {
 export function suggestPickerChanges(
   games: readonly GameSummary[],
   criteria: PickerCriteria,
-  t: Translate = swedish.t,
+  t: Translate = englishTexts.t,
+  mode: PickerMode = 'advanced',
+  offerUpcoming = true,
 ): PickerSuggestion[] {
+  // Simple mode offers only changes to the fields it shows, and upcoming
+  // games only where some games are not owned.
+  const advanced = mode === 'advanced';
+  const upcoming = advanced && offerUpcoming;
   const suggestions: PickerSuggestion[] = [];
   const add = (label: string, changes: Partial<PickerCriteria>) => {
     const count = matchPickerGames(games, { ...criteria, ...changes }).length;
@@ -109,17 +149,18 @@ export function suggestPickerChanges(
   };
   if (criteria.weightLevels.length)
     add(t('removeDifficulty'), { weightLevels: [] });
-  if (criteria.mechanics.length) add(t('removeMechanic'), { mechanics: [] });
+  if (advanced && criteria.mechanics.length)
+    add(t('removeMechanic'), { mechanics: [] });
   if (criteria.gameTypes.length) add(t('removeType'), { gameTypes: [] });
-  if (criteria.interactionLevels.length)
+  if (advanced && criteria.interactionLevels.length)
     add(t('removeInteraction'), { interactionLevels: [] });
-  if (!criteria.includeUpcoming)
+  if (upcoming && !criteria.includeUpcoming)
     add(t('includeUnknown'), {
       includeUpcoming: true,
     });
   if (!suggestions.length) {
     const relaxed = { ...defaultPickerCriteria(), players: criteria.players };
-    if (!add(t('keepPlayersReset', criteria.players), relaxed)) {
+    if (!add(t('keepPlayersReset', criteria.players), relaxed) && upcoming) {
       add(t('keepPlayersIncludeUpcoming', criteria.players), {
         ...relaxed,
         includeUpcoming: true,
@@ -152,7 +193,7 @@ export function suggestPickerChanges(
     add(t('changePlayersReset', ordered[0]), {
       ...defaultPickerCriteria(),
       players: ordered[0],
-      includeUpcoming: true,
+      includeUpcoming: upcoming,
     });
   return suggestions;
 }
@@ -242,7 +283,7 @@ export interface PickerConflict {
 export function findPickerConflicts(
   criteria: PickerCriteria,
   counts: PickerOptionCounts,
-  { t, tagLabel } = { ...swedish, tagLabel: (tag: string) => tag },
+  { t, tagLabel } = { ...englishTexts, tagLabel: (tag: string) => tag },
 ): PickerConflict[] {
   if (criteria.players == null) return [];
   const conflicts: PickerConflict[] = [];

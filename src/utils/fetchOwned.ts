@@ -1,4 +1,5 @@
 import type { FetchOwnedGames, OwnedGame } from './ownedGames';
+import { isCoverTheme } from './coverTheme';
 
 import type { Message, MessageSpec, Notice } from '../i18n/translations';
 
@@ -79,11 +80,15 @@ export async function fetchDetails(
     for (const game of details.games) {
       const item = owned.get(game.bggId);
       if (!batch.includes(game.bggId)) continue;
+      const { coverTheme, ...details } = game;
       owned.set(game.bggId, {
         ...item,
-        ...game,
+        ...details,
         title: game.title || item?.title || '',
         cover: game.cover ?? item?.cover,
+        ...(coverTheme === null || isCoverTheme(coverTheme)
+          ? { coverTheme }
+          : {}),
       });
     }
   }

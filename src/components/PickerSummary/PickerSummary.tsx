@@ -4,6 +4,7 @@ import {
   getWeightLabels,
   type PickerCriteria,
 } from '../../utils/gamePicker';
+import useOwnedCollection from '../../hooks/useOwnedCollection';
 import styles from './PickerSummary.module.css';
 
 export default function PickerSummary({
@@ -14,6 +15,7 @@ export default function PickerSummary({
   compact?: boolean;
 }) {
   const { t, tagLabel } = useLanguage();
+  const ownedCollection = useOwnedCollection();
   const weightLabels = getWeightLabels(t);
   const interactionLabels = getInteractionLabels(t);
   const entries: [string, string | number, boolean][] = [
@@ -27,7 +29,8 @@ export default function PickerSummary({
     [
       t('availability'),
       criteria.includeUpcoming ? t('allAvailability') : t('ownedOnly'),
-      true,
+      // Every game in a BGG collection is owned.
+      !ownedCollection,
     ],
     [
       t('typeAny'),
@@ -47,7 +50,10 @@ export default function PickerSummary({
       criteria.mechanics.length > 0,
     ],
   ];
-  const activeEntries = entries.filter(([, , active]) => !compact || active);
+  const activeEntries = entries.filter(
+    ([label, , active]) =>
+      (!compact || active) && !(ownedCollection && label === t('availability')),
+  );
   return (
     <section
       className={`${styles.summary} ${compact ? styles.compact : ''}`}

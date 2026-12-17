@@ -1,4 +1,4 @@
-import { swedish, type Translate } from '../i18n/translations';
+import { englishTexts, type Translate } from '../i18n/translations';
 import type {
   Game,
   GameSummary,
@@ -18,7 +18,7 @@ export function getGameImage(
   src?: string,
   title?: string,
   alt?: string,
-  t: Translate = swedish.t,
+  t: Translate = englishTexts.t,
 ): GalleryImage {
   const theme = resolvePlaceholderTheme(game);
   return {
@@ -52,7 +52,7 @@ export function getHeroImage(game: Game, t?: Translate) {
 
 export function getGalleryImages(
   game: Game,
-  t: Translate = swedish.t,
+  t: Translate = englishTexts.t,
 ): GalleryImage[] {
   const sources = game.gallery?.filter((entry) =>
     (typeof entry === 'string' ? entry : entry.src).trim(),

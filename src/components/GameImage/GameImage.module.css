@@ -70,7 +70,9 @@
   object-position: center;
 }
 
-.bannerVisual > .foreground.coverFill {
+.bannerVisual > .foreground.coverCrop {
+  /* Sized to the largest banner-ratio box that fits; centred like a banner. */
+  margin: auto;
   object-fit: cover;
   object-position: var(--banner-cover-position);
 }

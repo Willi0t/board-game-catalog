@@ -11,6 +11,7 @@ import GameGallery from '../GameGallery/GameGallery';
 import { getDetailGalleryImages } from '../../utils/gameImages';
 
 import type { Game, GalleryImage, DetailTab } from '../../types/game';
+import { useShowsStatus } from '../../hooks/useOwnedCollection';
 import styles from './GameDetails.module.css';
 
 interface GameDetailsProps {
@@ -38,6 +39,7 @@ export default function GameDetails({
   onShowMore,
 }: GameDetailsProps) {
   const { t } = useLanguage();
+  const showsStatus = useShowsStatus(game);
   const galleryImages = getDetailGalleryImages(game, t);
   const tabs: DetailTab[] = ['about', 'images'];
   return (
@@ -59,7 +61,7 @@ export default function GameDetails({
           <h2>{game.title}</h2>
           <BggRating value={game.bggRating} inline />
         </div>
-        {game.upcoming !== undefined && (
+        {showsStatus && (
           <div className={styles.status}>
             <GameStatus game={game} />
           </div>
