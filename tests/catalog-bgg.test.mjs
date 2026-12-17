@@ -33,7 +33,7 @@ test('catalog BGG lookup requires configuration and accepts only a unique title 
     return new Response(
       url.pathname.endsWith('/search')
         ? '<items><item id="1"><name value="7 Wonders" /></item></items>'
-        : '<items><item id="1"><yearpublished value="1977"/><link type="boardgamedesigner" id="4" value="Peter Olotka"/><minplayers value="3"/><maxplayers value="5"/><playingtime value="60"/><statistics><ratings><average value="7.5"/><averageweight value="2.58"/></ratings></statistics></item></items>',
+        : '<items><item id="1"><yearpublished value="1977"/><link type="boardgamedesigner" id="4" value="Peter Olotka"/><minplayers value="3"/><maxplayers value="5"/><playingtime value="60"/><minplaytime value="45"/><maxplaytime value="75"/><statistics><ratings><average value="7.5"/><averageweight value="2.58"/></ratings></statistics></item></items>',
     );
   });
   const reply = await handler(request);
@@ -45,6 +45,8 @@ test('catalog BGG lookup requires configuration and accepts only a unique title 
     playersMin: 3,
     playersMax: 5,
     minutes: 60,
+    minMinutes: 45,
+    maxMinutes: 75,
     bggRating: 7.5,
     weight: 2.58,
   });
@@ -86,7 +88,7 @@ test('confirmed IDs bypass title search and missing BGG fields stay absent', asy
     const id = url.searchParams.get('id');
     calls.push([url.pathname, id]);
     return new Response(
-      `<items><item id="${id}"><playingtime value="120"/><link type="boardgamemechanic" value="Dice Rolling"/><yearpublished value="0"/></item></items>`,
+      `<items><item id="${id}"><playingtime value="120"/><minplaytime value="0"/><link type="boardgamemechanic" value="Dice Rolling"/><yearpublished value="0"/></item></items>`,
     );
   });
   for (const [game, id] of [

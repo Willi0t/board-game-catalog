@@ -18,7 +18,7 @@ const parser = new XMLParser({
 export const MIN_BEST_WITH_VOTES = 10;
 const catalog = new Map(games.map((game) => [game.id, game]));
 
-class BggResponseError extends Error {
+export class BggResponseError extends Error {
   constructor(status, retryAfter) {
     super(`BGG HTTP ${status}`);
     this.status = status;
@@ -26,7 +26,7 @@ class BggResponseError extends Error {
   }
 }
 
-async function bggRequest(endpoint, params, token, gameId) {
+export async function bggRequest(endpoint, params, token, gameId) {
   const started = Date.now();
   let response;
   let failure = null;
@@ -86,6 +86,15 @@ async function bggRequest(endpoint, params, token, gameId) {
 function positive(value) {
   const number = Number(value?.['@_value']);
   return Number.isFinite(number) && number > 0 ? number : undefined;
+}
+
+/** BGG's typical play time and its range; 0 or a missing value stays unknown. */
+export function playTime(item) {
+  return {
+    minutes: positive(item.playingtime),
+    minMinutes: positive(item.minplaytime),
+    maxMinutes: positive(item.maxplaytime),
+  };
 }
 
 function normalize(title) {
@@ -156,7 +165,7 @@ function metadata(item) {
     playersMin,
     playersMax,
     bestWith: bestWith(item, playersMin, playersMax),
-    minutes: positive(item.playingtime),
+    ...playTime(item),
     weight: positive(rating?.averageweight),
     bggRating: positive(rating?.average),
     minimumAge: positive(item.minage),
