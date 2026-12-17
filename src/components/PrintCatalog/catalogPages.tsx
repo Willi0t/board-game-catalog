@@ -14,6 +14,7 @@ import {
 import { useGameDescription } from '../GameDescription/GameDescription';
 import GameImage from '../GameImage/GameImage';
 import styles from './PrintCatalog.module.css';
+import { formatPlayTime } from '../../utils/playTime';
 
 type CatalogFacts = Pick<
   Game,
@@ -21,6 +22,8 @@ type CatalogFacts = Pick<
   | 'playersMax'
   | 'bestWith'
   | 'minutes'
+  | 'minMinutes'
+  | 'maxMinutes'
   | 'weight'
   | 'bggRating'
   | 'publishedYear'
@@ -41,6 +44,8 @@ export function getPrintFacts(game: Game, bgg?: BggGame): CatalogFacts {
     playersMax: game.playersMax ?? bgg?.playersMax ?? null,
     bestWith: game.bestWith ?? bgg?.bestWith ?? null,
     minutes: game.minutes ?? bgg?.minutes ?? null,
+    minMinutes: game.minMinutes ?? bgg?.minMinutes ?? null,
+    maxMinutes: game.maxMinutes ?? bgg?.maxMinutes ?? null,
     weight: game.weight ?? bgg?.weight ?? null,
     bggRating: game.bggRating ?? bgg?.bggRating,
     // An explicit null leaves the edition's year blank even when BGG lists a year for the base game.
@@ -331,11 +336,7 @@ export function CatalogIndex({
                   )}
                 </span>
               </td>
-              <td>
-                {facts.minutes == null
-                  ? missing
-                  : t('minutesValue', format.format(facts.minutes))}
-              </td>
+              <td>{formatPlayTime(facts, t, language) ?? missing}</td>
               <td>{format.format(firstGamePage + index)}</td>
             </tr>
           ))}
@@ -571,6 +572,7 @@ export function PrintCard({
         )
       : undefined,
     facts.publishedYear ?? undefined,
+    formatPlayTime(facts, t, locale) ?? undefined,
   ].filter((value) => value !== undefined);
   const mechanics = (
     game.mechanics.length ? game.mechanics.map(tagLabel) : bgg?.mechanics

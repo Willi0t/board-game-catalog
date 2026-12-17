@@ -98,6 +98,7 @@ export const messages = {
   weightMedium: 'Moyenne (2 ≤ poids < 3)',
   interactionMedium: 'Moyenne (2–3/5)',
   minutesValue: '{0} min',
+  minutesRange: '{0}–{1} min',
   myLibrary: 'Ma bibliothèque',
   sortName: 'Nom A–Z',
   upcomingHelp:

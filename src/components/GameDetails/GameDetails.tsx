@@ -9,6 +9,7 @@ import GameStatus from '../GameStatus/GameStatus';
 import Icon from '../Icon/Icon';
 import GameGallery from '../GameGallery/GameGallery';
 import { getDetailGalleryImages } from '../../utils/gameImages';
+import { formatPlayTime } from '../../utils/playTime';
 
 import type { Game, GalleryImage, DetailTab } from '../../types/game';
 import styles from './GameDetails.module.css';
@@ -37,7 +38,7 @@ export default function GameDetails({
   collectionIndex,
   onShowMore,
 }: GameDetailsProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { playersMin, playersMax, publishedYear } = game;
   const playerCount =
     playersMin != null && playersMax != null
@@ -56,6 +57,7 @@ export default function GameDetails({
         playerCount,
       ),
     publishedYear != null ? String(publishedYear) : null,
+    formatPlayTime(game, t, language),
   ].filter(Boolean);
   const galleryImages = getDetailGalleryImages(game, t);
   const tabs: DetailTab[] = ['about', 'images'];

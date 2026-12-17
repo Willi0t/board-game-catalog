@@ -1,6 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { Game } from '../../types/game';
 import BggRating from '../BggRating/BggRating';
+import { formatPlayTime } from '../../utils/playTime';
 import styles from './GameFacts.module.css';
 
 function difficultyColor(weight: number) {
@@ -29,6 +30,8 @@ export default function GameFacts({
       : game.playersMin === game.playersMax
         ? String(game.playersMin)
         : `${game.playersMin}–${game.playersMax}`;
+  // The detail header and the print card show play time in their title row.
+  const playTime = headerHasFacts ? null : formatPlayTime(game, t, language);
   const formatCredits = (values?: string[]) =>
     values
       ?.map((value) => value.trim())
@@ -102,15 +105,10 @@ export default function GameFacts({
           </dd>
         </div>
         {!headerHasFacts && <BggRating value={game.bggRating} />}
-        {!printLayout && game.minutes != null && (
+        {playTime && (
           <div>
             <dt>{t('playTime')}</dt>
-            <dd>
-              {t(
-                'minutesValue',
-                new Intl.NumberFormat(language).format(game.minutes),
-              )}
-            </dd>
+            <dd>{playTime}</dd>
           </div>
         )}
         {!printLayout && game.minimumAge != null && (
