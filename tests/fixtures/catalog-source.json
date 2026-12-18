@@ -947,7 +947,7 @@
       "playerInteraction": 3,
       "mechanics": ["Action points", "Hand management"],
       "gameTypes": ["Competitive"],
-      "upcoming": true,
+      "upcoming": false,
       "expansions": ["Elusive Gift Box (Stretch Goals)", "Token Upgrades"]
     },
     {
@@ -1008,7 +1008,7 @@
       "playerInteraction": 5,
       "mechanics": ["Bluff & deduction", "Hand management"],
       "gameTypes": ["Competitive", "Team-based", "Social"],
-      "upcoming": true,
+      "upcoming": false,
       "expansions": [
         "Rain & Fog",
         "Sherlock Holmes – High Tension",

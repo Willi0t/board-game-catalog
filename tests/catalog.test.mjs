@@ -18,7 +18,7 @@ const { default: filterGames } = await import(
   `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
 );
 
-test('82 explicit unique matches, exact approved fields and 32 upcoming games', () => {
+test('82 explicit unique matches, exact approved fields and 30 upcoming games', () => {
   assert.equal(source.games.length, 82);
   assert.equal(new Set(games.map((game) => game.id)).size, games.length);
   assert.equal(new Set(matches.map((match) => match.id)).size, 82);
@@ -60,7 +60,7 @@ test('82 explicit unique matches, exact approved fields and 32 upcoming games', 
     assert.equal(game.catalogMetadata.sourceTitle, row.title);
     assert.equal(game.catalogMetadata.sourceRow, row.sourceRow);
   }
-  assert.equal(games.filter((game) => game.upcoming === true).length, 32);
+  assert.equal(games.filter((game) => game.upcoming === true).length, 30);
   assert.equal(
     games.find((game) => game.id === 'terraforming').upcoming,
     false,
@@ -235,8 +235,8 @@ test('simultaneous filters, favorites, tag search and unknown availability', () 
         game.playersMax >= 2,
     ),
   );
-  assert.equal(filterGames(games, { availability: 'upcoming' }).length, 32);
-  assert.equal(filterGames(games, { availability: 'owned' }).length, 50);
+  assert.equal(filterGames(games, { availability: 'upcoming' }).length, 30);
+  assert.equal(filterGames(games, { availability: 'owned' }).length, 52);
   assert.deepEqual(
     filterGames(games, {
       libraryView: 'favorites',
@@ -304,9 +304,9 @@ test('Terraforming Mars updates the stable entry with approved facts and medium 
     filterGames(games, { availability: 'owned', players: '5' }).includes(game),
   );
   const hitman = games.find((game) => game.id === 'hitman-the-board-game');
-  assert.equal(hitman.upcoming, true);
-  assert(!filterGames(games, { availability: 'owned' }).includes(hitman));
-  assert(filterGames(games, { availability: 'upcoming' }).includes(hitman));
+  assert.equal(hitman.upcoming, false);
+  assert(filterGames(games, { availability: 'owned' }).includes(hitman));
+  assert(!filterGames(games, { availability: 'upcoming' }).includes(hitman));
 });
 
 test('source numbering inserts game 12 on row 13 and identities survive reordered input', () => {
