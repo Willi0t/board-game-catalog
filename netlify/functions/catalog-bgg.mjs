@@ -119,10 +119,18 @@ function linkedNames(item, type) {
 // Player counts where "Best" outvotes both "Recommended" and "Not Recommended",
 // formatted like the catalog: "4", "2–3" or "1, 3".
 export function bestWith(item, playersMin, playersMax) {
+  return bestWithPoll(item, playersMin, playersMax).value;
+}
+
+/**
+ * The "best with" counts and how many people voted. The value is undefined
+ * when there is no poll, no count wins, or fewer than MIN_BEST_WITH_VOTES voted.
+ */
+export function bestWithPoll(item, playersMin, playersMax) {
   const poll = item.poll?.find(
     (entry) => entry['@_name'] === 'suggested_numplayers',
   );
-  if (!poll) return undefined;
+  if (!poll) return { voters: 0, value: undefined };
   let voters = Number(poll['@_totalvotes']) || 0;
   const best = [];
   for (const results of poll.results ?? []) {
@@ -142,19 +150,22 @@ export function bestWith(item, playersMin, playersMax) {
     if (playersMax && players > playersMax) continue;
     if (Best > Recommended && Best > not) best.push(players);
   }
-  if (voters < MIN_BEST_WITH_VOTES || !best.length) return undefined;
+  if (voters < MIN_BEST_WITH_VOTES || !best.length)
+    return { voters, value: undefined };
   const ranges = [];
   for (const players of best.sort((a, b) => a - b)) {
     const last = ranges.at(-1);
     if (last && players === last[1] + 1) last[1] = players;
     else ranges.push([players, players]);
   }
-  return ranges
+  const value = ranges
     .map(([first, last]) => (first === last ? `${first}` : `${first}–${last}`))
     .join(', ');
+  return { voters, value };
 }
 
-function metadata(item) {
+/** The catalog facts BGG gives for a thing; unknown values are undefined. */
+export function thingMetadata(item) {
   const rating = item.statistics?.ratings;
   const playersMin = positive(item.minplayers);
   const playersMax = positive(item.maxplayers);
@@ -302,7 +313,7 @@ async function gameDetails(ids, token, badge) {
             ? item.description.replaceAll('&#10;', '\n')
             : undefined,
         thumbnail: thumbnailUrl(item.thumbnail),
-        ...metadata(item),
+        ...thingMetadata(item),
       })),
     },
     { headers: { 'Cache-Control': 'public, max-age=3600' } },
@@ -379,7 +390,7 @@ export async function handleCatalogBgg(request, env) {
         badge,
         game: {
           id,
-          ...metadata(item),
+          ...thingMetadata(item),
           ...(game.description?.trim() || typeof item.description !== 'string'
             ? {}
             : { description: item.description }),

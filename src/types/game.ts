@@ -21,7 +21,13 @@ export interface Game {
   maxMinutes: number | null;
   weight: number | null;
   bggId?: number;
-  bggMetadata?: boolean;
+  /**
+   * Set when the game's facts were checked against BGG. fields lists the
+   * values scripts/bgg-fill.mjs filled in from BGG because the catalog export
+   * left them empty; scripts/import-catalog.mjs keeps those values until the
+   * export gives one of its own.
+   */
+  bggMetadata?: boolean | { fields: BggFillField[] };
   publishedYear?: number | null;
   publishers?: string[];
   designers?: string[];
@@ -67,6 +73,24 @@ export interface Game {
   bannerLogo?: { src: string; alt: string };
   gallery?: (string | GameGalleryEntry)[];
 }
+
+/** Facts scripts/bgg-fill.mjs may fill from BGG when the catalog lacks them. */
+export const bggFillFields = [
+  'playersMin',
+  'playersMax',
+  'bestWith',
+  'minutes',
+  'minMinutes',
+  'maxMinutes',
+  'weight',
+  'bggRating',
+  'publishedYear',
+  'designers',
+  'artists',
+  'publishers',
+  'themes',
+] as const;
+export type BggFillField = (typeof bggFillFields)[number];
 
 /** Fields that only the detail views and the print catalog need. */
 export const gameDetailFields = [
