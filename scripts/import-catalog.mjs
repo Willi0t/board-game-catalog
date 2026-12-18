@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import matches from './catalog-matches.json' with { type: 'json' };
+import { bggFillFields } from '../src/types/game.ts';
 
 const importedFields = [
   'playersMin',
@@ -15,6 +16,15 @@ const importedFields = [
 
 const playTimeFields = ['minutes', 'minMinutes', 'maxMinutes'];
 const isPlayTime = (value) => Number.isFinite(value) && value > 0;
+const isEmpty = (value) => value == null || value === '';
+
+/** The fields scripts/bgg-fill.mjs filled from BGG. */
+function bggFields(game) {
+  const metadata = game?.bggMetadata;
+  return new Set(
+    typeof metadata === 'object' && metadata !== null ? metadata.fields : [],
+  );
+}
 
 export function normalizeGameTypes(tags) {
   return [
@@ -62,7 +72,20 @@ export function mergeCatalog(existing, source) {
         };
     if (match.displayTitle) game.title = match.displayTitle;
     if (match.displayEdition !== undefined) game.edition = match.displayEdition;
-    for (const field of importedFields) game[field] = row[field];
+    // Values filled from BGG survive an empty Sheets cell; a real Sheets
+    // value wins and is no longer counted as a BGG value.
+    const fromBgg = bggFields(original);
+    const keepsBgg = (field, value) =>
+      fromBgg.has(field) &&
+      isEmpty(value) &&
+      !isEmpty(original[field]) &&
+      original.metadataStatus !== 'placeholder';
+    for (const field of importedFields)
+      if (keepsBgg(field, row[field])) game[field] = original[field];
+      else {
+        game[field] = row[field];
+        if (!isEmpty(row[field])) fromBgg.delete(field);
+      }
     // Terraforming Mars has a locally approved score; an empty Sheets cell must not erase it.
     if (
       match.id === 'terraforming' &&
@@ -75,12 +98,14 @@ export function mergeCatalog(existing, source) {
     // (such as one fetched from BGG). Legacy placeholder times were demo
     // content and are never promoted to facts.
     const knownTimes = original && original.metadataStatus !== 'placeholder';
-    for (const field of playTimeFields)
+    for (const field of playTimeFields) {
+      if (isPlayTime(row[field])) fromBgg.delete(field);
       game[field] = isPlayTime(row[field])
         ? row[field]
         : knownTimes && isPlayTime(original[field])
           ? original[field]
           : null;
+    }
     game.descriptionStatus =
       original?.descriptionStatus ??
       (original?.description ? 'draft' : 'missing');
@@ -91,10 +116,17 @@ export function mergeCatalog(existing, source) {
         game.descriptionStatus = 'complete';
       }
     }
-    if (row.bggRating !== undefined) {
-      if (row.bggRating === null) delete game.bggRating;
-      else game.bggRating = row.bggRating;
+    if (row.bggRating !== undefined && !keepsBgg('bggRating', row.bggRating)) {
+      if (isEmpty(row.bggRating)) delete game.bggRating;
+      else {
+        game.bggRating = row.bggRating;
+        fromBgg.delete('bggRating');
+      }
     }
+    if (typeof original?.bggMetadata === 'object')
+      game.bggMetadata = fromBgg.size
+        ? { fields: bggFillFields.filter((field) => fromBgg.has(field)) }
+        : true;
     game.metadataStatus = 'catalog-import';
     if (row.expansions !== undefined) {
       if (row.expansions.length) game.expansions = [...new Set(row.expansions)];

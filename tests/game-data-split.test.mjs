@@ -71,6 +71,17 @@ test('invalid summaries are rejected', () => {
   assert.throws(() => toGameSummary({ ...summary, descriptionStatus: 'x' }));
   assert.throws(() => toGameSummary({ ...summary, minutes: 0 }));
   assert.throws(() =>
+    toGameSummary({ ...summary, bggMetadata: { fields: ['description'] } }),
+  );
+  assert.throws(() =>
+    toGameSummary({ ...summary, bggMetadata: { fields: [] } }),
+  );
+  assert.deepEqual(
+    toGameSummary({ ...summary, bggMetadata: { fields: ['weight'] } })
+      .bggMetadata,
+    { fields: ['weight'] },
+  );
+  assert.throws(() =>
     toGameSummary({ ...summary, minMinutes: 90, maxMinutes: 30 }),
   );
 });

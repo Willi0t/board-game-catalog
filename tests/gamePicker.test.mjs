@@ -265,9 +265,11 @@ test('Party is canonical, retained alongside other tags and filters in both the 
   );
 });
 
-test('guide uses approved Terraforming Mars values, medium interaction and Hitman availability', () => {
+test('guide uses approved Terraforming Mars values, medium interaction and upcoming availability', () => {
   const mars = games.find((game) => game.id === 'terraforming');
-  const hitman = games.find((game) => game.id === 'hitman-the-board-game');
+  const upcoming = games.find(
+    (game) => game.upcoming && game.playersMin != null,
+  );
   assert(
     matchPickerGames(
       games,
@@ -293,20 +295,22 @@ test('guide uses approved Terraforming Mars values, medium interaction and Hitma
     ).includes(mars),
   );
   assert(
-    !matchPickerGames(games, criteria({ players: hitman.playersMin })).includes(
-      hitman,
-    ),
+    !matchPickerGames(
+      games,
+      criteria({ players: upcoming.playersMin }),
+    ).includes(upcoming),
   );
-  const knownRange = { ...hitman, playersMin: 1, playersMax: 5 };
+  const knownRange = { ...upcoming, playersMin: 1, playersMax: 5 };
   assert(!matchPickerGames([knownRange], criteria()).length);
   assert.deepEqual(
     matchPickerGames([knownRange], criteria({ includeUpcoming: true })),
     [knownRange],
   );
-  if (hitman.playersMin == null || hitman.playersMax == null)
-    assert(
-      !matchPickerGames([hitman], criteria({ includeUpcoming: true })).length,
-    );
+  const unknownRange = { ...upcoming, playersMin: null, playersMax: null };
+  assert(
+    !matchPickerGames([unknownRange], criteria({ includeUpcoming: true }))
+      .length,
+  );
 });
 
 const optionPool = [

@@ -18,7 +18,7 @@ const { default: filterGames } = await import(
   `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
 );
 
-test('82 explicit unique matches, exact approved fields and 32 upcoming games', () => {
+test('82 explicit unique matches, exact approved fields and 30 upcoming games', () => {
   assert.equal(source.games.length, 82);
   assert.equal(new Set(games.map((game) => game.id)).size, games.length);
   assert.equal(new Set(matches.map((match) => match.id)).size, 82);
@@ -31,6 +31,7 @@ test('82 explicit unique matches, exact approved fields and 32 upcoming games', 
     const entries = games.filter((game) => game.id === match.id);
     assert.equal(entries.length, 1, row.title);
     const game = entries[0];
+    const fromBgg = game.bggMetadata?.fields ?? [];
     for (const field of [
       'playersMin',
       'playersMax',
@@ -41,9 +42,14 @@ test('82 explicit unique matches, exact approved fields and 32 upcoming games', 
       'gameTypes',
       'upcoming',
     ])
-      assert.deepEqual(game[field], row[field], `${row.title}: ${field}`);
+      if (fromBgg.includes(field)) {
+        // Filled from BGG only where the export is empty.
+        assert.equal(row[field], null, `${row.title}: ${field}`);
+        assert.notEqual(game[field], null, `${row.title}: ${field}`);
+      } else
+        assert.deepEqual(game[field], row[field], `${row.title}: ${field}`);
     assert.deepEqual(game.expansions ?? [], row.expansions);
-    if (row.bggRating !== undefined)
+    if (row.bggRating !== undefined && !fromBgg.includes('bggRating'))
       assert.equal(game.bggRating ?? null, row.bggRating);
     if (row.description !== undefined)
       assert.equal(game.description, row.description);
@@ -54,7 +60,7 @@ test('82 explicit unique matches, exact approved fields and 32 upcoming games', 
     assert.equal(game.catalogMetadata.sourceTitle, row.title);
     assert.equal(game.catalogMetadata.sourceRow, row.sourceRow);
   }
-  assert.equal(games.filter((game) => game.upcoming === true).length, 32);
+  assert.equal(games.filter((game) => game.upcoming === true).length, 30);
   assert.equal(
     games.find((game) => game.id === 'terraforming').upcoming,
     false,
@@ -229,8 +235,8 @@ test('simultaneous filters, favorites, tag search and unknown availability', () 
         game.playersMax >= 2,
     ),
   );
-  assert.equal(filterGames(games, { availability: 'upcoming' }).length, 32);
-  assert.equal(filterGames(games, { availability: 'owned' }).length, 50);
+  assert.equal(filterGames(games, { availability: 'upcoming' }).length, 30);
+  assert.equal(filterGames(games, { availability: 'owned' }).length, 52);
   assert.deepEqual(
     filterGames(games, {
       libraryView: 'favorites',
@@ -298,9 +304,9 @@ test('Terraforming Mars updates the stable entry with approved facts and medium 
     filterGames(games, { availability: 'owned', players: '5' }).includes(game),
   );
   const hitman = games.find((game) => game.id === 'hitman-the-board-game');
-  assert.equal(hitman.upcoming, true);
-  assert(!filterGames(games, { availability: 'owned' }).includes(hitman));
-  assert(filterGames(games, { availability: 'upcoming' }).includes(hitman));
+  assert.equal(hitman.upcoming, false);
+  assert(filterGames(games, { availability: 'owned' }).includes(hitman));
+  assert(!filterGames(games, { availability: 'upcoming' }).includes(hitman));
 });
 
 test('source numbering inserts game 12 on row 13 and identities survive reordered input', () => {
@@ -447,6 +453,108 @@ test('empty Sheets play times keep known values; real Sheets values win', () => 
     fields.map((field) => reset[field]),
     [null, null, null],
   );
+});
+
+test('empty Sheets values keep values filled from BGG; real Sheets values win', () => {
+  const fields = ['playersMin', 'playersMax', 'bestWith', 'weight'];
+  const filled = {
+    playersMin: 2,
+    playersMax: 5,
+    bestWith: '3–4',
+    weight: 2.46,
+    minutes: 45,
+    bggRating: 7.1,
+  };
+  const existing = games.map((game) =>
+    game.id === 'san-juan'
+      ? {
+          ...game,
+          ...filled,
+          bggMetadata: {
+            fields: [
+              'playersMin',
+              'playersMax',
+              'bestWith',
+              'minutes',
+              'weight',
+              'bggRating',
+              'artists',
+            ],
+          },
+        }
+      : game,
+  );
+  const withRow = (change) => ({
+    ...source,
+    games: source.games.map((row) =>
+      row.title === 'San Juan' ? { ...row, ...change } : row,
+    ),
+  });
+  const find = (merged) => merged.find((game) => game.id === 'san-juan');
+  for (const value of [null, ''])
+    assert.deepEqual(
+      mergeCatalog(
+        existing,
+        withRow({
+          ...Object.fromEntries(fields.map((field) => [field, value])),
+          minutes: value,
+          bggRating: value,
+        }),
+      ),
+      existing,
+      String(value),
+    );
+  // A real Sheets value wins and the field is no longer listed as BGG's.
+  const updated = find(
+    mergeCatalog(
+      existing,
+      withRow({
+        playersMin: 3,
+        playersMax: null,
+        bestWith: '4',
+        weight: null,
+        minutes: 50,
+        bggRating: 6.5,
+      }),
+    ),
+  );
+  assert.deepEqual(
+    [
+      updated.playersMin,
+      updated.bestWith,
+      updated.minutes,
+      updated.bggRating,
+      updated.playersMax,
+      updated.weight,
+    ],
+    [3, '4', 50, 6.5, 5, 2.46],
+  );
+  assert.deepEqual(updated.bggMetadata, {
+    fields: ['playersMax', 'weight', 'artists'],
+  });
+  // Once Sheets has every value, the game is still marked as BGG-checked.
+  const sheetsOnly = find(
+    mergeCatalog(
+      existing.map((game) =>
+        game.id === 'san-juan'
+          ? { ...game, bggMetadata: { fields: ['weight'] } }
+          : game,
+      ),
+      withRow({ weight: 2 }),
+    ),
+  );
+  assert.equal(sheetsOnly.weight, 2);
+  assert.equal(sheetsOnly.bggMetadata, true);
+  // Without a BGG record an empty Sheets value still clears the field.
+  const plain = find(
+    mergeCatalog(
+      games.map((game) =>
+        game.id === 'san-juan' ? { ...game, weight: 2.46 } : game,
+      ),
+      withRow({ weight: null }),
+    ),
+  );
+  assert.equal(plain.weight, null);
 });
 
 test('BGG order ranks matches after filtering and preserves catalog order for ties and missing ratings', () => {

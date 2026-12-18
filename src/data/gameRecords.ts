@@ -1,6 +1,8 @@
 import type gameData from '../games.json';
 import {
+  bggFillFields,
   gameDetailFields,
+  type BggFillField,
   type Game,
   type GameDetailField,
   type GameSummary,
@@ -53,6 +55,23 @@ function isPlayTime(value: number | null) {
   return value === null || (Number.isFinite(value) && value > 0);
 }
 
+const fillFields: ReadonlySet<string> = new Set(bggFillFields);
+
+function isBggFillField(field: string): field is BggFillField {
+  return fillFields.has(field);
+}
+
+function toBggMetadata(
+  value: boolean | { fields: readonly string[] },
+  id: string,
+): GameSummary['bggMetadata'] {
+  if (typeof value === 'boolean') return value;
+  const fields = value.fields.filter(isBggFillField);
+  if (fields.length !== value.fields.length || !fields.length)
+    throw new Error(`Invalid BGG fields for ${id}`);
+  return { fields };
+}
+
 export function toGameSummary(record: SummaryRecord): GameSummary {
   const { minutes, minMinutes, maxMinutes } = record;
   if (
@@ -69,5 +88,13 @@ export function toGameSummary(record: SummaryRecord): GameSummary {
   if (status !== 'draft' && status !== 'missing' && status !== 'complete') {
     throw new Error(`Invalid description status for ${record.id}`);
   }
-  return { ...record, playerInteraction, descriptionStatus: status };
+  const { bggMetadata, ...rest } = record;
+  return {
+    ...rest,
+    playerInteraction,
+    descriptionStatus: status,
+    ...(bggMetadata !== undefined && {
+      bggMetadata: toBggMetadata(bggMetadata, record.id),
+    }),
+  };
 }
